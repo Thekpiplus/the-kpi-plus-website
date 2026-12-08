@@ -4365,5 +4365,129 @@
     ],
     "ogImage": "https://thekpiplus.com/images/blog/seo-vs-sem-for-hotels-which-one-should-you-focus-on/en/og.webp",
     "ogUrl": "https://thekpiplus.com/en/insights/seo-vs-sem-for-hotels-which-one-should-you-focus-on"
+  },
+  {
+    "route": "/audit",
+    "language": "th",
+    "title": "ขอวิเคราะห์ Performance โรงแรม | เดอะ เคพีไอ พลัส",
+    "description": "ส่งข้อมูลโรงแรมสั้น ๆ เพื่อขอวิเคราะห์ Performance ไม่มีค่าใช้จ่ายในการวิเคราะห์เบื้องต้น ทีมติดต่อกลับภายใน 2 วันทำการ",
+    "canonical": "https://thekpiplus.com/audit",
+    "alternates": [
+      {
+        "hreflang": "th",
+        "href": "https://thekpiplus.com/audit"
+      },
+      {
+        "hreflang": "en",
+        "href": "https://thekpiplus.com/en/audit"
+      },
+      {
+        "hreflang": "ru",
+        "href": "https://thekpiplus.com/ru/audit"
+      },
+      {
+        "hreflang": "zh",
+        "href": "https://thekpiplus.com/zh/audit"
+      },
+      {
+        "hreflang": "x-default",
+        "href": "https://thekpiplus.com/audit"
+      }
+    ],
+    "ogImage": "https://thekpiplus.com/media/the-kpi-plus-performance-hero_2f986b5f.webp",
+    "ogUrl": "https://thekpiplus.com/audit"
+  },
+  {
+    "route": "/en/audit",
+    "language": "en",
+    "title": "Request a Hotel Performance Audit | The KPI Plus",
+    "description": "Share a few hotel details for a free initial performance review. The team replies within 2 business days.",
+    "canonical": "https://thekpiplus.com/en/audit",
+    "alternates": [
+      {
+        "hreflang": "th",
+        "href": "https://thekpiplus.com/audit"
+      },
+      {
+        "hreflang": "en",
+        "href": "https://thekpiplus.com/en/audit"
+      },
+      {
+        "hreflang": "ru",
+        "href": "https://thekpiplus.com/ru/audit"
+      },
+      {
+        "hreflang": "zh",
+        "href": "https://thekpiplus.com/zh/audit"
+      },
+      {
+        "hreflang": "x-default",
+        "href": "https://thekpiplus.com/audit"
+      }
+    ],
+    "ogImage": "https://thekpiplus.com/media/the-kpi-plus-performance-hero_2f986b5f.webp",
+    "ogUrl": "https://thekpiplus.com/en/audit"
+  },
+  {
+    "route": "/ru/audit",
+    "language": "ru",
+    "title": "Request a Hotel Performance Audit | The KPI Plus",
+    "description": "Share a few hotel details for a free initial performance review. The team replies within 2 business days.",
+    "canonical": "https://thekpiplus.com/ru/audit",
+    "alternates": [
+      {
+        "hreflang": "th",
+        "href": "https://thekpiplus.com/audit"
+      },
+      {
+        "hreflang": "en",
+        "href": "https://thekpiplus.com/en/audit"
+      },
+      {
+        "hreflang": "ru",
+        "href": "https://thekpiplus.com/ru/audit"
+      },
+      {
+        "hreflang": "zh",
+        "href": "https://thekpiplus.com/zh/audit"
+      },
+      {
+        "hreflang": "x-default",
+        "href": "https://thekpiplus.com/audit"
+      }
+    ],
+    "ogImage": "https://thekpiplus.com/media/the-kpi-plus-performance-hero_2f986b5f.webp",
+    "ogUrl": "https://thekpiplus.com/ru/audit"
+  },
+  {
+    "route": "/zh/audit",
+    "language": "zh",
+    "title": "Request a Hotel Performance Audit | The KPI Plus",
+    "description": "Share a few hotel details for a free initial performance review. The team replies within 2 business days.",
+    "canonical": "https://thekpiplus.com/zh/audit",
+    "alternates": [
+      {
+        "hreflang": "th",
+        "href": "https://thekpiplus.com/audit"
+      },
+      {
+        "hreflang": "en",
+        "href": "https://thekpiplus.com/en/audit"
+      },
+      {
+        "hreflang": "ru",
+        "href": "https://thekpiplus.com/ru/audit"
+      },
+      {
+        "hreflang": "zh",
+        "href": "https://thekpiplus.com/zh/audit"
+      },
+      {
+        "hreflang": "x-default",
+        "href": "https://thekpiplus.com/audit"
+      }
+    ],
+    "ogImage": "https://thekpiplus.com/media/the-kpi-plus-performance-hero_2f986b5f.webp",
+    "ogUrl": "https://thekpiplus.com/zh/audit"
   }
 ]

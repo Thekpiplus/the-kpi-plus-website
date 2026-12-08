@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import {
   ensurePageScrollPosition,
+  revealHashTarget,
   scrollPageToHashWhenReady,
   scrollPageToTop,
   setPageLenis,
@@ -166,7 +167,25 @@ export function PageScroll() {
       observer.observe(section);
     });
 
-    return () => observer.disconnect();
+    // Hash deep-links (e.g. /#audit) must not stay at opacity:0 if IO never fires.
+    // Retries cover Suspense remount of AuditSection after the fallback unmounts.
+    const hash = window.location.hash;
+    let cancelled = false;
+    if (hash) {
+      const bump = () => {
+        if (!cancelled) revealHashTarget(hash);
+      };
+      bump();
+      window.setTimeout(bump, 50);
+      window.setTimeout(bump, 120);
+      window.setTimeout(bump, 400);
+      window.setTimeout(bump, 800);
+    }
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
   }, [pathname]);
 
   return null;

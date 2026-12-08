@@ -144,9 +144,9 @@ export function existingHref(href: string, locale: Locale): string | null {
 }
 
 export function auditHref(locale: Locale, focus?: string) {
-  const home = homeHref(locale);
-  if (isAuditFocus(focus)) return `${home}?focus=${focus}#audit`;
-  return `${home}#audit`;
+  const path = localizePath("/audit", locale);
+  if (isAuditFocus(focus)) return `${path}?focus=${focus}`;
+  return path;
 }
 
 /**

@@ -36,11 +36,31 @@ export function scrollPageToTop(options?: { immediate?: boolean }) {
   document.body.scrollTop = 0;
 }
 
+/** Force scroll-reveal sections visible when jumping via hash (IO often misses Lenis). */
+export function revealHashTarget(hash: string) {
+  if (typeof document === "undefined" || !hash) return;
+  const target = hash.startsWith("#") ? hash : `#${hash}`;
+  const el = document.querySelector(target);
+  if (!(el instanceof HTMLElement)) return;
+  el.classList.add("is-inview");
+  // Belt-and-suspenders: Suspense remounts can drop the class before paint.
+  el.style.setProperty("opacity", "1");
+  el.style.setProperty("transform", "none");
+  const section = el.closest("main > section");
+  if (section instanceof HTMLElement) {
+    section.classList.add("is-inview");
+    section.style.setProperty("opacity", "1");
+    section.style.setProperty("transform", "none");
+  }
+}
+
 export function scrollPageToHash(hash: string, options?: { immediate?: boolean }) {
   if (typeof window === "undefined" || !hash) return false;
   const target = hash.startsWith("#") ? hash : `#${hash}`;
   const el = document.querySelector(target);
   if (!(el instanceof HTMLElement)) return false;
+
+  revealHashTarget(target);
 
   const immediate = options?.immediate ?? false;
   const offset = stickyHeaderOffset();

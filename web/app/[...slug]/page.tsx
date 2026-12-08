@@ -18,6 +18,7 @@ export function generateStaticParams() {
     "about-us",
     "approach",
     "associations",
+    "audit",
     "case-studies",
     "contact",
     "contact-us",

@@ -198,7 +198,9 @@ iframe {
       transform 0.6s ease;
   }
 
-  .kpi-scroll-section.is-inview {
+  .kpi-scroll-section.is-inview,
+  /* Deep links like /#audit must show immediately — IO can miss Lenis/hash jumps. */
+  .kpi-scroll-section:target {
     opacity: 1;
     transform: none;
   }
