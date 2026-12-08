@@ -17753,7 +17753,8 @@ body.kpi-mobile-nav-open .kpi-shell {
 
 @media (min-width: 64rem) {
   .kpi-article {
-    --kpi-article-measure: 46rem; /* 736px */
+    /* Keep measure at 100% so header/hero/prose fill the left grid track up to the TOC. */
+    --kpi-article-measure: 100%;
   }
 
   .kpi-article-shell.has-toc {
@@ -17762,8 +17763,20 @@ body.kpi-mobile-nav-open .kpi-shell {
     /* Explicit rows so the sticky TOC can span without inflating row 1
        (grid-row: 1 / -1 alone made the TOC height stretch the header row ~340px). */
     grid-template-rows: auto auto auto;
-    column-gap: 3.5rem;
+    column-gap: 2.5rem;
     align-items: start;
+  }
+
+  .kpi-article-shell.has-toc .kpi-article-column,
+  .kpi-article-shell.has-toc .kpi-article-header .kpi-article-crumb,
+  .kpi-article-shell.has-toc .kpi-article-header .kpi-insight-category,
+  .kpi-article-shell.has-toc .kpi-article-header h1,
+  .kpi-article-shell.has-toc .kpi-article-lead,
+  .kpi-article-shell.has-toc .kpi-article-header .kpi-insight-meta,
+  .kpi-article-shell.has-toc .kpi-article-hero img,
+  .kpi-article-shell.has-toc .kpi-article-hero .kpi-insight-slot {
+    width: 100%;
+    max-width: none;
   }
 
   .kpi-article-shell.has-toc > .kpi-article-header {

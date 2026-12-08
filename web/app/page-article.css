@@ -58,7 +58,8 @@
 
 .kpi-article {
   --kpi-article-shell: 73.75rem; /* 1,180px */
-  --kpi-article-measure: 45rem; /* 720px reading width */
+  /* Fill the article column (to the TOC on desktop, full shell on single-column). */
+  --kpi-article-measure: 100%;
   --kpi-article-toc: 17rem;
   background: #fff;
   color: #555555;
@@ -491,7 +492,30 @@
 
 .kpi-article-column {
   min-width: 0;
+  width: 100%;
   max-width: var(--kpi-article-measure);
+}
+
+/* Embedded insight visuals follow the widened article column. */
+.kpi-article-column .kpi-article-channel-map,
+.kpi-article-column .kpi-article-channel-map-frame,
+.kpi-article-column .kpi-article-seo-structure,
+.kpi-article-column .kpi-article-kpi-map-figure,
+.kpi-article-column .kpi-article-direct-journey,
+.kpi-article-column .kpi-article-gbp-layout,
+.kpi-article-column .kpi-article-ad-funnel,
+.kpi-article-column .kpi-article-ota-checklist,
+.kpi-article-column .kpi-article-social-pillars,
+.kpi-article-column .kpi-article-revenue-flow,
+.kpi-article-column .kpi-article-review-loop,
+.kpi-article-column .kpi-article-role-swimlane,
+.kpi-article-column .kpi-article-start-roadmap,
+.kpi-article-column .kpi-article-start-checklist,
+.kpi-article-column .kpi-article-guest-journey,
+.kpi-article-column .kpi-article-summary-recap,
+.kpi-article-column [class*="kpi-article-"][class*="map"],
+.kpi-article-column [class*="kpi-article-"][class*="figure"] {
+  max-width: 100%;
 }
 
 
@@ -7505,7 +7529,7 @@
 
 .kpi-article-related {
   --kpi-article-shell: 73.75rem;
-  --kpi-article-measure: 46rem;
+  --kpi-article-measure: 100%;
   border-top: 1px solid #e3e8eb;
   background: #f7f8f6;
 }
