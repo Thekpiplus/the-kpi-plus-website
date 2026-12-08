@@ -1,5 +1,5 @@
 import { existingHref, type Locale } from "./seo";
-import { solutionNavLabel } from "./nav";
+import { siteMenuLabel } from "./nav";
 
 type RelatedServiceDef = {
   href: string;
@@ -114,7 +114,7 @@ export function relatedServiceLinks(slug: string, locale: Locale): RelatedServic
         undefined;
       return {
         href: resolved,
-        label: item.href === "/case-studies" ? proofLabel[locale] : solutionNavLabel(item.href, locale),
+        label: item.href === "/case-studies" ? proofLabel[locale] : siteMenuLabel(item.href, locale),
         ...(why ? { why } : {}),
       };
     })

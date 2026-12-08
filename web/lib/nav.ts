@@ -1,5 +1,5 @@
 import { COMPANY } from "./company";
-import { existingHref, localizePath, type Locale } from "./seo";
+import { barePath, existingHref, type Locale } from "./seo";
 
 export const solutionGroups = [
   {
@@ -82,6 +82,7 @@ export const copy = {
       { href: "/tools/ota-commission-calculator", label: "คำนวณค่าคอมมิชชัน OTA" },
       { href: "/tools/hotel-vat-service-charge-calculator", label: "VAT และ Service Charge โรงแรม" },
       { href: "/tools/revpar-calculator", label: "คำนวณ RevPAR, ADR และ Occupancy" },
+      { href: "/tools/hotel-review-link", label: "สร้างลิงก์รีวิว Google" },
     ],
     knowLinks: [
       { href: "/approach", label: "แนวทางการทำงาน" },
@@ -133,6 +134,7 @@ export const copy = {
       { href: "/tools/ota-commission-calculator", label: "OTA commission calculator" },
       { href: "/tools/hotel-vat-service-charge-calculator", label: "VAT & service charge calculator" },
       { href: "/tools/revpar-calculator", label: "RevPAR, ADR & occupancy" },
+      { href: "/tools/hotel-review-link", label: "Google review link" },
     ],
     knowLinks: [
       { href: "/approach", label: "Approach" },
@@ -183,6 +185,7 @@ export const copy = {
       { href: "/tools/ota-commission-calculator", label: "Комиссия OTA" },
       { href: "/tools/hotel-vat-service-charge-calculator", label: "НДС и service charge" },
       { href: "/tools/revpar-calculator", label: "RevPAR, ADR и загрузка" },
+      { href: "/tools/hotel-review-link", label: "Ссылка на отзыв Google" },
     ],
     knowLinks: [
       { href: "/approach", label: "Подход" },
@@ -232,6 +235,7 @@ export const copy = {
       { href: "/tools/ota-commission-calculator", label: "OTA 佣金" },
       { href: "/tools/hotel-vat-service-charge-calculator", label: "VAT 與服務費" },
       { href: "/tools/revpar-calculator", label: "RevPAR、ADR 與住房率" },
+      { href: "/tools/hotel-review-link", label: "Google 評論連結" },
     ],
     knowLinks: [
       { href: "/approach", label: "服務方式" },
@@ -331,20 +335,18 @@ const solutionLabels: Record<Locale, Record<string, string>> = {
 };
 
 function keepExisting(links: readonly { href: string; label: string }[], locale: Locale) {
-  return links.map((item) => ({
-    href: existingHref(item.href, locale) ?? localizePath(item.href, locale),
-    label: item.label,
-  }));
+  return links.flatMap((item) => {
+    const href = existingHref(item.href, locale);
+    return href ? [{ href, label: item.label }] : [];
+  });
 }
 
 function solutionItems(links: readonly { href: string; label: string }[], locale: Locale) {
   const labels = solutionLabels[locale];
-  return keepExisting(links, locale).map((item, index) => {
-    const href = links[index]?.href;
-    return {
-      ...item,
-      label: (href ? labels[href] : undefined) ?? item.label,
-    };
+  return links.flatMap((item) => {
+    const href = existingHref(item.href, locale);
+    if (!href) return [];
+    return [{ href, label: labels[item.href] ?? item.label }];
   });
 }
 
@@ -385,7 +387,7 @@ export function visiblePrimaryLinks(locale: Locale) {
 }
 
 export function siteMenuLabel(route: string, locale: Locale = "th") {
-  const path = route || "/";
+  const path = barePath(route || "/");
   if (path === "/") return locale === "th" ? "หน้าแรก" : "Home";
   const t = uiCopy(locale);
   const primary: Record<string, string> = {

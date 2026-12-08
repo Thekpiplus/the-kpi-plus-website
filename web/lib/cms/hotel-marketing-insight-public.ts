@@ -14,7 +14,7 @@
 import type { HandoffBlock } from "@/lib/handoff";
 import type { RelatedServiceLink } from "@/lib/insight-links";
 import type { InsightCoverStatus, InsightPost, InsightSource } from "@/lib/insights";
-import { solutionNavLabel } from "@/lib/nav";
+import { siteMenuLabel } from "@/lib/nav";
 import { existingHref, SITE, type Locale } from "@/lib/seo";
 import { existingPublicSrc } from "@/lib/insights-media";
 import { documentPath } from "./body";
@@ -250,6 +250,30 @@ function referenceLinks(
 /* Blocks                                                                                                       */
 /* ------------------------------------------------------------------------------------------------------------ */
 
+/** True when a paragraph looks like a serialized handoff JSON dump rather than authored copy. */
+function looksLikeSerializedHandoff(text: string) {
+  const trimmed = text.trim();
+  return trimmed.startsWith("[{") && /"type"\s*:/.test(trimmed);
+}
+
+/**
+ * Reject CMS hotel-marketing docs that only dump a handoff JSON blob into the summary
+ * (and have no real section headings). Callers should fall back to markdown handoff.
+ */
+export function hotelMarketingContentIsRenderable(
+  content: CmsHotelMarketingInsight,
+  blocks: HandoffBlock[],
+) {
+  if (!blocks.some((block) => block.type === "h2")) return false;
+  const callout = hmText(hmLang(content, "th"), content.summaryCallout);
+  if (looksLikeSerializedHandoff(callout)) return false;
+  const firstParagraph = blocks.find((block) => block.type === "p");
+  if (firstParagraph && "text" in firstParagraph && looksLikeSerializedHandoff(firstParagraph.text)) {
+    return false;
+  }
+  return true;
+}
+
 export function hotelMarketingBlocksFromContent(
   content: CmsHotelMarketingInsight,
   locale: "th" | "en" = "th",
@@ -405,7 +429,7 @@ export function hotelMarketingRelatedServices(
     const why = hmText(lang, item.why);
     out.push({
       href: resolved,
-      label: solutionNavLabel(raw, locale),
+      label: siteMenuLabel(raw, locale),
       ...(why ? { why } : {}),
     });
   }

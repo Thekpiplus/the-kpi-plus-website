@@ -1,7 +1,7 @@
 import { existsSync } from "fs";
 import { join } from "path";
 import type { FaqItem } from "@/lib/faqs";
-import { auditHref, localeFromPath, metadataFor, SITE, type Locale } from "@/lib/seo";
+import { localeFromPath, localizePublicHref, metadataFor, SITE, type Locale } from "@/lib/seo";
 import { solutionsIndexFaqs } from "@/lib/solutions-faqs";
 import { isCmsPageLive } from "./public";
 import { documentById, pageDocumentBySlug } from "./queries";
@@ -91,14 +91,7 @@ export function solutionsIndexFaqsFromCms(content: CmsSolutionsIndexPage | null 
 }
 
 export function solutionsIndexPublicHref(href: string, locale: Locale, fallback: string) {
-  const next = href.trim() || fallback;
-  if (/^\/?#audit$/i.test(next)) return auditHref(locale);
-  if (/^(#|https?:\/\/|mailto:|tel:)/i.test(next)) return next;
-  if (next.startsWith("/")) {
-    if (locale === "th" || next.startsWith("/en/") || next.startsWith("/ru/") || next.startsWith("/zh/") || /^\/(en|ru|zh)$/.test(next)) return next;
-    return `/${locale}${next}`;
-  }
-  return next;
+  return localizePublicHref(href, locale, fallback);
 }
 
 export async function solutionsIndexPublicMetadata(route: string) {

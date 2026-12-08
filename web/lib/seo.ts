@@ -45,7 +45,8 @@ export function localeFromPath(pathname: string): Locale {
 }
 
 export function barePath(pathname: string) {
-  const stripped = pathname.replace(/^\/(en|ru|zh)(?=\/|$)/, "");
+  const noHashQuery = pathname.split("#")[0]?.split("?")[0] ?? pathname;
+  const stripped = noHashQuery.replace(/^\/(en|ru|zh)(?=\/|$)/, "");
   return stripped || "/";
 }
 
@@ -146,6 +147,30 @@ export function auditHref(locale: Locale, focus?: string) {
   const home = homeHref(locale);
   if (isAuditFocus(focus)) return `${home}?focus=${focus}#audit`;
   return `${home}#audit`;
+}
+
+/**
+ * Localize CMS/public CTA hrefs without double-prefixing locale homes like `/en#audit`.
+ * Hash-only and absolute URLs pass through unchanged (except `#audit` → locale home).
+ */
+export function localizePublicHref(href: string, locale: Locale, fallback = "") {
+  const next = (href.trim() || fallback).trim();
+  if (!next) return fallback;
+
+  if (next.includes("#audit") || /^\/?#audit$/i.test(next) || /^\/(en|ru|zh)#audit$/i.test(next)) {
+    const focus = next.match(/(?:[?&#]focus=)([a-z]+)/i)?.[1];
+    return auditHref(locale, focus);
+  }
+
+  if (/^(#|https?:\/\/|mailto:|tel:)/i.test(next)) return next;
+
+  if (next.startsWith("/")) {
+    // Already locale-prefixed (`/en`, `/en/...`, `/en?x`, `/en#y`)
+    if (locale === "th" || /^\/(en|ru|zh)(?:\/|#|\?|$)/.test(next)) return next;
+    return `/${locale}${next}`;
+  }
+
+  return next;
 }
 
 export function solutionsIndexHref(locale: Locale) {

@@ -2,7 +2,7 @@ import { existsSync } from "fs";
 import { join } from "path";
 import type { FaqItem } from "@/lib/faqs";
 import { hotelTrainingFaqs, hotelTrainingFaqsAreStale, HOTEL_TRAINING_GALLERY_PLACEHOLDER, HOTEL_TRAINING_HERO_VISUAL_CANDIDATE, HOTEL_TRAINING_NEEDS_VISUAL_CANDIDATE, HOTEL_TRAINING_TRAINER_VISUAL } from "@/lib/hotel-training";
-import { localeFromPath, metadataFor, type Locale } from "@/lib/seo";
+import { localeFromPath, localizePublicHref, metadataFor, type Locale } from "@/lib/seo";
 import { isCmsPageLive } from "./public";
 import { documentById, pageDocumentBySlug } from "./queries";
 import {
@@ -81,13 +81,7 @@ export function hotelTrainingFaqsFromCms(content: CmsHotelTrainingPage | null | 
 }
 
 export function hotelTrainingPublicHref(href: string, locale: Locale, fallback: string) {
-  const next = href.trim() || fallback;
-  if (/^(#|https?:\/\/|mailto:|tel:)/i.test(next)) return next;
-  if (next.startsWith("/")) {
-    if (locale === "th" || next.startsWith("/en/") || next.startsWith("/ru/") || next.startsWith("/zh/")) return next;
-    return `/${locale}${next}`;
-  }
-  return next;
+  return localizePublicHref(href, locale, fallback);
 }
 
 export async function hotelTrainingPublicMetadata(route: string) {

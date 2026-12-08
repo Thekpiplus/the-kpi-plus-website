@@ -16,7 +16,7 @@ import {
   hotelAiFaqs,
   hotelAiFaqsAreStale,
 } from "@/lib/hotel-ai";
-import { localeFromPath, metadataFor, type Locale } from "@/lib/seo";
+import { localeFromPath, localizePublicHref, metadataFor, type Locale } from "@/lib/seo";
 import { isCmsPageLive } from "./public";
 import { documentById, pageDocumentBySlug } from "./queries";
 import {
@@ -112,13 +112,7 @@ export function hotelAiFaqsFromCms(content: CmsHotelAiPage | null | undefined, l
 }
 
 export function hotelAiPublicHref(href: string, locale: Locale, fallback: string) {
-  const next = href.trim() || fallback;
-  if (/^(#|https?:\/\/|mailto:|tel:)/i.test(next)) return next;
-  if (next.startsWith("/")) {
-    if (locale === "th" || next.startsWith("/en/") || next.startsWith("/ru/") || next.startsWith("/zh/")) return next;
-    return `/${locale}${next}`;
-  }
-  return next;
+  return localizePublicHref(href, locale, fallback);
 }
 
 export async function hotelAiPublicMetadata(route: string) {

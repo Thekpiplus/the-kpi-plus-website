@@ -5,6 +5,7 @@ import { matchCmsRedirect } from "@/lib/cms/files";
 import { isHotelMarketingCmsBody, parseHotelMarketingInsightBody } from "@/lib/cms/hotel-marketing-insight";
 import {
   hotelMarketingBlocksFromContent,
+  hotelMarketingContentIsRenderable,
   hotelMarketingInsightPostFromContent,
   hotelMarketingMetadata,
 } from "@/lib/cms/hotel-marketing-insight-public";
@@ -35,9 +36,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
     // Structured Hotel Marketing documents carry their SEO fields inside the JSON body.
     if (isHotelMarketingCmsBody(cms.body)) {
       const content = parseHotelMarketingInsightBody(cms.body);
-      if (content) return hotelMarketingMetadata(content, cms);
+      if (content) {
+        const blocks = hotelMarketingBlocksFromContent(content, "th");
+        if (hotelMarketingContentIsRenderable(content, blocks)) {
+          return hotelMarketingMetadata(content, cms);
+        }
+        // Corrupt CMS → fall through to markdown SEO below.
+      }
+    } else {
+      return cmsMetadata(cms);
     }
-    return cmsMetadata(cms);
   }
   const post = insightBySlug(slug);
   const route = `/insights/${slug}`;
@@ -69,11 +77,13 @@ export default async function InsightPage({ params }: { params: Promise<Params> 
   if (stored && isCmsPageLive(stored) && isHotelMarketingCmsBody(stored.body)) {
     const content = parseHotelMarketingInsightBody(stored.body);
     if (content) {
-      const cmsPost = hotelMarketingInsightPostFromContent(content, stored);
       const cmsBlocks = hotelMarketingBlocksFromContent(content, "th");
-      return <InsightArticle post={cmsPost} blocks={cmsBlocks} locale="th" marketingCms={content} />;
+      if (hotelMarketingContentIsRenderable(content, cmsBlocks)) {
+        const cmsPost = hotelMarketingInsightPostFromContent(content, stored);
+        return <InsightArticle post={cmsPost} blocks={cmsBlocks} locale="th" marketingCms={content} />;
+      }
+      // Corrupt / empty CMS bodies (e.g. handoff JSON dumped into summaryCallout) fall through to markdown.
     }
-    // Unparseable JSON is never dumped through CmsDocumentView: fall through to the code-built article.
   } else if (stored && isCmsPageLive(stored)) {
     return <CmsDocumentView doc={stored} />;
   }
