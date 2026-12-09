@@ -162,11 +162,11 @@ export function CmsDocumentForm({
             </div>
           ) : (
             <label className="crm-cms-field">
-              <span>เนื้อหา</span>
+              <span>เนื้อหา (Text editor)</span>
               <MarkdownBodyEditor
                 name="body"
                 defaultValue={body}
-                placeholder={"## หัวข้อ\nย่อหน้าแรก\n\n- รายการ\n\n![คำอธิบายรูป](/media/cms/example.jpg)"}
+                placeholder="พิมพ์เนื้อหาบทความที่นี่ ใช้แถบเครื่องมือเพื่อจัดหัวข้อ ตัวหนา รายการ ลิงก์ หรือแทรกรูป"
               />
             </label>
           )}

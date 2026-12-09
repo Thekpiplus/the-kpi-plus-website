@@ -32,8 +32,6 @@ export function TrainingEnquiry({
       title={heading || copy.heading}
       body={lead || copy.lead}
       submitLabel={submitLabel || copy.submit}
-      introNextTitle={copy.nextTitle || undefined}
-      introSteps={copy.steps.length ? [...copy.steps] : undefined}
       introNote={copy.note}
       fieldLabels={fieldLabels}
     />

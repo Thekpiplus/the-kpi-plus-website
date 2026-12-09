@@ -13,7 +13,7 @@ import { IndependentEnquiryIntro } from "@/components/independent-hotel/Independ
 import { IndependentEnquiryVisual } from "@/components/independent-hotel/IndependentVisuals";
 import { HotelSystemsEnquiryIntro } from "@/components/hotel-systems/HotelSystemsEnquiryIntro";
 import { HotelAiEnquiryIntro } from "@/components/hotel-ai/HotelAiEnquiryIntro";
-import { HotelTrainingEnquiryIntro } from "@/components/hotel-training/HotelTrainingVisuals";
+import { HotelTrainingEnquiryIntro } from "@/components/hotel-training/HotelTrainingEnquiryIntro";
 import {
   INDEPENDENT_HOTEL_CHALLENGES,
   INDEPENDENT_HOTEL_STATUS,
@@ -2969,8 +2969,6 @@ export function EnquiryForm({
             kicker={kickerText}
             heading={heading}
             lead={lead}
-            nextTitle={introNextTitle || copy.nextTitle || undefined}
-            steps={introSteps?.length ? introSteps : copy.steps.length ? [...copy.steps] : undefined}
             note={introNote || copy.note}
             directTitle={copy.directTitle}
           />

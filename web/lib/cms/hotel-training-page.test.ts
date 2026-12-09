@@ -608,38 +608,35 @@ test("Hotel Training FAQs keep required questions without invented promises", ()
   assert.equal(parsed.faqs.some((item) => item.qTh === "มีใบรับรองหรือไม่"), true);
 });
 
-test("training enquiry uses What Happens Next, format options, and a 2:1 sample process", () => {
+test("training enquiry uses mockup fields, format options, and composed message", () => {
   const content = defaultHotelTrainingCms("th");
   const copyEn = hotelTrainingEnquiryCopy("en");
   const copyTh = hotelTrainingEnquiryCopy("th");
-  assert.equal(copyTh.submit, "ส่งคำขอ");
-  assert.equal(copyEn.submit, "Send request");
-  assert.equal(copyEn.steps.length, 4);
-  assert.equal(copyEn.steps[0], "Share the training goal and learner group.");
-  assert.equal(copyEn.steps[1], "Discuss the relevant skill or workplace challenge.");
-  assert.equal(copyEn.steps[2], "Agree on a suitable format and assessment/follow-up approach.");
-  assert.equal(copyEn.steps[3], "Confirm scope, schedule, owner, and next step.");
-  assert.equal(HOTEL_TRAINING_ENQUIRY_FORMATS.map((item) => item.id).join(","), "in_house,workshop,coaching,online,not_sure");
+  assert.equal(copyTh.submit, "ส่งคำขออบรมทีม");
+  assert.equal(copyEn.submit, "Send team training request");
+  assert.equal(copyTh.topicsLabel, "หัวข้อที่สนใจ");
+  assert.equal(copyEn.directTitle, "Talk with Khun Nate directly");
+  assert.equal(HOTEL_TRAINING_ENQUIRY_FORMATS.map((item) => item.id).join(","), "not_sure,in_house,workshop,coaching,online");
   assert.equal(HOTEL_TRAINING_ENQUIRY_VISUAL.sourceWidth, 1200);
   assert.equal(HOTEL_TRAINING_ENQUIRY_VISUAL.sourceHeight, 600);
   assert.equal(HOTEL_TRAINING_ENQUIRY_VISUAL.displayWidth, 420);
   assert.equal(HOTEL_TRAINING_ENQUIRY_VISUAL.displayHeight, 210);
-  assert.equal(HOTEL_TRAINING_ENQUIRY_VISUAL.labelEn, "What Happens Next — Sample process");
   assert.equal(content.form.visual.src, HOTEL_TRAINING_ENQUIRY_VISUAL.src);
   assert.equal(content.form.heading, copyTh.heading);
   const composed = composeHotelTrainingEnquiryMessage(
     {
-      topic: "Front office manager",
-      message: "Handover after night audit",
-      scope: "8",
-      channels: "Front office supervisors",
-      market: "Clearer handovers",
+      topic: "",
+      message: "Front Office handles dissatisfied guests more confidently",
+      scope: "10_30",
+      channels: "service,leadership",
+      market: "",
       goal: "workshop",
-      timeline: "Next quarter",
+      timeline: "Jan 2027",
     },
     "en",
   );
-  assert.match(composed, /Skill \/ topic to develop: Handover after night audit/);
+  assert.match(composed, /Topics of interest: Service Excellence, Leadership/);
+  assert.match(composed, /Desired change after training: Front Office handles dissatisfied guests more confidently/);
   assert.match(composed, /Preferred format: Workshop/);
   assert.equal(/certificate|employee_id|assessment score/i.test(composed), false);
   const seeded = defaultHotelTrainingCms("th");

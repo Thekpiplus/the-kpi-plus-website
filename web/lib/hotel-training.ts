@@ -3,10 +3,6 @@ import { formatInsightDate, insightExcerpt, insightPosts, insightUpdatedAt } fro
 import { solutionNavLabel } from "@/lib/nav";
 import { existingHref, type Locale } from "@/lib/seo";
 
-export function hotelTrainingSampleLabel(locale: Locale) {
-  return locale === "th" ? "ตัวอย่าง" : "Sample";
-}
-
 export const HOTEL_TRAINING_ACADEMY_DISCOVER = "https://thekpiplus.co.th/discover";
 export const HOTEL_TRAINING_ACADEMY_HOME = "https://thekpiplus.co.th/";
 
@@ -1093,12 +1089,6 @@ export function hotelTrainingNeedsPublicSrc(visual?: { src?: string; status?: st
   return src;
 }
 
-export const HOTEL_TRAINING_PARTNERS = [
-  { name: "NAWA", src: "/brand/partners/nawa.webp", href: "https://www.nawaone.co/en", alt: "NAWA Smartest Hospitality Platform", width: 180, height: 64 },
-  { name: "The KPI Plus Academy", src: "/brand/KPIPlus_Horizontal_FullColor.webp", href: HOTEL_TRAINING_ACADEMY_HOME, alt: "The KPI Plus Academy", width: 180, height: 64 },
-  { name: "Australia Smart", src: "/brand/partners/australia-smart.webp", href: "https://www.australiasmart.com.au", alt: "Australia Smart Edu Biz Coach", width: 180, height: 64 },
-] as const;
-
 export const HOTEL_TRAINING_PROGRAM_FIELDS = {
   audience: { th: "ผู้เข้าร่วม / บทบาท", en: "Audience / role" },
   problem: { th: "ทักษะหรือปัญหาที่ต้องการแก้", en: "Skill / problem addressed" },
@@ -1417,8 +1407,6 @@ export const HOTEL_TRAINING_ENQUIRY_FORMATS = [
   { id: "online", th: "Online", en: "Online" },
 ] as const;
 
-export const HOTEL_TRAINING_ENQUIRY_GOALS = HOTEL_TRAINING_ENQUIRY_FORMATS;
-
 export const HOTEL_TRAINING_ENQUIRY_TOPICS = [
   { id: "service", th: "Service Excellence", en: "Service Excellence" },
   { id: "leadership", th: "Leadership", en: "Leadership" },
@@ -1513,13 +1501,10 @@ export function hotelTrainingEnquiryCopy(locale: Locale) {
     lead: thai
       ? "บอกเราว่าทีมไหนต้องพัฒนา และอยากเห็นอะไรเปลี่ยนหลังอบรม ทีมงานจะติดต่อกลับเพื่อเสนอรูปแบบและหลักสูตรที่เหมาะสม"
       : "Tell us which team needs development and what should change after training. We will reply with a suitable format and programme.",
-    nextTitle: "",
-    steps: [] as string[],
     note: thai
       ? "กรุณาอย่าส่งรายชื่อพนักงาน คะแนนประเมินรายบุคคล หรือข้อมูลแขกในฟอร์มนี้"
       : "Please do not send employee names, individual assessment scores, or guest data in this form.",
     directTitle: thai ? "คุยกับคุณเนตรโดยตรง" : "Talk with Khun Nate directly",
-    goalEmpty: thai ? "ยังไม่แน่ใจ" : "Not sure",
     sizeEmpty: thai ? "เลือกจำนวนโดยประมาณ" : "Choose an approximate size",
     topicsLabel: thai ? "หัวข้อที่สนใจ" : "Topics of interest",
     outcomePlaceholder: thai
@@ -1533,34 +1518,18 @@ export function hotelTrainingEnquiryCopy(locale: Locale) {
       : "Request received. The team will reply on the channel you shared with a suitable format and programme.",
     failed: thai ? "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง หรือติดต่อทีมโดยตรง" : "Could not send. Please try again, or contact the team directly.",
     unavailable: thai ? "ขณะนี้ยังส่งต่อทีมไม่ได้ กรุณาติดต่อทางอีเมลหรือโทรศัพท์" : "This page cannot send the request right now. Please email or call the team.",
-    groups: {
-      contact: thai ? "ข้อมูลติดต่อ" : "Contact details",
-      hotel: thai ? "โรงแรมและทีม" : "Hotel and team",
-      work: thai ? "งานที่อยากพัฒนา" : "The work to develop",
-    },
     labels: {
       name: thai ? "ชื่อผู้ติดต่อ" : "Contact name",
-      role: thai ? "แผนกหรือบทบาท" : "Role / department",
       business: thai ? "โรงแรม / องค์กร" : "Hotel / organisation",
-      learners: thai ? "บทบาทหรือทีมผู้เรียน" : "Learner roles / team",
-      learnersHint: thai ? "เช่น หัวหน้าแผนกต้อนรับ ไม่ต้องระบุชื่อ" : "For example front-office supervisors. Do not name people.",
-      workflow: thai ? "ทักษะหรือหัวข้อที่อยากพัฒนา" : "Skill / topic to develop",
-      workflowHint: thai
-        ? "อธิบายทักษะหรืองานที่ติด โดยไม่ส่งรายชื่อพนักงาน คะแนนประเมินรายบุคคล หรือข้อมูลแขก"
-        : "Describe the skill or workplace challenge. Do not send employee names, individual assessment scores, or guest data.",
       outcome: thai ? "อยากเห็นอะไรเปลี่ยนหลังอบรม" : "What should change after training",
-      outcomeHint: thai ? "เช่น ให้ส่งต่องานได้ชัดขึ้น ไม่ใช่คะแนนพนักงาน" : "For example clearer handovers. Not an employee score.",
       workload: thai ? "จำนวนผู้เรียนโดยประมาณ" : "Approximate number of learners",
-      workloadHint: thai ? "เช่น ประมาณ 8 คน ไม่ต้องระบุชื่อ" : "For example about eight people. Do not name people.",
       goal: thai ? "รูปแบบที่ต้องการ" : "Preferred format",
       timeline: thai ? "ช่วงเวลาที่ต้องการ" : "Preferred timing",
-      timelineHint: thai ? "เช่น ไตรมาสหน้า หรือยังไม่กำหนด" : "For example next quarter, or not yet set.",
       contact: thai ? "อีเมลหรือเบอร์โทร" : "Email / phone",
       consent: thai
         ? "ยินยอมให้ The KPI Plus ใช้ข้อมูลนี้เพื่อติดต่อกลับเรื่องการอบรม ตาม"
         : "I agree that The KPI Plus may use this information to reply about training, under the",
       privacy: thai ? "นโยบายความเป็นส่วนตัว" : "Privacy Policy",
-      optional: thai ? "ไม่บังคับ" : "Optional",
       required: thai ? "จำเป็น" : "Required",
       requiredMsg: thai ? "กรุณากรอกข้อมูลนี้" : "This field is required",
       invalidEmail: thai ? "กรุณาใส่อีเมลให้ถูกต้อง หรือใช้เบอร์โทร" : "Enter a valid email, or use a phone number",
