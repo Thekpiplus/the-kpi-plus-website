@@ -1410,19 +1410,49 @@ export const HOTEL_TRAINING_ENQUIRY_FLOW = [
 ] as const;
 
 export const HOTEL_TRAINING_ENQUIRY_FORMATS = [
-  { id: "in_house", th: "อบรมในองค์กร", en: "In-house" },
-  { id: "workshop", th: "เวิร์กช็อป", en: "Workshop" },
-  { id: "coaching", th: "Coaching", en: "Coaching" },
-  { id: "online", th: "ออนไลน์", en: "Online" },
   { id: "not_sure", th: "ยังไม่แน่ใจ", en: "Not sure" },
+  { id: "in_house", th: "In-house", en: "In-house" },
+  { id: "workshop", th: "Workshop", en: "Workshop" },
+  { id: "coaching", th: "Coaching", en: "Coaching" },
+  { id: "online", th: "Online", en: "Online" },
 ] as const;
 
 export const HOTEL_TRAINING_ENQUIRY_GOALS = HOTEL_TRAINING_ENQUIRY_FORMATS;
+
+export const HOTEL_TRAINING_ENQUIRY_TOPICS = [
+  { id: "service", th: "Service Excellence", en: "Service Excellence" },
+  { id: "leadership", th: "Leadership", en: "Leadership" },
+  { id: "communication", th: "Communication", en: "Communication" },
+  { id: "revenue", th: "Revenue & KPI", en: "Revenue & KPI" },
+  { id: "reservations", th: "Reservations & Sales", en: "Reservations & Sales" },
+  { id: "digital", th: "Digital Marketing", en: "Digital Marketing" },
+  { id: "systems", th: "Hotel Systems", en: "Hotel Systems" },
+  { id: "ai", th: "AI", en: "AI" },
+] as const;
+
+export const HOTEL_TRAINING_ENQUIRY_SIZES = [
+  { id: "lt10", th: "น้อยกว่า 10 คน", en: "Fewer than 10" },
+  { id: "10_30", th: "10–30 คน", en: "10–30 people" },
+  { id: "31_60", th: "31–60 คน", en: "31–60 people" },
+  { id: "gt60", th: "มากกว่า 60 คน", en: "More than 60" },
+] as const;
 
 export function hotelTrainingGoalLabel(id: string, locale: Locale) {
   const goal = HOTEL_TRAINING_ENQUIRY_FORMATS.find((item) => item.id === id);
   if (!goal) return "";
   return locale === "th" ? goal.th : goal.en;
+}
+
+export function hotelTrainingTopicLabel(id: string, locale: Locale) {
+  const topic = HOTEL_TRAINING_ENQUIRY_TOPICS.find((item) => item.id === id);
+  if (!topic) return "";
+  return locale === "th" ? topic.th : topic.en;
+}
+
+export function hotelTrainingSizeLabel(id: string, locale: Locale) {
+  const size = HOTEL_TRAINING_ENQUIRY_SIZES.find((item) => item.id === id);
+  if (!size) return "";
+  return locale === "th" ? size.th : size.en;
 }
 
 export function composeHotelTrainingEnquiryMessage(
@@ -1438,28 +1468,26 @@ export function composeHotelTrainingEnquiryMessage(
   locale: Locale,
 ) {
   const thai = locale === "th";
-  const format = hotelTrainingGoalLabel(state.goal, locale);
+  const format = hotelTrainingGoalLabel(state.goal || "not_sure", locale);
+  const size = hotelTrainingSizeLabel(state.scope, locale) || state.scope.trim();
+  const topics = (state.channels || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((id) => hotelTrainingTopicLabel(id, locale) || id)
+    .filter(Boolean)
+    .join(", ");
   return [
+    topics ? (thai ? `หัวข้อที่สนใจ: ${topics}` : `Topics of interest: ${topics}`) : "",
     state.message.trim()
       ? thai
-        ? `ทักษะหรืองานที่อยากพัฒนา: ${state.message.trim()}`
-        : `Skill / topic to develop: ${state.message.trim()}`
+        ? `อยากเห็นอะไรเปลี่ยนหลังอบรม: ${state.message.trim()}`
+        : `Desired change after training: ${state.message.trim()}`
       : "",
-    state.market?.trim()
+    size
       ? thai
-        ? `ผลที่อยากเห็นหลังอบรม: ${state.market.trim()}`
-        : `Desired outcome after training: ${state.market.trim()}`
-      : "",
-    state.channels?.trim()
-      ? thai
-        ? `บทบาทหรือทีมผู้เรียน ไม่ระบุรายชื่อ: ${state.channels.trim()}`
-        : `Learner roles / team, no names: ${state.channels.trim()}`
-      : "",
-    state.topic.trim() ? (thai ? `แผนกหรือบทบาทผู้ติดต่อ: ${state.topic.trim()}` : `Contact role / department: ${state.topic.trim()}`) : "",
-    state.scope.trim()
-      ? thai
-        ? `จำนวนผู้เรียนโดยประมาณ ไม่ระบุรายชื่อ: ${state.scope.trim()}`
-        : `Approximate number of learners, no names: ${state.scope.trim()}`
+        ? `จำนวนผู้เรียนโดยประมาณ: ${size}`
+        : `Approximate number of learners: ${size}`
       : "",
     format ? (thai ? `รูปแบบที่ต้องการ: ${format}` : `Preferred format: ${format}`) : "",
     state.timeline?.trim() ? (thai ? `ช่วงเวลาที่ต้องการ: ${state.timeline.trim()}` : `Preferred timing: ${state.timeline.trim()}`) : "",
@@ -1481,33 +1509,28 @@ export function hotelTrainingEnquiryHasSecrets(value: string) {
 export function hotelTrainingEnquiryCopy(locale: Locale) {
   const thai = locale === "th";
   return {
-    heading: thai ? "ส่งคำขอเรื่องพัฒนาทีม" : "Send a team-development request",
+    heading: thai ? "ส่งโจทย์อบรมพนักงานโรงแรมของคุณ" : "Send your hotel team training brief",
     lead: thai
-      ? "บอกเป้าหมายการอบรม กลุ่มผู้เรียน และทักษะที่อยากพัฒนา ไม่ต้องส่งรายชื่อพนักงาน คะแนนประเมินรายบุคคล หรือข้อมูลแขก"
-      : "Share the training goal, the learner group, and the skill to develop. Do not send employee names, individual assessment scores, or guest data.",
-    nextTitle: "What Happens Next",
-    steps: thai
-      ? [
-          "บอกเป้าหมายการอบรมและกลุ่มผู้เรียน",
-          "คุยทักษะหรืองานที่ติดที่หน้างาน",
-          "ตกลงรูปแบบที่เหมาะ และแนวทางประเมิน/ติดตาม",
-          "ยืนยันขอบเขต ตารางเวลา เจ้าของงาน และขั้นตอนถัดไป",
-        ]
-      : [
-          "Share the training goal and learner group.",
-          "Discuss the relevant skill or workplace challenge.",
-          "Agree on a suitable format and assessment/follow-up approach.",
-          "Confirm scope, schedule, owner, and next step.",
-        ],
+      ? "บอกเราว่าทีมไหนต้องพัฒนา และอยากเห็นอะไรเปลี่ยนหลังอบรม ทีมงานจะติดต่อกลับเพื่อเสนอรูปแบบและหลักสูตรที่เหมาะสม"
+      : "Tell us which team needs development and what should change after training. We will reply with a suitable format and programme.",
+    nextTitle: "",
+    steps: [] as string[],
     note: thai
-      ? "ยังไม่ต้องรู้รูปแบบที่เหมาะ ทีมจะเริ่มจากเป้าหมายและงานจริง ไม่ใช่การยืนยันจัดอบรมทันที"
-      : "You do not need to know the format yet. The team starts from the goal and the real work. This is not an immediate training booking.",
-    goalEmpty: thai ? "เลือกรูปแบบ" : "Choose a format",
-    submit: thai ? "ส่งคำขอ" : "Send request",
+      ? "กรุณาอย่าส่งรายชื่อพนักงาน คะแนนประเมินรายบุคคล หรือข้อมูลแขกในฟอร์มนี้"
+      : "Please do not send employee names, individual assessment scores, or guest data in this form.",
+    directTitle: thai ? "คุยกับคุณเนตรโดยตรง" : "Talk with Khun Nate directly",
+    goalEmpty: thai ? "ยังไม่แน่ใจ" : "Not sure",
+    sizeEmpty: thai ? "เลือกจำนวนโดยประมาณ" : "Choose an approximate size",
+    topicsLabel: thai ? "หัวข้อที่สนใจ" : "Topics of interest",
+    outcomePlaceholder: thai
+      ? "เช่น ทีม Front Office รับมือแขกที่ไม่พอใจได้ดีขึ้น"
+      : "e.g. Front Office handles dissatisfied guests more confidently",
+    timelinePlaceholder: thai ? "เช่น ม.ค. 2570" : "e.g. Jan 2027",
+    submit: thai ? "ส่งคำขออบรมทีม" : "Send team training request",
     loading: thai ? "กำลังส่งข้อมูล กรุณารอสักครู่" : "Sending your message. Please wait.",
     success: thai
-      ? "ได้รับคำขอแล้ว ทีมจะติดต่อกลับผ่านช่องทางที่ให้ไว้ เพื่อดูหนึ่งงานจริง ไม่ใช่การยืนยันจัดอบรมทันที"
-      : "Request received. The team will reply on the channel you shared to look at one real piece of work. This is not an immediate training booking.",
+      ? "ได้รับคำขอแล้ว ทีมจะติดต่อกลับผ่านช่องทางที่ให้ไว้ เพื่อเสนอรูปแบบและหลักสูตรที่เหมาะสม"
+      : "Request received. The team will reply on the channel you shared with a suitable format and programme.",
     failed: thai ? "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง หรือติดต่อทีมโดยตรง" : "Could not send. Please try again, or contact the team directly.",
     unavailable: thai ? "ขณะนี้ยังส่งต่อทีมไม่ได้ กรุณาติดต่อทางอีเมลหรือโทรศัพท์" : "This page cannot send the request right now. Please email or call the team.",
     groups: {
@@ -1518,14 +1541,14 @@ export function hotelTrainingEnquiryCopy(locale: Locale) {
     labels: {
       name: thai ? "ชื่อผู้ติดต่อ" : "Contact name",
       role: thai ? "แผนกหรือบทบาท" : "Role / department",
-      business: thai ? "ชื่อโรงแรม / บริษัท" : "Hotel / company",
+      business: thai ? "โรงแรม / องค์กร" : "Hotel / organisation",
       learners: thai ? "บทบาทหรือทีมผู้เรียน" : "Learner roles / team",
       learnersHint: thai ? "เช่น หัวหน้าแผนกต้อนรับ ไม่ต้องระบุชื่อ" : "For example front-office supervisors. Do not name people.",
       workflow: thai ? "ทักษะหรือหัวข้อที่อยากพัฒนา" : "Skill / topic to develop",
       workflowHint: thai
         ? "อธิบายทักษะหรืองานที่ติด โดยไม่ส่งรายชื่อพนักงาน คะแนนประเมินรายบุคคล หรือข้อมูลแขก"
         : "Describe the skill or workplace challenge. Do not send employee names, individual assessment scores, or guest data.",
-      outcome: thai ? "ผลที่อยากเห็นหลังอบรม" : "Desired outcome after training",
+      outcome: thai ? "อยากเห็นอะไรเปลี่ยนหลังอบรม" : "What should change after training",
       outcomeHint: thai ? "เช่น ให้ส่งต่องานได้ชัดขึ้น ไม่ใช่คะแนนพนักงาน" : "For example clearer handovers. Not an employee score.",
       workload: thai ? "จำนวนผู้เรียนโดยประมาณ" : "Approximate number of learners",
       workloadHint: thai ? "เช่น ประมาณ 8 คน ไม่ต้องระบุชื่อ" : "For example about eight people. Do not name people.",
@@ -1534,8 +1557,8 @@ export function hotelTrainingEnquiryCopy(locale: Locale) {
       timelineHint: thai ? "เช่น ไตรมาสหน้า หรือยังไม่กำหนด" : "For example next quarter, or not yet set.",
       contact: thai ? "อีเมลหรือเบอร์โทร" : "Email / phone",
       consent: thai
-        ? "ข้าพเจ้ายินยอมให้ เดอะ เคพีไอ พลัส ใช้ข้อมูลนี้เพื่อติดต่อกลับเกี่ยวกับคำขอนี้ ตาม"
-        : "I agree that The KPI Plus may use this information to reply about this request, under the",
+        ? "ยินยอมให้ The KPI Plus ใช้ข้อมูลนี้เพื่อติดต่อกลับเรื่องการอบรม ตาม"
+        : "I agree that The KPI Plus may use this information to reply about training, under the",
       privacy: thai ? "นโยบายความเป็นส่วนตัว" : "Privacy Policy",
       optional: thai ? "ไม่บังคับ" : "Optional",
       required: thai ? "จำเป็น" : "Required",

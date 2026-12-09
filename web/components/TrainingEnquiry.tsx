@@ -28,12 +28,12 @@ export function TrainingEnquiry({
       locale={locale}
       service="training"
       sectionId="training-enquiry"
-      kicker="TRAINING & TEAM DEVELOPMENT"
+      kicker="Training enquiry"
       title={heading || copy.heading}
       body={lead || copy.lead}
       submitLabel={submitLabel || copy.submit}
-      introNextTitle={copy.nextTitle}
-      introSteps={[...copy.steps]}
+      introNextTitle={copy.nextTitle || undefined}
+      introSteps={copy.steps.length ? [...copy.steps] : undefined}
       introNote={copy.note}
       fieldLabels={fieldLabels}
     />

@@ -281,7 +281,6 @@ const th = {
   enquiryNote: "กรุณาอย่าส่งรายชื่อพนักงาน คะแนนประเมินรายบุคคล หรือข้อมูลแขกในฟอร์มนี้",
   faqKicker: "FAQ",
   faqTitle: "คำถามที่พบบ่อยเรื่องอบรมพนักงานโรงแรม",
-  faqUpdated: "อัปเดตล่าสุด 21 พฤศจิกายน 2569",
   relatedKicker: "Related",
   relatedTitle: "บริการและเครื่องมือที่เกี่ยวข้อง",
   related: [
@@ -548,7 +547,6 @@ const en = {
   enquiryNote: "Please do not send employee names, individual assessment scores, or guest data in this form.",
   faqKicker: "FAQ",
   faqTitle: "Hotel staff training FAQs",
-  faqUpdated: "Last updated 21 November 2026",
   relatedKicker: "Related",
   relatedTitle: "Related services and tools",
   related: [

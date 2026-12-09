@@ -244,35 +244,68 @@ export function HotelTrainingEnquiryIntro({
   nextTitle,
   steps,
   note,
+  directTitle,
 }: {
   locale: Locale;
   kicker: string;
   heading: string;
   lead: string;
-  nextTitle: string;
-  steps: string[];
+  nextTitle?: string;
+  steps?: string[];
   note: string;
+  directTitle?: string;
 }) {
+  const thai = locale === "th";
+  const showSteps = Boolean(nextTitle && steps?.length);
   return (
-    <div className="kpi-website-enquiry-intro">
+    <div className="kpi-website-enquiry-intro ht-enq-intro">
       <p className="kpi-website-enquiry-kicker kpi-latin">{kicker}</p>
       <h2 className="kpi-h2 kpi-website-enquiry-heading">{heading}</h2>
       <p className="kpi-website-enquiry-lead">{lead}</p>
-      <div className="kpi-website-enquiry-next">
-        <h3 className="kpi-website-enquiry-next-title kpi-latin">{nextTitle}</h3>
-        <ol className="kpi-website-enquiry-points">
-          {steps.map((step, index) => (
-            <li key={step}>
-              <span className="kpi-website-enquiry-num kpi-latin" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
-        <HotelTrainingEnquiryVisual locale={locale} />
-        <p className="kpi-website-enquiry-note">{note}</p>
-      </div>
+
+      {showSteps ? (
+        <div className="ht-enq-steps" aria-label={nextTitle}>
+          <p className="ht-enq-steps-title kpi-latin">{nextTitle}</p>
+          <ol className="ht-enq-steps-list">
+            {steps!.map((step, index) => (
+              <li key={step}>
+                <span className="ht-enq-step-num kpi-latin" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+
+      <aside className="ht-enq-direct">
+        <h3>{directTitle || (thai ? "คุยกับคุณเนตรโดยตรง" : "Talk with Khun Nate directly")}</h3>
+        <p>
+          {thai ? "โทร" : "Call"}{" "}
+          <a className="kpi-latin" href="tel:+66626356646">
+            +66 62 635 6646
+          </a>
+          <br />
+          {thai ? "อีเมล" : "Email"}{" "}
+          <a className="kpi-latin" href="mailto:nate@thekpiplus.com">
+            nate@thekpiplus.com
+          </a>
+        </p>
+        <div className="ht-enq-direct-actions">
+          <a className="kpi-button bg-[#a2dc25] text-[#0b1f33]" href="https://lin.ee/TQibLMD" target="_blank" rel="noreferrer">
+            LINE
+          </a>
+          <a className="ht-enq-wa" href="https://wa.me/66826356266" target="_blank" rel="noreferrer">
+            WhatsApp
+          </a>
+          <a className="ht-enq-call" href="tel:+66626356646">
+            {thai ? "โทร" : "Call"}
+          </a>
+        </div>
+      </aside>
+
+      <p className="kpi-website-enquiry-note ht-enq-note">{note}</p>
     </div>
   );
 }

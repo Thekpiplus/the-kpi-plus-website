@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import "@/app/page-training.css";
 import { PageFaqs } from "@/components/PageFaqs";
+import { ChartIcon, MegaphoneIcon, MessagesSquare, SystemsIcon } from "@/components/Icons";
 import { SiteShell } from "@/components/SiteShell";
 import { TrainingEnquiry } from "@/components/TrainingEnquiry";
 import { TrainingStickyCta } from "@/components/TrainingStickyCta";
@@ -17,6 +19,13 @@ import {
   hotelTrainingMarketingFaqs,
 } from "@/lib/hotel-training-marketing";
 import { existingHref, localizePath, type Locale } from "@/lib/seo";
+
+const COMMERCIAL_TRACK_ICONS: ReactNode[] = [
+  <ChartIcon key="chart" />,
+  <MessagesSquare key="sales" />,
+  <MegaphoneIcon key="megaphone" />,
+  <SystemsIcon key="systems" />,
+];
 
 export async function TrainingView({
   locale,
@@ -225,10 +234,13 @@ export async function TrainingView({
             <p>{t.commercialLead}</p>
           </div>
           <div className="ht-mkt-grid-4">
-            {t.commercialTracks.map((track) => {
+            {t.commercialTracks.map((track, index) => {
               const href = existingHref(track.href, locale) || localizePath(track.href, locale);
               return (
                 <article key={track.title} className="ht-mkt-track">
+                  <span className="ht-mkt-track-ico" aria-hidden="true">
+                    {COMMERCIAL_TRACK_ICONS[index]}
+                  </span>
                   <p className="ht-mkt-track-who kpi-latin">{track.who}</p>
                   <h3 className="kpi-latin">{track.title}</h3>
                   <ul>
@@ -244,67 +256,78 @@ export async function TrainingView({
         </div>
       </section>
 
-      <section className="ht-mkt-sec ht-mkt-sec-white" id="academy">
-        <div className="kpi-wrap ht-mkt-acad">
-          <div>
-            <p className="ht-mkt-kicker kpi-latin">{t.academyKicker}</p>
-            <div className="ht-mkt-acad-logo">
-              <span className="ht-mkt-partner-mark" aria-hidden="true">
-                +
-              </span>
-              <span className="ht-mkt-acad-logo-txt kpi-latin">
-                THE KPI PLUS
-                <small>ACADEMY</small>
-              </span>
-            </div>
-            <h2>{t.academyTitle}</h2>
-            <p className="ht-mkt-acad-body">{t.academyBody}</p>
-            <div className="ht-mkt-acad-pills">
-              {t.academyPills.map((pill) => (
-                <span key={pill} className="kpi-latin">
-                  {pill}
+      <section className="ht-mkt-sec ht-mkt-acad-sec" id="academy">
+        <div className="kpi-wrap">
+          <div className="ht-mkt-acad">
+            <div className="ht-mkt-acad-intro">
+              <p className="ht-mkt-kicker kpi-latin">{t.academyKicker}</p>
+              <div className="ht-mkt-acad-logo">
+                <img
+                  src="/brand/KPIPlus_Symbol_FullColor.svg"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="ht-mkt-acad-logo-mark"
+                />
+                <span className="ht-mkt-acad-logo-txt kpi-latin">
+                  THE KPI PLUS
+                  <small>ACADEMY</small>
                 </span>
-              ))}
+              </div>
+              <h2 className="ht-mkt-acad-title">
+                <span className="kpi-latin">The KPI Plus Academy</span>
+                <span className="ht-mkt-acad-title-rest">
+                  {thai ? "พาร์ทเนอร์ด้านการอบรม AI สำหรับทีมของคุณ" : "AI training partner for your team"}
+                </span>
+              </h2>
+              <p className="ht-mkt-acad-body">{t.academyBody}</p>
+              <div className="ht-mkt-acad-pills">
+                {t.academyPills.map((pill) => (
+                  <span key={pill} className="kpi-latin">
+                    {pill}
+                  </span>
+                ))}
+              </div>
+              <div className="kpi-actions ht-mkt-actions">
+                <a href={HOTEL_TRAINING_ACADEMY_HOME} target="_blank" rel="noreferrer" className="kpi-button bg-[#a2dc25] text-[#0b1f33]">
+                  {t.academyCta}
+                </a>
+                <a href={HOTEL_TRAINING_ACADEMY_DISCOVER} target="_blank" rel="noreferrer" className="kpi-button-ghost ht-mkt-btn-light">
+                  {t.academySecondary}
+                </a>
+              </div>
             </div>
-            <div className="kpi-actions ht-mkt-actions">
-              <a href={HOTEL_TRAINING_ACADEMY_HOME} target="_blank" rel="noreferrer" className="kpi-button bg-[#a2dc25] text-[#0b1f33]">
-                {t.academyCta}
-              </a>
-              <a href={HOTEL_TRAINING_ACADEMY_DISCOVER} target="_blank" rel="noreferrer" className="kpi-button-ghost ht-mkt-btn-light">
-                {t.academySecondary}
-              </a>
+
+            <div className="ht-mkt-acad-panel">
+              <p className="ht-mkt-acad-panel-label kpi-latin">{t.academyModsTitle}</p>
+              <div className="ht-mkt-acad-mods">
+                {t.academyMods.map((mod, index) => (
+                  <article key={mod.title} className="ht-mkt-acad-mod">
+                    <div className="ht-mkt-num kpi-latin">{String(index + 1).padStart(2, "0")}</div>
+                    <div>
+                      <h3 className="kpi-latin">{mod.title}</h3>
+                      <p>{mod.body}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="ht-mkt-acad-events">
+                <p>
+                  <b>{t.academyEventsTitle}</b>
+                </p>
+                <p>{t.academyEvents}</p>
+              </div>
             </div>
           </div>
-          <div>
-            <p className="ht-mkt-prog-group kpi-latin" style={{ marginTop: 0 }}>
-              {t.academyModsTitle}
-            </p>
-            <div className="ht-mkt-acad-mods">
-              {t.academyMods.map((mod, index) => (
-                <article key={mod.title} className="ht-mkt-card ht-mkt-acad-mod">
-                  <div className="ht-mkt-num kpi-latin">{String(index + 1).padStart(2, "0")}</div>
-                  <div>
-                    <h3 className="kpi-latin">{mod.title}</h3>
-                    <p>{mod.body}</p>
-                  </div>
-                </article>
-              ))}
+
+          <div className="ht-mkt-academy-band">
+            <div>
+              <b>{t.academyBandTitle}</b>
+              <span>{t.academyBandBody}</span>
             </div>
-            <div className="ht-mkt-acad-events">
-              <p>
-                <b>{t.academyEventsTitle}</b>
-              </p>
-              <p>{t.academyEvents}</p>
-            </div>
-            <div className="ht-mkt-academy-band">
-              <div>
-                <b>{t.academyBandTitle}</b>
-                <span>{t.academyBandBody}</span>
-              </div>
-              <a href="https://thekpiplus.co.th/#contact" target="_blank" rel="noreferrer" className="kpi-button">
-                {t.academyBandCta}
-              </a>
-            </div>
+            <a href="https://thekpiplus.co.th/#contact" target="_blank" rel="noreferrer" className="kpi-button">
+              {t.academyBandCta}
+            </a>
           </div>
         </div>
       </section>
@@ -369,7 +392,10 @@ export async function TrainingView({
               {HOTEL_TRAINING_MARKETING_REVIEWS.map((review) => (
                 <figure key={review.name + review.tag} className={`ht-mkt-rv${review.featured ? " is-feat" : ""}`}>
                   <div className="ht-mkt-rv-top">
-                    <span className="ht-mkt-rv-src kpi-latin">Google review</span>
+                    <span className="ht-mkt-rv-src kpi-latin">
+                      <img src="/brand/google/google.svg" alt="" width={16} height={16} className="ht-mkt-rv-google" />
+                      Google review
+                    </span>
                     <span className="ht-mkt-rv-tag kpi-latin">{review.tag}</span>
                   </div>
                   <blockquote>“{review.quote}”</blockquote>
@@ -418,47 +444,11 @@ export async function TrainingView({
         </div>
       </section>
 
-      <section className="ht-mkt-sec ht-mkt-sec-white" aria-label={t.enquiryDirectTitle}>
-        <div className="kpi-wrap ht-mkt-direct">
-          <div>
-            <p className="ht-mkt-kicker kpi-latin">{t.enquiryKicker}</p>
-            <h2>{t.enquiryTitle}</h2>
-            <p>{t.enquiryLead}</p>
-            <p className="ht-mkt-enq-note">{t.enquiryNote}</p>
-          </div>
-          <div className="ht-mkt-card">
-            <h3>{t.enquiryDirectTitle}</h3>
-            <p>
-              {thai ? "โทร" : "Call"}{" "}
-              <a className="kpi-latin" href="tel:+66626356646">
-                +66 62 635 6646
-              </a>
-              <br />
-              {thai ? "อีเมล" : "Email"}{" "}
-              <a className="kpi-latin" href="mailto:nate@thekpiplus.com">
-                nate@thekpiplus.com
-              </a>
-            </p>
-            <div className="ht-mkt-contact-row">
-              <a className="kpi-button bg-[#a2dc25] text-[#0b1f33]" href="https://lin.ee/TQibLMD" target="_blank" rel="noreferrer">
-                LINE
-              </a>
-              <a className="kpi-button" href="https://wa.me/66826356266" target="_blank" rel="noreferrer">
-                WhatsApp
-              </a>
-              <a className="ht-mkt-btn-outline" href="tel:+66626356646">
-                {thai ? "โทร" : "Call"}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <TrainingEnquiry
         locale={locale}
         heading={t.enquiryTitle}
         lead={t.enquiryLead}
-        submitLabel={t.cta}
+        submitLabel={enquiry.submit}
         fieldLabels={{
           consent: enquiry.labels.consent,
           privacy: enquiry.labels.privacy,
@@ -470,7 +460,6 @@ export async function TrainingView({
       />
 
           <PageFaqs items={faqItems} locale={locale} sectionId="training-faq" />
-      <p className="ht-mkt-updated kpi-wrap">{t.faqUpdated}</p>
 
       <section className="ht-mkt-sec ht-mkt-sec-white" id="training-related">
         <div className="kpi-wrap">

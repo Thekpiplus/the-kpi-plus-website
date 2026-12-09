@@ -27,7 +27,9 @@ import {
   hotelAiEnquiryHasSecrets,
 } from "@/lib/hotel-ai";
 import {
-  HOTEL_TRAINING_ENQUIRY_GOALS,
+  HOTEL_TRAINING_ENQUIRY_FORMATS,
+  HOTEL_TRAINING_ENQUIRY_SIZES,
+  HOTEL_TRAINING_ENQUIRY_TOPICS,
   composeHotelTrainingEnquiryMessage,
   hotelTrainingEnquiryCopy,
   hotelTrainingEnquiryHasSecrets,
@@ -490,6 +492,7 @@ function Field({
   requiredMark,
   hint,
   labelClassName = "block text-sm font-bold text-[#3B3B3B]",
+  className,
   children,
 }: {
   label: string;
@@ -499,12 +502,13 @@ function Field({
   requiredMark?: string;
   hint?: string;
   labelClassName?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   const hintId = hint ? `${htmlFor}-hint` : undefined;
   const errorId = error ? `${htmlFor}-error` : undefined;
   return (
-    <div>
+    <div className={className}>
       <label htmlFor={htmlFor} className={labelClassName}>
         {label}
         {requiredMark ? <span className="ml-2 font-medium text-[#0b6660]">({requiredMark})</span> : null}
@@ -658,7 +662,7 @@ export function EnquiryForm({
     const requiredMsg = aiLabels?.requiredMsg || trainingLabels?.requiredMsg || systemsLabels?.required || independentLabels?.required || t.required;
     const emailMsg = aiLabels?.invalidEmail || trainingLabels?.invalidEmail || systemsLabels?.invalidEmail || independentLabels?.invalidEmail || t.invalidEmail;
     if (!next.name.trim()) nextErrors.name = requiredMsg;
-    if (!next.businessName.trim()) nextErrors.businessName = requiredMsg;
+    if (service !== "training" && !next.businessName.trim()) nextErrors.businessName = requiredMsg;
     if (!next.contact.trim()) nextErrors.contact = requiredMsg;
     else if (next.contact.includes("@") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.contact.trim())) {
       nextErrors.contact = emailMsg;
@@ -702,8 +706,6 @@ export function EnquiryForm({
     ) {
       nextErrors.message = aiLabels?.secretMsg || requiredMsg;
     }
-    if (service === "training" && !next.message.trim()) nextErrors.message = requiredMsg;
-    if (service === "training" && !next.goal.trim()) nextErrors.goal = requiredMsg;
     if (
       service === "training" &&
       hotelTrainingEnquiryHasSecrets(
@@ -2937,9 +2939,28 @@ export function EnquiryForm({
   if (service === "training" && !compact) {
     const copy = hotelTrainingEnquiryCopy(locale);
     const labels = { ...copy.labels, ...fieldLabels };
-    const goals = goalOptions?.length ? goalOptions : [...HOTEL_TRAINING_ENQUIRY_GOALS];
+    const formats = goalOptions?.length ? goalOptions : [...HOTEL_TRAINING_ENQUIRY_FORMATS];
+    const selectedTopics = new Set(
+      state.channels
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    );
     const labelClassName = "kpi-website-enquiry-label";
     const sending = status === "submitting";
+    const toggleTopic = (id: string) => {
+      setState((current) => {
+        const next = new Set(
+          current.channels
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean),
+        );
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return { ...current, channels: [...next].join(",") };
+      });
+    };
     return (
       <section id={sectionId} className="kpi-website-enquiry kpi-train-enquiry scroll-mt-28">
         <div className="kpi-section kpi-website-enquiry-grid">
@@ -2948,9 +2969,10 @@ export function EnquiryForm({
             kicker={kickerText}
             heading={heading}
             lead={lead}
-            nextTitle={introNextTitle || copy.nextTitle}
-            steps={introSteps?.length ? introSteps : [...copy.steps]}
+            nextTitle={introNextTitle || copy.nextTitle || undefined}
+            steps={introSteps?.length ? introSteps : copy.steps.length ? [...copy.steps] : undefined}
             note={introNote || copy.note}
+            directTitle={copy.directTitle}
           />
           <div className="kpi-website-enquiry-panel">
             {status === "success" ? (
@@ -2959,201 +2981,140 @@ export function EnquiryForm({
                 <ContactNote locale={locale} className="kpi-website-enquiry-direct" />
               </div>
             ) : (
-              <form className="kpi-website-enquiry-fields" onSubmit={onSubmit} noValidate aria-busy={sending}>
-                <div className="kpi-website-enquiry-group">
-                  <p className="kpi-website-enquiry-group-label">{copy.groups.contact}</p>
-                  <div className="kpi-website-enquiry-pair">
-                    <Field label={labels.name} htmlFor={`${formId}-name`} error={errors.name} requiredMark={labels.required} labelClassName={labelClassName}>
-                      <input
-                        id={`${formId}-name`}
-                        name="name"
-                        autoComplete="name"
-                        className="kpi-field"
-                        value={state.name}
-                        disabled={sending}
-                        required
-                        aria-required="true"
-                        aria-invalid={Boolean(errors.name)}
-                        onBlur={() => validate()}
-                        onChange={(event) => setState((current) => ({ ...current, name: event.target.value }))}
-                      />
-                    </Field>
-                    <Field label={labels.contact} htmlFor={`${formId}-contact`} error={errors.contact} requiredMark={labels.required} labelClassName={labelClassName}>
-                      <input
-                        id={`${formId}-contact`}
-                        name="contact"
-                        autoComplete="email"
-                        inputMode="email"
-                        className="kpi-field"
-                        value={state.contact}
-                        disabled={sending}
-                        required
-                        aria-required="true"
-                        aria-invalid={Boolean(errors.contact)}
-                        onBlur={() => validate()}
-                        onChange={(event) => setState((current) => ({ ...current, contact: event.target.value }))}
-                      />
-                    </Field>
-                  </div>
-                </div>
-                <div className="kpi-website-enquiry-group">
-                  <p className="kpi-website-enquiry-group-label">{copy.groups.hotel}</p>
-                  <div className="kpi-website-enquiry-pair">
-                    <Field label={labels.business} htmlFor={`${formId}-business`} error={errors.businessName} requiredMark={labels.required} labelClassName={labelClassName}>
-                      <input
-                        id={`${formId}-business`}
-                        name="organization"
-                        autoComplete="organization"
-                        className="kpi-field"
-                        value={state.businessName}
-                        disabled={sending}
-                        required
-                        aria-required="true"
-                        aria-invalid={Boolean(errors.businessName)}
-                        onBlur={() => validate()}
-                        onChange={(event) => setState((current) => ({ ...current, businessName: event.target.value }))}
-                      />
-                    </Field>
-                    <Field label={labels.role} htmlFor={`${formId}-role`} optional={labels.optional} labelClassName={labelClassName}>
-                      <input
-                        id={`${formId}-role`}
-                        name="role"
-                        autoComplete="organization-title"
-                        className="kpi-field"
-                        value={state.topic}
-                        disabled={sending}
-                        onChange={(event) => setState((current) => ({ ...current, topic: event.target.value }))}
-                      />
-                    </Field>
-                  </div>
-                  <div className="kpi-website-enquiry-pair">
-                    <Field
-                      label={labels.learners}
-                      htmlFor={`${formId}-learners`}
-                      optional={labels.optional}
-                      hint={labels.learnersHint}
-                      labelClassName={labelClassName}
-                    >
-                      <input
-                        id={`${formId}-learners`}
-                        name="learners"
-                        className="kpi-field"
-                        value={state.channels}
-                        disabled={sending}
-                        aria-describedby={`${formId}-learners-hint`}
-                        onChange={(event) => setState((current) => ({ ...current, channels: event.target.value }))}
-                      />
-                    </Field>
-                    <Field
-                      label={labels.workload}
-                      htmlFor={`${formId}-workload`}
-                      optional={labels.optional}
-                      hint={labels.workloadHint}
-                      labelClassName={labelClassName}
-                    >
-                      <input
-                        id={`${formId}-workload`}
-                        name="workload"
-                        inputMode="numeric"
-                        className="kpi-field"
-                        value={state.scope}
-                        disabled={sending}
-                        aria-describedby={`${formId}-workload-hint`}
-                        onChange={(event) => setState((current) => ({ ...current, scope: event.target.value }))}
-                      />
-                    </Field>
-                  </div>
-                </div>
-                <div className="kpi-website-enquiry-group">
-                  <p className="kpi-website-enquiry-group-label">{copy.groups.work}</p>
-                  <Field
-                    label={labels.workflow}
-                    htmlFor={`${formId}-message`}
-                    error={errors.message}
-                    requiredMark={labels.required}
-                    hint={labels.workflowHint}
-                    labelClassName={labelClassName}
+              <form className="kpi-website-enquiry-fields ht-enq-form" onSubmit={onSubmit} noValidate aria-busy={sending}>
+                <Field label={labels.name} htmlFor={`${formId}-name`} error={errors.name} labelClassName={labelClassName}>
+                  <input
+                    id={`${formId}-name`}
+                    name="name"
+                    autoComplete="name"
+                    className="kpi-field"
+                    value={state.name}
+                    disabled={sending}
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.name)}
+                    onBlur={() => validate()}
+                    onChange={(event) => setState((current) => ({ ...current, name: event.target.value }))}
+                  />
+                </Field>
+                <Field label={labels.contact} htmlFor={`${formId}-contact`} error={errors.contact} labelClassName={labelClassName}>
+                  <input
+                    id={`${formId}-contact`}
+                    name="contact"
+                    autoComplete="email"
+                    inputMode="email"
+                    className="kpi-field"
+                    value={state.contact}
+                    disabled={sending}
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.contact)}
+                    onBlur={() => validate()}
+                    onChange={(event) => setState((current) => ({ ...current, contact: event.target.value }))}
+                  />
+                </Field>
+                <Field label={labels.business} htmlFor={`${formId}-business`} error={errors.businessName} labelClassName={labelClassName}>
+                  <input
+                    id={`${formId}-business`}
+                    name="organization"
+                    autoComplete="organization"
+                    className="kpi-field"
+                    value={state.businessName}
+                    disabled={sending}
+                    aria-invalid={Boolean(errors.businessName)}
+                    onBlur={() => validate()}
+                    onChange={(event) => setState((current) => ({ ...current, businessName: event.target.value }))}
+                  />
+                </Field>
+                <Field label={labels.workload} htmlFor={`${formId}-size`} labelClassName={labelClassName}>
+                  <select
+                    id={`${formId}-size`}
+                    name="size"
+                    className="kpi-field"
+                    value={state.scope}
+                    disabled={sending}
+                    onChange={(event) => setState((current) => ({ ...current, scope: event.target.value }))}
                   >
-                    <textarea
-                      id={`${formId}-message`}
-                      name="message"
-                      rows={4}
-                      className="kpi-field"
-                      value={state.message}
-                      disabled={sending}
-                      required
-                      aria-required="true"
-                      aria-invalid={Boolean(errors.message)}
-                      aria-describedby={[`${formId}-message-hint`, errors.message ? `${formId}-message-error` : ""].filter(Boolean).join(" ")}
-                      onBlur={() => validate()}
-                      onChange={(event) => setState((current) => ({ ...current, message: event.target.value }))}
-                    />
-                  </Field>
-                  <Field
-                    label={labels.outcome}
-                    htmlFor={`${formId}-outcome`}
-                    optional={labels.optional}
-                    hint={labels.outcomeHint}
-                    labelClassName={labelClassName}
-                  >
-                    <textarea
-                      id={`${formId}-outcome`}
-                      name="outcome"
-                      rows={3}
-                      className="kpi-field"
-                      value={state.market}
-                      disabled={sending}
-                      aria-describedby={`${formId}-outcome-hint`}
-                      onChange={(event) => setState((current) => ({ ...current, market: event.target.value }))}
-                    />
-                  </Field>
-                  <div className="kpi-website-enquiry-pair">
-                    <Field label={labels.goal} htmlFor={`${formId}-goal`} error={errors.goal} requiredMark={labels.required} labelClassName={labelClassName}>
-                      <select
-                        id={`${formId}-goal`}
-                        name="goal"
-                        className="kpi-field"
-                        value={state.goal}
-                        disabled={sending}
-                        required
-                        aria-required="true"
-                        aria-invalid={Boolean(errors.goal)}
-                        aria-describedby={errors.goal ? `${formId}-goal-error` : undefined}
-                        onBlur={() => validate()}
-                        onChange={(event) => setState((current) => ({ ...current, goal: event.target.value }))}
-                      >
-                        <option value="">{copy.goalEmpty}</option>
-                        {goals.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {locale === "th" ? item.th : item.en}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field
-                      label={labels.timeline}
-                      htmlFor={`${formId}-timeline`}
-                      optional={labels.optional}
-                      hint={labels.timelineHint}
-                      labelClassName={labelClassName}
-                    >
-                      <input
-                        id={`${formId}-timeline`}
-                        name="timeline"
-                        className="kpi-field"
-                        value={state.timeline}
-                        disabled={sending}
-                        aria-describedby={`${formId}-timeline-hint`}
-                        onChange={(event) => setState((current) => ({ ...current, timeline: event.target.value }))}
-                      />
-                    </Field>
+                    <option value="">{copy.sizeEmpty}</option>
+                    {HOTEL_TRAINING_ENQUIRY_SIZES.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {locale === "th" ? item.th : item.en}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <div className="ht-enq-full">
+                  <p className="kpi-website-enquiry-label" id={`${formId}-topics-label`}>
+                    {copy.topicsLabel}
+                  </p>
+                  <div className="ht-enq-chips" role="group" aria-labelledby={`${formId}-topics-label`}>
+                    {HOTEL_TRAINING_ENQUIRY_TOPICS.map((item) => {
+                      const checked = selectedTopics.has(item.id);
+                      return (
+                        <label key={item.id} className={`ht-enq-chip${checked ? " is-active" : ""}`}>
+                          <input
+                            type="checkbox"
+                            name="topics"
+                            value={item.id}
+                            checked={checked}
+                            disabled={sending}
+                            onChange={() => toggleTopic(item.id)}
+                          />
+                          <span>{locale === "th" ? item.th : item.en}</span>
+                        </label>
+                      );
+                    })}
                   </div>
                 </div>
+                <Field label={labels.goal} htmlFor={`${formId}-goal`} error={errors.goal} labelClassName={labelClassName}>
+                  <select
+                    id={`${formId}-goal`}
+                    name="goal"
+                    className="kpi-field"
+                    value={state.goal || "not_sure"}
+                    disabled={sending}
+                    aria-invalid={Boolean(errors.goal)}
+                    onChange={(event) => setState((current) => ({ ...current, goal: event.target.value }))}
+                  >
+                    {formats.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {locale === "th" ? item.th : item.en}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={labels.timeline} htmlFor={`${formId}-timeline`} labelClassName={labelClassName}>
+                  <input
+                    id={`${formId}-timeline`}
+                    name="timeline"
+                    className="kpi-field"
+                    placeholder={copy.timelinePlaceholder}
+                    value={state.timeline}
+                    disabled={sending}
+                    onChange={(event) => setState((current) => ({ ...current, timeline: event.target.value }))}
+                  />
+                </Field>
+                <Field
+                  className="ht-enq-full"
+                  label={labels.outcome}
+                  htmlFor={`${formId}-message`}
+                  error={errors.message}
+                  labelClassName={labelClassName}
+                >
+                  <textarea
+                    id={`${formId}-message`}
+                    name="message"
+                    rows={3}
+                    className="kpi-field"
+                    placeholder={copy.outcomePlaceholder}
+                    value={state.message}
+                    disabled={sending}
+                    aria-invalid={Boolean(errors.message)}
+                    onChange={(event) => setState((current) => ({ ...current, message: event.target.value }))}
+                  />
+                </Field>
                 <input type="hidden" name="serviceInterest" value={preset?.id ?? "training"} />
-                <div className="kpi-website-enquiry-privacy">
-                  <FormPrivacyNotice locale={locale} />
-                </div>
-                <label className="kpi-website-enquiry-consent" htmlFor={`${formId}-consent`}>
+                <label className="kpi-website-enquiry-consent ht-enq-full" htmlFor={`${formId}-consent`}>
                   <input
                     id={`${formId}-consent`}
                     type="checkbox"
@@ -3174,11 +3135,10 @@ export function EnquiryForm({
                     <Link href={privacyHref} className="font-semibold text-[#0B6660]">
                       {labels.privacy}
                     </Link>
-                    <span className="ml-2 font-medium text-[#0b6660]">({labels.required})</span>
                   </span>
                 </label>
                 {errors.consent ? (
-                  <p id={`${formId}-consent-error`} className="kpi-website-enquiry-error" role="alert">
+                  <p id={`${formId}-consent-error`} className="kpi-website-enquiry-error ht-enq-full" role="alert">
                     {errors.consent}
                   </p>
                 ) : null}
@@ -3193,32 +3153,30 @@ export function EnquiryForm({
                   onChange={(event) => setState((current) => ({ ...current, companyWebsite: event.target.value }))}
                 />
                 {sending ? (
-                  <p className="kpi-website-enquiry-status" role="status" aria-live="polite">
+                  <p className="kpi-website-enquiry-status ht-enq-full" role="status" aria-live="polite">
                     {copy.loading}
                   </p>
                 ) : null}
                 {status === "error" ? (
-                  <p className="kpi-website-enquiry-error" role="alert">
+                  <p className="kpi-website-enquiry-error ht-enq-full" role="alert">
                     {copy.failed}
                   </p>
                 ) : null}
                 {status === "unavailable" ? (
-                  <p className="kpi-website-enquiry-error" role="alert">
+                  <p className="kpi-website-enquiry-error ht-enq-full" role="alert">
                     {copy.unavailable}
                   </p>
                 ) : null}
-                <button
-                  className="kpi-button kpi-website-enquiry-submit bg-[#a2dc25] text-[#0b1f33]"
-                  type="submit"
-                  disabled={sending}
-                  aria-busy={sending}
-                >
-                  {submitLabel || copy.submit}
-                  <span className="kpi-website-enquiry-arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </button>
-                <ContactNote locale={locale} className="kpi-website-enquiry-direct" />
+                <div className="ht-enq-full">
+                  <button
+                    className="kpi-button kpi-website-enquiry-submit bg-[#a2dc25] text-[#0b1f33]"
+                    type="submit"
+                    disabled={sending}
+                    aria-busy={sending}
+                  >
+                    {submitLabel || copy.submit}
+                  </button>
+                </div>
               </form>
             )}
           </div>
