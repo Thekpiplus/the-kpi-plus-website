@@ -276,9 +276,9 @@ export function Footer({
               </section>
             ) : null}
 
-            <section className="kpi-footer-column" aria-label={t.contactTitle}>
+            <section className="kpi-footer-column kpi-footer-column--contact" aria-label={t.contactTitle}>
               <FooterHeading>{t.contactTitle}</FooterHeading>
-              <ContactCard locale={locale} variant="footer" contact={contact} showSocials />
+              <ContactCard locale={locale} variant="footer" contact={contact} showName={false} showSocials />
               {!isContact && contactHref ? <FooterMore href={contactHref}>{t.contact}</FooterMore> : null}
             </section>
           </div>
@@ -299,22 +299,22 @@ export function Footer({
             <button type="button" onClick={() => window.dispatchEvent(new Event("kpi-open-cookie-settings"))}>
               {t.cookieSettings}
             </button>
-            <nav className="kpi-footer-lang kpi-thai-nav" aria-label={t.language}>
-              <span className="kpi-footer-lang-label">
-                <Earth className="h-3.5 w-3.5" aria-hidden="true" />
-                {t.language}
-              </span>
-              {locales.map((item) => (
-                <Link
-                  key={item.id}
-                  href={switchLocale(pathname, item.id)}
-                  aria-current={item.id === locale ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
           </div>
+          <nav className="kpi-footer-lang kpi-thai-nav" aria-label={t.language}>
+            <span className="kpi-footer-lang-label">
+              <Earth className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.language}
+            </span>
+            {locales.map((item) => (
+              <Link
+                key={item.id}
+                href={switchLocale(pathname, item.id)}
+                aria-current={item.id === locale ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

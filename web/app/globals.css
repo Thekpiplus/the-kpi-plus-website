@@ -786,8 +786,16 @@ form .kpi-button {
 
 .kpi-footer .kpi-section {
   max-width: 76rem;
-  padding-top: 3.25rem;
-  padding-bottom: 1.65rem;
+  padding-top: 3rem;
+  padding-bottom: 1.5rem;
+}
+
+.kpi-footer-heading,
+.kpi-footer-link,
+.kpi-footer-statement,
+.kpi-footer-address,
+.kpi-footer .kpi-contact-card-value {
+  overflow-wrap: break-word;
 }
 
 
@@ -827,7 +835,7 @@ form .kpi-button {
 
 
 .kpi-shell .kpi-footer-heading {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.75rem;
   min-height: 0;
   color: #f2f8e2;
   font-size: 0.8125rem !important;
@@ -877,8 +885,8 @@ form .kpi-button {
 
 .kpi-footer-brand {
   display: grid;
-  gap: 1.15rem;
-  max-width: 28rem;
+  gap: 1.25rem;
+  max-width: 32rem;
 }
 
 
@@ -986,13 +994,13 @@ form .kpi-button {
 
 
 .kpi-shell .kpi-footer-statement {
-  max-width: 28rem;
-  margin: 0.9rem 0 0;
+  max-width: 36rem;
+  margin: 0.85rem 0 0;
   color: #d7e0e6;
   font-size: 0.9375rem;
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 
@@ -1083,7 +1091,7 @@ form .kpi-button {
 
 .kpi-footer-top {
   display: grid;
-  gap: 2.5rem;
+  gap: 2.25rem;
 }
 
 
@@ -1105,7 +1113,7 @@ form .kpi-button {
 .kpi-footer-menus {
   display: grid;
   align-items: start;
-  gap: 2.15rem 2.5rem;
+  gap: 2rem 1.75rem;
 }
 
 
@@ -1126,7 +1134,7 @@ form .kpi-button {
 
 .kpi-footer-links {
   display: grid;
-  gap: 0.1rem;
+  gap: 0;
   margin: 0;
 }
 
@@ -1149,14 +1157,14 @@ form .kpi-button {
 .kpi-shell .kpi-footer .kpi-footer-link {
   display: block;
   box-sizing: border-box;
-  max-width: 18rem;
-  padding: 0.4rem 0;
-  min-height: 2.5rem;
+  max-width: none;
+  padding: 0.35rem 0;
+  min-height: 0;
   color: #d5dee4;
   font-size: 0.9375rem !important;
   font-weight: 400 !important;
   letter-spacing: 0;
-  line-height: 1.45 !important;
+  line-height: 1.5 !important;
   text-decoration: none;
   text-wrap: pretty;
 }
@@ -1244,8 +1252,8 @@ form .kpi-button {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 2.25rem;
-  margin-top: 0.65rem;
+  min-height: 0;
+  margin-top: 0.85rem;
   color: #c7f000;
   font-size: 0.875rem;
   font-weight: 500;
@@ -1481,12 +1489,10 @@ form .kpi-button {
 
 
 .kpi-footer-legal {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem 1.25rem;
-  margin-top: 2.75rem;
-  padding-top: 1.25rem;
+  display: grid;
+  gap: 0.85rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.15rem;
   border-top: 1px solid rgba(227, 232, 235, 0.14);
   color: #9eb0bc;
   font-size: 0.8125rem;
@@ -1517,7 +1523,7 @@ form .kpi-button {
   align-items: center;
   gap: 0.35rem 0.5rem;
   margin: 0;
-  min-height: 2.25rem;
+  min-height: 0;
 }
 
 
@@ -1568,8 +1574,8 @@ form .kpi-button {
   text-decoration: none;
   background: none;
   border: 0;
-  min-height: 2.25rem;
-  padding: 0;
+  min-height: 0;
+  padding: 0.15rem 0;
   cursor: pointer;
 }
 
@@ -1614,7 +1620,7 @@ form .kpi-button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 1.15rem;
+  gap: 0.35rem 1.15rem;
 }
 
 
@@ -1637,7 +1643,7 @@ form .kpi-button {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.75rem;
+  gap: 0.25rem 0.75rem;
 }
 
 
@@ -1660,7 +1666,7 @@ form .kpi-button {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  min-height: 2.25rem;
+  min-height: 0;
   color: #9eb0bc;
   font-weight: 400;
   line-height: 1.4;
@@ -1685,7 +1691,8 @@ form .kpi-button {
 .kpi-footer-lang a {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
+  min-height: 0;
+  padding: 0.15rem 0;
   color: #c5d0d8;
   font-weight: 400;
 }
@@ -1732,6 +1739,142 @@ form .kpi-button {
   text-decoration: none;
 }
 
+/* Footer contact card — must live in globals; page-contact.css is contact-page only */
+.kpi-footer .kpi-contact-card--footer {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e4ebf0;
+}
+
+.kpi-footer .kpi-contact-card-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.kpi-footer .kpi-contact-card-row {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  column-gap: 0.65rem;
+  align-items: start;
+}
+
+.kpi-footer .kpi-contact-card-icon {
+  display: flex;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 1.05rem;
+  color: #a3ce39;
+}
+
+.kpi-footer .kpi-contact-card-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.kpi-footer .kpi-contact-card-copy {
+  min-width: 0;
+}
+
+.kpi-footer .kpi-contact-card-label {
+  display: block;
+  color: #9eb0bc;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.kpi-footer .kpi-contact-card-value {
+  display: block;
+  max-width: 18rem;
+  margin: 0.1rem 0 0;
+  color: #d5dee4;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.55;
+  text-decoration: none;
+}
+
+.kpi-footer a.kpi-contact-card-value:hover,
+.kpi-footer a.kpi-contact-card-value:focus-visible {
+  color: #c7f000;
+  text-decoration: none;
+}
+
+.kpi-footer a.kpi-contact-card-value:focus-visible {
+  outline: 2px solid #c7f000;
+  outline-offset: 3px;
+  border-radius: 0.2rem;
+}
+
+.kpi-footer .kpi-contact-card-primary {
+  display: inline;
+  min-height: 0;
+  margin-top: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #e6e81f !important;
+  font-size: inherit;
+  text-decoration: none !important;
+}
+
+.kpi-footer .kpi-contact-card-primary:hover,
+.kpi-footer .kpi-contact-card-primary:focus-visible {
+  background: transparent;
+  color: #c7f000 !important;
+}
+
+.kpi-footer .kpi-contact-card-socials {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kpi-footer .kpi-contact-card-socials ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi-footer .kpi-contact-card-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border-radius: 0.4rem;
+  color: #f2f8e2;
+  text-decoration: none;
+}
+
+.kpi-footer .kpi-contact-card-socials a:hover,
+.kpi-footer .kpi-contact-card-socials a:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+
+.kpi-footer .kpi-contact-card-socials a:focus-visible {
+  outline: 2px solid #c7f000;
+  outline-offset: 2px;
+}
+
+.kpi-footer .kpi-contact-card-socials img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 
 
 
@@ -1750,11 +1893,11 @@ form .kpi-button {
 
 @media (min-width: 48rem) {
   .kpi-footer-brand {
-    grid-template-columns: minmax(0, 1.4fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     column-gap: 2.5rem;
     max-width: none;
-    padding-bottom: 2rem;
+    padding-bottom: 1.75rem;
     border-bottom: 1px solid rgba(227, 232, 235, 0.12);
   }
 
@@ -1764,15 +1907,18 @@ form .kpi-button {
 
   .kpi-footer-menus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2.75rem;
-    row-gap: 2.5rem;
+    column-gap: 2.5rem;
+    row-gap: 2.25rem;
   }
 
   .kpi-footer-legal {
-    flex-direction: row;
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
+  }
+
+  .kpi-footer-lang {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
 
@@ -1792,9 +1938,25 @@ form .kpi-button {
 
 
 
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  .kpi-footer-contact {
-    grid-template-columns: none;
+@media (min-width: 64rem) {
+  .kpi-footer-menus {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.75rem;
+    row-gap: 2rem;
+  }
+
+  .kpi-footer-column--contact {
+    padding-left: 0.25rem;
+  }
+
+  .kpi-footer-legal {
+    grid-template-columns: minmax(0, 1.2fr) auto auto;
+    column-gap: 1.75rem;
+  }
+
+  .kpi-footer-lang {
+    grid-column: auto;
+    justify-self: end;
   }
 }
 
@@ -1816,19 +1978,12 @@ form .kpi-button {
 
 @media (min-width: 80rem) {
   .kpi-footer-top {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.75rem;
+    gap: 2.5rem;
   }
 
   .kpi-footer-menus {
-    display: grid;
-    grid-template-columns: minmax(11rem, 0.9fr) minmax(12rem, 1fr) minmax(15rem, 1.25fr) minmax(15rem, 1.2fr);
-    column-gap: 2.75rem;
-    row-gap: 2.5rem;
-  }
-
-  .kpi-shell .kpi-footer .kpi-footer-link {
-    max-width: none;
+    grid-template-columns: minmax(10rem, 0.85fr) minmax(12rem, 1fr) minmax(14rem, 1.2fr) minmax(15rem, 1.15fr);
+    column-gap: 2.25rem;
   }
 }
 
@@ -1850,17 +2005,23 @@ form .kpi-button {
 
 @media (max-width: 47.99rem) {
   .kpi-footer .kpi-section {
-    padding-top: 2.5rem;
-    padding-bottom: 1.35rem;
+    padding-top: 2.35rem;
+    padding-bottom: 1.25rem;
   }
 
   .kpi-footer-top,
   .kpi-footer-menus {
-    gap: 1.75rem;
+    gap: 1.65rem;
   }
 
   .kpi-footer-brand-mark img {
     height: 2.1rem;
+  }
+
+  .kpi-footer-column + .kpi-footer-column {
+    margin-top: 0.15rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid rgba(227, 232, 235, 0.1);
   }
 }
 
