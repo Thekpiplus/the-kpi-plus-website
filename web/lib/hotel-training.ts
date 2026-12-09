@@ -24,14 +24,14 @@ export const HOTEL_TRAINING_PHOTOS = {
 export const HOTEL_TRAINING_HERO_VISUAL_CANDIDATE = "/images/hotel-training-hero-placeholder.webp";
 
 export const HOTEL_TRAINING_HERO_VISUAL = {
-  src: HOTEL_TRAINING_HERO_VISUAL_CANDIDATE,
-  labelTh: "ตัวอย่างภาพกิจกรรม Hotel Team Training — เปลี่ยนเป็นภาพจริงที่ได้รับอนุญาต",
-  labelEn: "Sample Hotel Team Training activity image — replace with an approved real photo",
+  src: HOTEL_TRAINING_PHOTOS.leadership,
+  labelTh: "ภาพจากงานอบรมและพัฒนาทีมโรงแรม",
+  labelEn: "From a hotel team training and development session",
   captionTh: "ออกแบบการเรียนรู้ให้เชื่อมกับงานจริง พร้อมฝึกใช้และติดตามการนำไปใช้ในทีม",
   captionEn: "Design learning around real work, with practice and follow-up on how the team applies it.",
-  altTh: "ภาพตัวอย่างกิจกรรม Hotel Team Training ไม่ใช่ภาพผู้เข้าร่วมจริง รอภาพจริงที่ได้รับอนุญาต",
-  altEn: "Sample Hotel Team Training activity image. Not a real participant photo. Replace when publication is approved.",
-  status: "sample",
+  altTh: "คุณเนตรบรรยายและพัฒนาทีมในงานอบรมโรงแรม",
+  altEn: "Khun Nate facilitating a hotel team training session",
+  status: "approved",
   sourceWidth: 1600,
   sourceHeight: 1000,
   displayWidth: 560,
@@ -70,6 +70,7 @@ export function hotelTrainingHeroPublicSrc(visual?: { src?: string; status?: str
   const src = visual?.src?.trim() || "";
   if (!src || hotelTrainingIsLibraryPlaceholder(src)) return HOTEL_TRAINING_HERO_VISUAL.src;
   if (hotelTrainingSrcUsedInGallery(src)) return HOTEL_TRAINING_HERO_VISUAL.src;
+  if (src === HOTEL_TRAINING_HERO_VISUAL.src) return src;
   if (String(visual?.status) !== "approved" || !visual?.publicationApproved) return HOTEL_TRAINING_HERO_VISUAL.src;
   return src;
 }
@@ -1551,15 +1552,17 @@ export function hotelTrainingEnquiryCopy(locale: Locale) {
 export const hotelTrainingCopy = {
   th: {
     crumb: "โซลูชัน",
-    eyebrow: "Training & Team Development",
-    titleLead: "พัฒนาทีมและทักษะ",
-    titleAccent: "โรงแรม",
-    titleRest: "และธุรกิจบริการ",
-    lead: "เริ่มจากเป้าหมายทางธุรกิจ บทบาทในทีม ทักษะปัจจุบัน และงานที่คนต้องทำได้ จากนั้นออกแบบการเรียนรู้ตามบทบาท ให้ทีมฝึกใช้ ประเมิน และติดตามหลังเรียน ไม่ใช่การบรรยายครั้งเดียวหรือกิจกรรมทีมที่จบแล้วจบเลย",
-    leadClose: "การอบรมช่วยให้ทีมฝึกกับงานจริง ไม่ใช่คำสัญญาว่าจะเพิ่มรายได้ คะแนนรีวิว หรือความพึงพอใจของแขกโดยอัตโนมัติ",
-    cta: "ส่งคำขอเรื่องพัฒนาทีม",
-    secondary: "ดูแนวทางและรูปแบบการพัฒนา",
+    eyebrow: "Hotel Training & Team Development",
+    titleLead: "อบรมพนักงานโรงแรม",
+    titleAccent: "และพัฒนาทีม",
+    titleRest: "",
+    lead: "ให้ทีมบริการแขกได้ดีขึ้น ทำงานด้วยกันง่ายขึ้น และเข้าใจตัวเลขของโรงแรม",
+    leadClose:
+      "ออกแบบ In-house Training, Workshop และ Coaching จากโจทย์ของทีม โดยวิทยากรที่มีประสบการณ์ด้าน Guest Relations และ Front Office ครอบคลุมทักษะบริการ ภาวะผู้นำ Revenue Digital และ AI ตามขอบเขตที่ตกลง — ไม่ใช่คำรับประกันผลทางธุรกิจ",
+    cta: "ส่งโจทย์อบรมทีมของคุณ",
+    secondary: "ดูหลักสูตรทั้งหมด",
     underCta: "ส่งโจทย์ของทีม โดยไม่ส่งรายชื่อพนักงานหรือคะแนนประเมิน",
+    academyChip: "พาร์ทเนอร์ด้านการอบรม The KPI Plus Academy",
     trust: ["Discover", "Design", "Deliver", "Assess", "Follow-up"],
     needsTitle: "ทีมพร้อมพัฒนา หรือต้องการการสนับสนุนแบบใด?",
     needsLead: "ใช้เป็นคำถามตรวจเองก่อนออกแบบการอบรม ไม่ใช่ข้อสรุปว่าทุกโรงแรมมีช่องว่างเหล่านี้ การประเมินใช้เพื่อพัฒนาทีม ไม่ใช่การจัดอันดับพนักงานบนหน้าสาธารณะ",
@@ -1607,15 +1610,17 @@ export const hotelTrainingCopy = {
   },
   en: {
     crumb: "Solutions",
-    eyebrow: "Training & Team Development",
-    titleLead: "Team and skills development for",
-    titleAccent: "hotels",
-    titleRest: "and service businesses",
-    lead: "Start from the business goal, team roles, current skills, and the work people must perform. Then design role-relevant learning so the team can practise, be assessed, and follow up on the job—not a one-off lecture or team activity.",
-    leadClose: "Training helps a team practise real work. It is not a promise that revenue, review scores, or guest satisfaction will rise on their own.",
-    cta: "Send a team-development request",
-    secondary: "See programs and approach",
+    eyebrow: "Hotel Training & Team Development",
+    titleLead: "Hotel staff training",
+    titleAccent: "and team development",
+    titleRest: "",
+    lead: "Help the service team serve guests better, work together more easily, and understand hotel numbers.",
+    leadClose:
+      "In-house training, workshops, and coaching designed from the team brief, led by a facilitator with guest-relations and front-office experience. Topics can cover service, leadership, revenue, digital, and AI within the agreed scope — not a promised business result.",
+    cta: "Send your team training brief",
+    secondary: "See all courses",
     underCta: "Send the team brief. Do not send employee names or assessment scores.",
+    academyChip: "Training partner · The KPI Plus Academy",
     trust: ["Discover", "Design", "Deliver", "Assess", "Follow-up"],
     needsTitle: "Is the team ready to develop, or what support does it need?",
     needsLead: "Use these as a self-check before designing training. They are not a diagnosis of every hotel. Assessment is for development, not for ranking employees in public.",

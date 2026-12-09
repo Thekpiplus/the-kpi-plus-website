@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/seo";
 import { pages } from "@/lib/seo";
 import {
+  HOTEL_TRAINING_ACADEMY_DISCOVER,
   HOTEL_TRAINING_ASSESS,
   HOTEL_TRAINING_ASSESS_VISUAL,
   HOTEL_TRAINING_ENQUIRY_VISUAL,
@@ -493,7 +494,7 @@ export function defaultHotelTrainingCms(locale: Locale = "th"): CmsHotelTraining
       close: copy.leadClose,
       underCta: copy.underCta,
       primaryCta: { label: copy.cta, href: "#training-enquiry" },
-      secondaryCta: { label: copy.secondary, href: "#training-programs" },
+      secondaryCta: { label: copy.secondary, href: HOTEL_TRAINING_ACADEMY_DISCOVER },
       trust: copy.trust.map((item, index) => ({ id: `trust-${index + 1}`, th: hotelTrainingCopy.th.trust[index], en: hotelTrainingCopy.en.trust[index] })),
       visual: {
         src: HOTEL_TRAINING_HERO_VISUAL.src,
@@ -504,7 +505,7 @@ export function defaultHotelTrainingCms(locale: Locale = "th"): CmsHotelTraining
         caption: thai ? HOTEL_TRAINING_HERO_VISUAL.captionTh : HOTEL_TRAINING_HERO_VISUAL.captionEn,
         source: "",
         approvalNote: "",
-        publicationApproved: false,
+        publicationApproved: true,
       },
     },
     needs: {

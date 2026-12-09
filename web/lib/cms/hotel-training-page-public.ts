@@ -1,7 +1,7 @@
 import { existsSync } from "fs";
 import { join } from "path";
 import type { FaqItem } from "@/lib/faqs";
-import { hotelTrainingFaqs, hotelTrainingFaqsAreStale, HOTEL_TRAINING_GALLERY_PLACEHOLDER, HOTEL_TRAINING_HERO_VISUAL_CANDIDATE, HOTEL_TRAINING_NEEDS_VISUAL_CANDIDATE, HOTEL_TRAINING_TRAINER_VISUAL } from "@/lib/hotel-training";
+import { hotelTrainingFaqs, hotelTrainingFaqsAreStale, HOTEL_TRAINING_GALLERY_PLACEHOLDER, HOTEL_TRAINING_HERO_VISUAL, HOTEL_TRAINING_NEEDS_VISUAL_CANDIDATE, HOTEL_TRAINING_TRAINER_VISUAL } from "@/lib/hotel-training";
 import { localeFromPath, localizePublicHref, metadataFor, type Locale } from "@/lib/seo";
 import { isCmsPageLive } from "./public";
 import { documentById, pageDocumentBySlug } from "./queries";
@@ -31,7 +31,7 @@ export type HotelTrainingResolvedPage = CmsHotelTrainingPage & { fromCms: boolea
 function withResolvedVisuals(parsed: CmsHotelTrainingPage): CmsHotelTrainingPage {
   return {
     ...parsed,
-    hero: { ...parsed.hero, visual: withVisualSrc(parsed.hero.visual, HOTEL_TRAINING_HERO_VISUAL_CANDIDATE) },
+    hero: { ...parsed.hero, visual: withVisualSrc(parsed.hero.visual, HOTEL_TRAINING_HERO_VISUAL.src) },
     needs: { ...parsed.needs, visual: withVisualSrc(parsed.needs.visual, HOTEL_TRAINING_NEEDS_VISUAL_CANDIDATE) },
     gallery: {
       ...parsed.gallery,

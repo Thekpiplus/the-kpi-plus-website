@@ -4,313 +4,507 @@ import { PageFaqs } from "@/components/PageFaqs";
 import { SiteShell } from "@/components/SiteShell";
 import { TrainingEnquiry } from "@/components/TrainingEnquiry";
 import { TrainingStickyCta } from "@/components/TrainingStickyCta";
-import { HotelTrainingCycle } from "@/components/hotel-training/HotelTrainingCycle";
-import { HotelTrainingGallery } from "@/components/hotel-training/HotelTrainingGallery";
-import { HotelTrainingMatrix } from "@/components/hotel-training/HotelTrainingMatrix";
-import { HotelTrainingOutcomes } from "@/components/hotel-training/HotelTrainingOutcomes";
-import { HotelTrainingPrograms } from "@/components/hotel-training/HotelTrainingPrograms";
-import { HotelTrainingTrainer } from "@/components/hotel-training/HotelTrainingTrainer";
-import { HotelTrainingAssess } from "@/components/hotel-training/HotelTrainingAssess";
-import { HotelTrainingRelated } from "@/components/hotel-training/HotelTrainingRelated";
-import { HotelTrainingHeroVisual, HotelTrainingNeedsVisual } from "@/components/hotel-training/HotelTrainingVisuals";
-import "@/components/hotel-training/hotel-training-visuals.css";
 import type { CmsHotelTrainingPage } from "@/lib/cms/hotel-training-page";
-import { hotelTrainingFaqsFromCms, hotelTrainingPublicHref, loadHotelTrainingPage } from "@/lib/cms/hotel-training-page-public";
-import { solutionNavLabel } from "@/lib/nav";
 import {
   HOTEL_TRAINING_ACADEMY_DISCOVER,
-  HOTEL_TRAINING_ASSESS,
-  HOTEL_TRAINING_FOLLOW,
-  HOTEL_TRAINING_FOLLOW_FIELDS,
-  HOTEL_TRAINING_GALLERY,
-  HOTEL_TRAINING_JOURNEY,
-  HOTEL_TRAINING_MATRIX,
-  HOTEL_TRAINING_NEEDS,
-  HOTEL_TRAINING_OUTCOMES,
-  HOTEL_TRAINING_PARTNERS,
-  HOTEL_TRAINING_PROGRAMS,
-  HOTEL_TRAINING_TRAINER,
-  hotelTrainingCopy,
+  HOTEL_TRAINING_ACADEMY_HOME,
   hotelTrainingEnquiryCopy,
-  hotelTrainingRelatedCards,
-  hotelTrainingResolveGalleryItem,
-  hotelTrainingSampleLabel,
 } from "@/lib/hotel-training";
-import { localizePath, type Locale } from "@/lib/seo";
-
-function pick(value: string | undefined, fallback: string) {
-  return value?.trim() || fallback;
-}
+import {
+  HOTEL_TRAINING_MARKETING_REVIEWS,
+  HT_MEDIA,
+  hotelTrainingMarketingCopy,
+  hotelTrainingMarketingFaqs,
+} from "@/lib/hotel-training-marketing";
+import { existingHref, localizePath, type Locale } from "@/lib/seo";
 
 export async function TrainingView({
   locale,
-  previewContent,
+  previewContent: _previewContent,
   embedded = false,
 }: {
   locale: Locale;
   previewContent?: CmsHotelTrainingPage;
   embedded?: boolean;
 }) {
-  const cms = previewContent ? { ...previewContent, fromCms: true } : await loadHotelTrainingPage(locale);
-  const fromCms = cms.fromCms;
   const thai = locale === "th";
-  const t = thai ? hotelTrainingCopy.th : hotelTrainingCopy.en;
-  const sample = hotelTrainingSampleLabel(locale);
-  const solutions = localizePath("/solutions", locale);
-  const primaryHref = hotelTrainingPublicHref(fromCms ? cms.hero.primaryCta.href : "", locale, "#training-enquiry");
-  const secondaryHref = hotelTrainingPublicHref(fromCms ? cms.hero.secondaryCta.href : "", locale, "#training-programs");
-  const related = fromCms && cms.related.cards.length ? cms.related.cards : hotelTrainingRelatedCards(locale);
-  const needs = fromCms && cms.needs.items.length ? cms.needs.items : HOTEL_TRAINING_NEEDS;
-  const journey = fromCms && cms.journey.steps.length ? cms.journey.steps : HOTEL_TRAINING_JOURNEY;
-  const programs = fromCms && cms.programs.items.length ? cms.programs.items : HOTEL_TRAINING_PROGRAMS;
-  const gallery = (fromCms && cms.gallery.items.length ? cms.gallery.items : HOTEL_TRAINING_GALLERY)
-    .slice(0, 6)
-    .map((item) => hotelTrainingResolveGalleryItem(item, locale));
-  const matrix = fromCms && cms.matrix.items.length ? cms.matrix.items : HOTEL_TRAINING_MATRIX;
-  const follow = fromCms && cms.follow.items.length ? cms.follow.items : HOTEL_TRAINING_FOLLOW;
-  const outcomes = fromCms && cms.outcomes.items.length ? cms.outcomes.items : HOTEL_TRAINING_OUTCOMES;
-  const faqItems = hotelTrainingFaqsFromCms(fromCms ? cms : null, locale);
+  const t = hotelTrainingMarketingCopy(locale === "th" || locale === "en" ? locale : "en");
   const enquiry = hotelTrainingEnquiryCopy(locale);
+  const solutions = localizePath("/solutions", locale);
+  const mapsHref = "https://maps.app.goo.gl/NH9nL4gnbEPNDrKHA";
+  const faqItems = hotelTrainingMarketingFaqs(locale === "th" ? "th" : "en");
+
   const inner = (
-    <div className="kpi-train ht-shell">
-      <section className="kpi-hero kpi-home-hero-section kpi-train-hero">
+    <div className="kpi-train ht-mkt">
+      <section className="kpi-hero kpi-home-hero-section kpi-train-hero ht-mkt-hero">
         <div className="kpi-wrap">
           <nav aria-label="Breadcrumb" className="kpi-train-hero-crumb">
             <ol>
               <li>
-                <Link href={solutions}>{t.crumb}</Link>
+                <Link href={solutions}>{thai ? "โซลูชัน" : "Solutions"}</Link>
               </li>
               <li>
                 <span aria-hidden="true">/</span>
-                <span>{solutionNavLabel("/solutions/hotel-training-team-development", locale)}</span>
+                <span>{t.crumbCurrent}</span>
               </li>
             </ol>
           </nav>
-          <div className="kpi-home-hero">
-            <div className="kpi-home-hero-copy">
-              <p className="kpi-home-eyebrow kpi-latin">{pick(cms.hero.eyebrow, t.eyebrow)}</p>
-              <h1 className="kpi-h1 kpi-home-h1">
-                <span className="kpi-home-h1-lead">{pick(cms.hero.titleLead, t.titleLead)}</span>
-                <span className="kpi-home-h1-rest">
-                  <span className="kpi-home-accent">{pick(cms.hero.titleAccent, t.titleAccent)}</span> {pick(cms.hero.titleRest, t.titleRest)}
-                </span>
+
+          <div className="ht-mkt-hero-grid">
+            <div className="ht-mkt-hero-copy">
+              <p className="ht-mkt-eyebrow kpi-latin">{t.eyebrow}</p>
+              <h1 className="ht-mkt-h1">
+                <span className="ht-mkt-h1-accent">{t.titleAccent}</span>
+                {t.titleRest}
+                <span className="ht-mkt-h1-sub">{t.titleSub}</span>
               </h1>
-              <p className="kpi-lead kpi-home-lead">{pick(cms.hero.description, t.lead)}</p>
-              <p className="kpi-train-lead-close">{pick(cms.hero.close, t.leadClose)}</p>
-              <div className="kpi-actions">
-                <a href={primaryHref} className="kpi-button bg-[#a2dc25] text-[#0b1f33]">
-                  {pick(cms.hero.primaryCta.label, t.cta)}
+              <p className="ht-mkt-lead">{t.lead}</p>
+              <div className="kpi-actions ht-mkt-actions">
+                <a href="#training-enquiry" className="kpi-button bg-[#a2dc25] text-[#0b1f33]">
+                  {t.cta}
                 </a>
-                <a href={secondaryHref} target={secondaryHref.startsWith("http") ? "_blank" : undefined} rel={secondaryHref.startsWith("http") ? "noreferrer" : undefined} className="kpi-button-ghost">
-                  {pick(cms.hero.secondaryCta.label, t.secondary)}
+                <a href="#programmes" className="kpi-button-ghost">
+                  {t.secondary}
                 </a>
               </div>
-              <p className="kpi-train-hero-note">{pick(cms.hero.underCta, t.underCta)}</p>
-              <p className="kpi-tech-hero-trust">
-                {(fromCms && cms.hero.trust.length ? cms.hero.trust.map((item) => (thai ? item.th : item.en)) : t.trust).map((item) => (
-                  <span key={item}>{item}</span>
+              <div className="ht-mkt-stats" aria-label={thai ? "ตัวเลขสำคัญ" : "Key figures"}>
+                {t.stats.map((stat) => (
+                  <div key={stat.value + stat.label} className="ht-mkt-stat">
+                    <b className={stat.latin ? "kpi-latin" : "kpi-latin"}>{stat.value}</b>
+                    <span>{stat.label}</span>
+                  </div>
                 ))}
-              </p>
-            </div>
-            <div className="kpi-hero-visual kpi-home-photo">
-              <HotelTrainingHeroVisual locale={locale} visual={cms.hero.visual} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="training-needs" className="kpi-section kpi-train-problems">
-        <div className="kpi-train-problems-grid">
-          <div className="kpi-train-problems-copy">
-            <h2 className="kpi-h2">{pick(cms.needs.title, t.needsTitle)}</h2>
-            <p className="kpi-train-problems-lead">{pick(cms.needs.lead, t.needsLead)}</p>
-            <p className="kpi-train-needs-note">{t.needsNote}</p>
-            <p className="ht-status is-yellow">{sample}</p>
-            <ol className="kpi-train-problems-list">
-              {needs.map((item, index) => (
-                <li key={item.id} className="kpi-train-problems-item">
-                  <span className="kpi-latin kpi-train-num">{String(index + 1).padStart(2, "0")}</span>
-                  <p>{thai ? item.th : item.en}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <HotelTrainingNeedsVisual locale={locale} visual={cms.needs.visual} />
-        </div>
-      </section>
-
-      <section id="training-approach" className="kpi-train-method border-y border-[#E3E8EB] bg-white">
-        <div className="kpi-section">
-          <h2 className="kpi-h2">{pick(cms.journey.title, t.journeyTitle)}</h2>
-          <p className="kpi-train-problems-lead">{pick(cms.journey.lead, t.journeyLead)}</p>
-          <p className="kpi-train-programs-note">{t.journeyNote}</p>
-          <p className="ht-status is-yellow">{sample}</p>
-          <HotelTrainingCycle locale={locale} steps={journey} />
-        </div>
-      </section>
-
-      <section id="training-programs" className="kpi-section kpi-train-topics">
-        <h2 className="kpi-h2">{pick(cms.programs.title, t.programsTitle)}</h2>
-        <p className="kpi-train-problems-lead">{pick(cms.programs.lead, t.programsLead)}</p>
-        <p className="kpi-train-programs-note">{t.programsNote}</p>
-        <p className="ht-status is-yellow">{sample}</p>
-        <HotelTrainingPrograms locale={locale} items={programs} />
-      </section>
-
-      <HotelTrainingAssess
-        locale={locale}
-        title={pick(cms.assess.title, t.assessTitle)}
-        lead={pick(cms.assess.lead, t.assessLead)}
-        note={t.assessNote}
-        caption={pick(cms.assess.caption, t.assessCaption)}
-        empty={t.measureEmpty}
-        items={fromCms && cms.assess.items.length ? cms.assess.items : HOTEL_TRAINING_ASSESS}
-      />
-
-      <HotelTrainingGallery
-        locale={locale}
-        title={pick(cms.gallery.title, t.galleryTitle)}
-        lead={pick(cms.gallery.lead, t.galleryLead)}
-        note={t.galleryNote}
-        items={gallery}
-        showSample={!cms.approvals.teamPhotos}
-      />
-
-      <HotelTrainingMatrix
-        locale={locale}
-        title={pick(cms.matrix.title, t.matrixTitle)}
-        lead={pick(cms.matrix.lead, t.matrixLead)}
-        note={t.matrixNote}
-        caption={pick(cms.matrix.caption, t.matrixCaption)}
-        items={matrix}
-      />
-
-      <HotelTrainingOutcomes
-        locale={locale}
-        title={pick(cms.outcomes.title, t.outcomesTitle)}
-        lead={pick(cms.outcomes.lead, t.outcomesLead)}
-        note={t.outcomesNote}
-        caption={pick(cms.outcomes.caption, t.outcomesCaption)}
-        empty={t.measureEmpty}
-        items={outcomes}
-      />
-
-      <HotelTrainingTrainer
-        locale={locale}
-        trainer={{
-          title: pick(cms.trainer.title, t.trainerTitle),
-          lead: pick(cms.trainer.lead, t.trainerLead),
-          note: t.trainerNote,
-          name: pick(cms.trainer.name, t.trainerName),
-          nameEn: pick(cms.trainer.nameEn, t.trainerNameEn),
-          roleTh: pick(cms.trainer.roleTh, HOTEL_TRAINING_TRAINER.roleTh),
-          roleEn: pick(cms.trainer.roleEn, HOTEL_TRAINING_TRAINER.roleEn),
-          experienceTh: cms.trainer.experienceVerified ? pick(cms.trainer.experienceTh, HOTEL_TRAINING_TRAINER.experienceTh) : "",
-          experienceEn: cms.trainer.experienceVerified ? pick(cms.trainer.experienceEn, HOTEL_TRAINING_TRAINER.experienceEn) : "",
-          topics: cms.trainer.topics?.length ? cms.trainer.topics : HOTEL_TRAINING_TRAINER.topics,
-          formatTh: pick(cms.trainer.formatTh, HOTEL_TRAINING_TRAINER.formatTh),
-          formatEn: pick(cms.trainer.formatEn, HOTEL_TRAINING_TRAINER.formatEn),
-          engagementsTh: pick(cms.trainer.engagementsTh, HOTEL_TRAINING_TRAINER.engagementsTh),
-          engagementsEn: pick(cms.trainer.engagementsEn, HOTEL_TRAINING_TRAINER.engagementsEn),
-          qualificationsTh: cms.trainer.qualificationsVerified ? cms.trainer.qualificationsTh : "",
-          qualificationsEn: cms.trainer.qualificationsVerified ? cms.trainer.qualificationsEn : "",
-          languagesTh: cms.trainer.languagesVerified ? cms.trainer.languagesTh : "",
-          languagesEn: cms.trainer.languagesVerified ? cms.trainer.languagesEn : "",
-          bioTh: cms.trainer.bioTh,
-          bioEn: cms.trainer.bioEn,
-          src: cms.trainer.src,
-          altTh: pick(cms.trainer.altTh, t.trainerAlt),
-          altEn: pick(cms.trainer.altEn, t.trainerAlt),
-          status: cms.trainer.status,
-          publicationApproved: cms.trainer.publicationApproved,
-          sample: cms.trainer.sample,
-        }}
-      />
-
-      <section className="kpi-train-practice border-y border-[#E3E8EB] bg-white" aria-labelledby="training-follow-title">
-        <div className="kpi-section">
-          <h2 id="training-follow-title" className="kpi-h2">{pick(cms.follow.title, t.followTitle)}</h2>
-          <p className="kpi-train-problems-lead">{pick(cms.follow.lead, t.followLead)}</p>
-          <div className="ht-follow-wrap">
-            <table className="ht-follow-table">
-              <caption className="sr-only">{t.followLead}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{thai ? HOTEL_TRAINING_FOLLOW_FIELDS.field.th : HOTEL_TRAINING_FOLLOW_FIELDS.field.en}</th>
-                  <th scope="col">{thai ? HOTEL_TRAINING_FOLLOW_FIELDS.meaning.th : HOTEL_TRAINING_FOLLOW_FIELDS.meaning.en}</th>
-                  <th scope="col">{thai ? HOTEL_TRAINING_FOLLOW_FIELDS.value.th : HOTEL_TRAINING_FOLLOW_FIELDS.value.en}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {follow.map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row">{thai ? row.labelTh : row.labelEn}</th>
-                    <td data-label={thai ? HOTEL_TRAINING_FOLLOW_FIELDS.meaning.th : HOTEL_TRAINING_FOLLOW_FIELDS.meaning.en}>
-                      {thai ? row.meaningTh : row.meaningEn}
-                    </td>
-                    <td data-label={thai ? HOTEL_TRAINING_FOLLOW_FIELDS.value.th : HOTEL_TRAINING_FOLLOW_FIELDS.value.en}>
-                      <span className="ht-status is-yellow">{sample}</span> {thai ? row.valueTh : row.valueEn}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section className="kpi-section kpi-train-partners">
-        <h2 className="kpi-h2">{pick(cms.partners.title, t.partnersTitle)}</h2>
-        <p className="kpi-train-partners-body">{pick(cms.partners.body, t.partnersBody)}</p>
-        <ul className="kpi-train-partners-list">
-          {HOTEL_TRAINING_PARTNERS.map((partner) => (
-            <li key={partner.name}>
-              <a href={partner.href} target="_blank" rel="noreferrer" className="kpi-train-partner">
-                <img src={partner.src} alt={partner.alt} width={partner.width} height={partner.height} loading="lazy" decoding="async" />
-                <span className="kpi-latin">{partner.name}</span>
+              </div>
+              <a className="ht-mkt-partner" href="#academy">
+                <span className="ht-mkt-partner-mark" aria-hidden="true">
+                  +
+                </span>
+                <span>
+                  {t.partnerBadge} <b className="kpi-latin">{t.partnerName}</b>
+                </span>
               </a>
-            </li>
-          ))}
-        </ul>
-        <aside className="kpi-train-closer">
-          <h3>{t.closerTitle}</h3>
-          <p>{t.closerBody}</p>
-          <div className="kpi-train-closer-actions">
-            <a href={primaryHref} className="kpi-button bg-[#a2dc25] text-[#0b1f33]">
-              {t.cta} <span aria-hidden="true">↗</span>
-            </a>
-            <a href={HOTEL_TRAINING_ACADEMY_DISCOVER} target="_blank" rel="noreferrer" className="kpi-train-closer-link">
-              {thai ? "ดูหลักสูตรและกิจกรรมของ Academy" : "See Academy courses and events"}
-            </a>
+            </div>
+
+            <div className="ht-mkt-hero-visual">
+              <div className="ht-mkt-hero-photo">
+                <img src={HT_MEDIA.hero} alt={t.heroAlt} width={960} height={744} fetchPriority="high" decoding="async" />
+              </div>
+              <div className="ht-mkt-nate-chip">
+                <img src={HT_MEDIA.nateChip} alt="" width={112} height={112} decoding="async" />
+                <div>
+                  <b>{t.nateChipName}</b>
+                  <span>{t.nateChipRole}</span>
+                </div>
+              </div>
+            </div>
           </div>
-        </aside>
+        </div>
       </section>
 
-      {related.length ? (
-        <HotelTrainingRelated
-          locale={locale}
-          title={pick(cms.related.title, t.relatedTitle)}
-          lead={pick(cms.related.lead, t.relatedLead)}
-          cards={related}
-        />
-      ) : null}
+      <section className="ht-mkt-sec ht-mkt-sec-grey" id="training-needs">
+        <div className="kpi-wrap">
+          <div className="ht-mkt-sec-head">
+            <p className="ht-mkt-kicker kpi-latin">{t.whyKicker}</p>
+            <h2>{t.whyTitle}</h2>
+            <p className="ht-mkt-answer">{t.whyAnswer}</p>
+          </div>
+          <div className="ht-mkt-grid-4">
+            {t.whyCards.map((card, index) => (
+              <article key={card.title} className="ht-mkt-card">
+                <div className="ht-mkt-num kpi-latin">{String(index + 1).padStart(2, "0")}</div>
+                <h3>{card.title}</h3>
+                <p>{card.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-sec ht-mkt-sec-white" id="training-trainer">
+        <div className="kpi-wrap ht-mkt-trainer">
+          <div className="ht-mkt-trainer-photo">
+            <img src={HT_MEDIA.trainer} alt={t.trainerName} width={640} height={800} loading="lazy" decoding="async" />
+          </div>
+          <div>
+            <p className="ht-mkt-kicker kpi-latin">{t.trainerKicker}</p>
+            <p className="ht-mkt-trainer-name">
+              {t.trainerName}
+              <small className="kpi-latin">{t.trainerNameEn}</small>
+            </p>
+            <div className="ht-mkt-tags">
+              {t.trainerTags.map((tag) => (
+                <span key={tag} className="ht-mkt-tag kpi-latin">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <p className="ht-mkt-trainer-bio">{t.trainerBio}</p>
+            <div className="ht-mkt-timeline">
+              {t.timeline.map((row) => (
+                <div key={row.when + row.title} className={`ht-mkt-tl${row.highlight ? " is-hl" : ""}`}>
+                  <small className="kpi-latin">{row.when}</small>
+                  <b>{row.title}</b>
+                  <span>{row.detail}</span>
+                </div>
+              ))}
+            </div>
+            <div className="ht-mkt-philo" aria-label={thai ? "แนวคิดการโค้ช" : "Coaching philosophy"}>
+              {t.philo.map((item) => (
+                <div key={item.title}>
+                  <b className="kpi-latin">{item.title}</b>
+                  <span>{item.detail}</span>
+                </div>
+              ))}
+            </div>
+            <div className="ht-mkt-awards">
+              {t.awards.map((award) => (
+                <div key={award.title} className="ht-mkt-award">
+                  <i aria-hidden="true">{award.icon}</i>
+                  <div>
+                    <b>{award.title}</b>
+                    <span>{award.detail}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-sec ht-mkt-sec-grey" id="programmes">
+        <div className="kpi-wrap">
+          <div className="ht-mkt-sec-head">
+            <p className="ht-mkt-kicker kpi-latin">{t.progKicker}</p>
+            <h2>{t.progTitle}</h2>
+            <p>{t.progLead}</p>
+          </div>
+
+          <p className="ht-mkt-prog-group kpi-latin">{t.progGroupHospitality}</p>
+          <div className="ht-mkt-grid-2">
+            {t.programmes.map((prog, index) => (
+              <article key={prog.cat} className="ht-mkt-prog">
+                <div className="ht-mkt-prog-img">
+                  <img src={HT_MEDIA.prog[index]} alt="" width={800} height={450} loading="lazy" decoding="async" />
+                </div>
+                <div className="ht-mkt-prog-body">
+                  <p className="ht-mkt-prog-cat kpi-latin">{prog.cat}</p>
+                  <h3>{prog.title}</h3>
+                  <p>{prog.body}</p>
+                  <ul className="ht-mkt-mods">
+                    {prog.mods.map((mod) => (
+                      <li key={mod}>{mod}</li>
+                    ))}
+                  </ul>
+                  <p className="ht-mkt-meta">{prog.meta}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p className="ht-mkt-prog-group kpi-latin">{t.progGroupEducation}</p>
+          <div className="ht-mkt-grid-2">
+            {t.progMini.map((prog, index) => (
+              <div key={prog.cat} className="ht-mkt-prog-mini">
+                <img src={HT_MEDIA.prog[index + 4]} alt="" width={184} height={184} loading="lazy" decoding="async" />
+                <div>
+                  <p className="ht-mkt-prog-cat kpi-latin">{prog.cat}</p>
+                  <h3>{prog.title}</h3>
+                  <p>{prog.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-sec ht-mkt-academy-dark" id="commercial-training">
+        <div className="kpi-wrap">
+          <div className="ht-mkt-sec-head">
+            <p className="ht-mkt-kicker kpi-latin">{t.commercialKicker}</p>
+            <h2>{t.commercialTitle}</h2>
+            <p>{t.commercialLead}</p>
+          </div>
+          <div className="ht-mkt-grid-4">
+            {t.commercialTracks.map((track) => {
+              const href = existingHref(track.href, locale) || localizePath(track.href, locale);
+              return (
+                <article key={track.title} className="ht-mkt-track">
+                  <p className="ht-mkt-track-who kpi-latin">{track.who}</p>
+                  <h3 className="kpi-latin">{track.title}</h3>
+                  <ul>
+                    {track.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <Link href={href}>{track.link}</Link>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-sec ht-mkt-sec-white" id="academy">
+        <div className="kpi-wrap ht-mkt-acad">
+          <div>
+            <p className="ht-mkt-kicker kpi-latin">{t.academyKicker}</p>
+            <div className="ht-mkt-acad-logo">
+              <span className="ht-mkt-partner-mark" aria-hidden="true">
+                +
+              </span>
+              <span className="ht-mkt-acad-logo-txt kpi-latin">
+                THE KPI PLUS
+                <small>ACADEMY</small>
+              </span>
+            </div>
+            <h2>{t.academyTitle}</h2>
+            <p className="ht-mkt-acad-body">{t.academyBody}</p>
+            <div className="ht-mkt-acad-pills">
+              {t.academyPills.map((pill) => (
+                <span key={pill} className="kpi-latin">
+                  {pill}
+                </span>
+              ))}
+            </div>
+            <div className="kpi-actions ht-mkt-actions">
+              <a href={HOTEL_TRAINING_ACADEMY_HOME} target="_blank" rel="noreferrer" className="kpi-button bg-[#a2dc25] text-[#0b1f33]">
+                {t.academyCta}
+              </a>
+              <a href={HOTEL_TRAINING_ACADEMY_DISCOVER} target="_blank" rel="noreferrer" className="kpi-button-ghost ht-mkt-btn-light">
+                {t.academySecondary}
+              </a>
+            </div>
+          </div>
+          <div>
+            <p className="ht-mkt-prog-group kpi-latin" style={{ marginTop: 0 }}>
+              {t.academyModsTitle}
+            </p>
+            <div className="ht-mkt-acad-mods">
+              {t.academyMods.map((mod, index) => (
+                <article key={mod.title} className="ht-mkt-card ht-mkt-acad-mod">
+                  <div className="ht-mkt-num kpi-latin">{String(index + 1).padStart(2, "0")}</div>
+                  <div>
+                    <h3 className="kpi-latin">{mod.title}</h3>
+                    <p>{mod.body}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="ht-mkt-acad-events">
+              <p>
+                <b>{t.academyEventsTitle}</b>
+              </p>
+              <p>{t.academyEvents}</p>
+            </div>
+            <div className="ht-mkt-academy-band">
+              <div>
+                <b>{t.academyBandTitle}</b>
+                <span>{t.academyBandBody}</span>
+              </div>
+              <a href="https://thekpiplus.co.th/#contact" target="_blank" rel="noreferrer" className="kpi-button">
+                {t.academyBandCta}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-sec ht-mkt-sec-white" id="training-approach">
+        <div className="kpi-wrap">
+          <div className="ht-mkt-sec-head">
+            <p className="ht-mkt-kicker kpi-latin">{t.approachKicker}</p>
+            <h2>{t.approachTitle}</h2>
+            <p>{t.approachLead}</p>
+          </div>
+          <div className="ht-mkt-fmt">
+            {t.formats.map((fmt) => (
+              <article key={fmt.title} className="ht-mkt-card">
+                <b className="kpi-latin">{fmt.title}</b>
+                <span>{fmt.detail}</span>
+              </article>
+            ))}
+          </div>
+          <div className="ht-mkt-steps">
+            {t.steps.map((step) => (
+              <div key={step.title} className="ht-mkt-step">
+                <b className="kpi-latin">{step.title}</b>
+                <span>{step.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-sec ht-mkt-sec-grey" id="training-proof">
+        <div className="kpi-wrap">
+          <div className="ht-mkt-sec-head">
+            <p className="ht-mkt-kicker kpi-latin">{t.proofKicker}</p>
+            <h2>{t.proofTitle}</h2>
+          </div>
+          <div className="ht-mkt-gallery">
+            {HT_MEDIA.gallery.map((src, index) => (
+              <figure key={src}>
+                <img src={src} alt={t.galleryCaptions[index]} width={640} height={400} loading="lazy" decoding="async" />
+                <figcaption>{t.galleryCaptions[index]}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="ht-mkt-clients kpi-latin">
+            {t.clients.map((client) => (
+              <span key={client}>{client}</span>
+            ))}
+          </div>
+
+          <div className="ht-mkt-reviews" id="training-reviews">
+            <div className="ht-mkt-rv-head">
+              <div>
+                <p className="ht-mkt-kicker kpi-latin">{t.reviewsKicker}</p>
+                <h3>{t.reviewsTitle}</h3>
+              </div>
+              <a className="ht-mkt-btn-outline" href={mapsHref} target="_blank" rel="noreferrer">
+                {t.reviewsAll}
+              </a>
+            </div>
+            <div className="ht-mkt-rv-grid">
+              {HOTEL_TRAINING_MARKETING_REVIEWS.map((review) => (
+                <figure key={review.name + review.tag} className={`ht-mkt-rv${review.featured ? " is-feat" : ""}`}>
+                  <div className="ht-mkt-rv-top">
+                    <span className="ht-mkt-rv-src kpi-latin">Google review</span>
+                    <span className="ht-mkt-rv-tag kpi-latin">{review.tag}</span>
+                  </div>
+                  <blockquote>“{review.quote}”</blockquote>
+                  <figcaption>
+                    <span className="ht-mkt-rv-av" aria-hidden="true">
+                      {review.initial}
+                    </span>
+                    <span>
+                      <b>{review.name}</b>
+                      <small>{review.when}</small>
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+
+          <div className="ht-mkt-grid-2 ht-mkt-fit">
+            <article className="ht-mkt-card">
+              <h3>
+                <span className="ht-mkt-dot-y" aria-hidden="true">
+                  ✓
+                </span>
+                {t.fitYesTitle}
+              </h3>
+              <ul>
+                {t.fitYes.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
+            <article className="ht-mkt-card">
+              <h3>
+                <span className="ht-mkt-dot-n" aria-hidden="true">
+                  –
+                </span>
+                {t.fitNoTitle}
+              </h3>
+              <ul>
+                {t.fitNo.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-sec ht-mkt-sec-white" aria-label={t.enquiryDirectTitle}>
+        <div className="kpi-wrap ht-mkt-direct">
+          <div>
+            <p className="ht-mkt-kicker kpi-latin">{t.enquiryKicker}</p>
+            <h2>{t.enquiryTitle}</h2>
+            <p>{t.enquiryLead}</p>
+            <p className="ht-mkt-enq-note">{t.enquiryNote}</p>
+          </div>
+          <div className="ht-mkt-card">
+            <h3>{t.enquiryDirectTitle}</h3>
+            <p>
+              {thai ? "โทร" : "Call"}{" "}
+              <a className="kpi-latin" href="tel:+66626356646">
+                +66 62 635 6646
+              </a>
+              <br />
+              {thai ? "อีเมล" : "Email"}{" "}
+              <a className="kpi-latin" href="mailto:nate@thekpiplus.com">
+                nate@thekpiplus.com
+              </a>
+            </p>
+            <div className="ht-mkt-contact-row">
+              <a className="kpi-button bg-[#a2dc25] text-[#0b1f33]" href="https://lin.ee/TQibLMD" target="_blank" rel="noreferrer">
+                LINE
+              </a>
+              <a className="kpi-button" href="https://wa.me/66826356266" target="_blank" rel="noreferrer">
+                WhatsApp
+              </a>
+              <a className="ht-mkt-btn-outline" href="tel:+66626356646">
+                {thai ? "โทร" : "Call"}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <TrainingEnquiry
         locale={locale}
-        heading={pick(cms.form.heading, enquiry.heading)}
-        lead={pick(cms.form.lead, enquiry.lead)}
-        submitLabel={pick(thai ? cms.form.labels.submitTh : cms.form.labels.submitEn, enquiry.submit)}
+        heading={t.enquiryTitle}
+        lead={t.enquiryLead}
+        submitLabel={t.cta}
         fieldLabels={{
-          consent: pick(thai ? cms.form.labels.consentTh : cms.form.labels.consentEn, enquiry.labels.consent),
-          privacy: pick(thai ? cms.form.labels.privacyTh : cms.form.labels.privacyEn, enquiry.labels.privacy),
-          required: pick(thai ? cms.form.labels.requiredTh : cms.form.labels.requiredEn, enquiry.labels.required),
-          requiredMsg: pick(thai ? cms.form.labels.requiredMsgTh : cms.form.labels.requiredMsgEn, enquiry.labels.requiredMsg),
-          consentRequired: pick(thai ? cms.form.labels.consentRequiredTh : cms.form.labels.consentRequiredEn, enquiry.labels.consentRequired),
-          secretMsg: pick(thai ? cms.form.labels.secretMsgTh : cms.form.labels.secretMsgEn, enquiry.labels.secretMsg),
+          consent: enquiry.labels.consent,
+          privacy: enquiry.labels.privacy,
+          required: enquiry.labels.required,
+          requiredMsg: enquiry.labels.requiredMsg,
+          consentRequired: enquiry.labels.consentRequired,
+          secretMsg: enquiry.labels.secretMsg,
         }}
       />
-      <PageFaqs items={faqItems} locale={locale} intro={pick(thai ? cms.faqLead : cms.faqLeadEn, t.faqLead)} sectionId="training-faq" />
-      <TrainingStickyCta label={pick(cms.hero.primaryCta.label, t.cta)} />
+
+          <PageFaqs items={faqItems} locale={locale} sectionId="training-faq" />
+      <p className="ht-mkt-updated kpi-wrap">{t.faqUpdated}</p>
+
+      <section className="ht-mkt-sec ht-mkt-sec-white" id="training-related">
+        <div className="kpi-wrap">
+          <div className="ht-mkt-sec-head">
+            <p className="ht-mkt-kicker kpi-latin">{t.relatedKicker}</p>
+            <h2>{t.relatedTitle}</h2>
+          </div>
+          <div className="ht-mkt-rel">
+            {t.related.map((card) => {
+              const href = existingHref(card.href, locale) || localizePath(card.href, locale);
+              return (
+                <Link key={card.href} href={href} className="ht-mkt-card ht-mkt-rel-card">
+                  <small className="kpi-latin">{card.kind}</small>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="ht-mkt-final">
+        <div className="kpi-wrap">
+          <h2>{t.finalTitle}</h2>
+          <p>{t.finalBody}</p>
+          <a href="#training-enquiry" className="kpi-button bg-[#a2dc25] text-[#0b1f33]">
+            {t.cta}
+          </a>
+          <p className="ht-mkt-tagline kpi-latin">{t.finalTagline}</p>
+        </div>
+      </section>
+
+      <TrainingStickyCta label={t.sticky} />
     </div>
   );
 
@@ -321,4 +515,3 @@ export async function TrainingView({
     </SiteShell>
   );
 }
-

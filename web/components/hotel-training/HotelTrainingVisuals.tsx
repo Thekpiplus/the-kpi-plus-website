@@ -50,10 +50,11 @@ function Frame({
 }) {
   const sample = hotelTrainingSampleLabel(locale);
   const fileSrc = src?.trim() || "";
+  const showBadge = badge !== "";
   return (
     <figure className={`ht-visual${variant === "hero" ? " ht-visual--hero" : variant === "needs" ? " ht-visual--needs" : ""}${fileSrc ? "" : " ht-visual--html"}`}>
       <div className="ht-visual-frame">
-        <span className="ht-visual-badge">{badge || sample}</span>
+        {showBadge ? <span className="ht-visual-badge">{badge || sample}</span> : null}
         {fileSrc ? (
           <img
             className="ht-visual-asset"
@@ -79,38 +80,61 @@ function Frame({
   );
 }
 
-export function HotelTrainingHeroVisual({ locale, visual }: { locale: Locale; visual?: CmsVisualProps }) {
+export function HotelTrainingHeroVisual({
+  locale,
+  visual,
+  trainer,
+}: {
+  locale: Locale;
+  visual?: CmsVisualProps;
+  trainer?: { name: string; role: string; portrait: string; href?: string };
+}) {
   const thai = locale === "th";
   const src = hotelTrainingHeroPublicSrc(visual);
   const approved = !hotelTrainingIsLibraryPlaceholder(src);
+  const trainerName = trainer?.name?.trim() || "";
+  const trainerRole = trainer?.role?.trim() || "";
+  const trainerCard =
+    trainerName && trainer?.portrait ? (
+      <a href={trainer.href || "#training-trainer"} className="ht-hero-trainer">
+        <img src={trainer.portrait} alt="" width={56} height={56} className="ht-hero-trainer-photo" />
+        <span className="ht-hero-trainer-copy">
+          <strong>{trainerName}</strong>
+          <span>{trainerRole || (thai ? "Lead Trainer" : "Lead Trainer")}</span>
+        </span>
+      </a>
+    ) : null;
   return (
-    <Frame
-      locale={locale}
-      variant="hero"
-      src={src}
-      width={HOTEL_TRAINING_HERO_VISUAL.displayWidth}
-      height={HOTEL_TRAINING_HERO_VISUAL.displayHeight}
-      eager
-      label={
-        approved && visual?.label?.trim()
-          ? visual.label.trim()
-          : thai
-            ? HOTEL_TRAINING_HERO_VISUAL.labelTh
-            : HOTEL_TRAINING_HERO_VISUAL.labelEn
-      }
-      caption={
-        approved && visual?.caption?.trim()
-          ? visual.caption.trim()
-          : thai
-            ? HOTEL_TRAINING_HERO_VISUAL.captionTh
-            : HOTEL_TRAINING_HERO_VISUAL.captionEn
-      }
-      alt={
-        (thai ? visual?.altTh : visual?.altEn)?.trim() ||
-        (thai ? HOTEL_TRAINING_HERO_VISUAL.altTh : HOTEL_TRAINING_HERO_VISUAL.altEn)
-      }
-      badge={approved ? (thai ? "อนุมัติแล้ว" : "Approved") : thai ? "ตัวอย่าง" : "Sample"}
-    />
+    <div className="ht-hero-stack">
+      <Frame
+        locale={locale}
+        variant="hero"
+        src={src}
+        width={HOTEL_TRAINING_HERO_VISUAL.displayWidth}
+        height={HOTEL_TRAINING_HERO_VISUAL.displayHeight}
+        eager
+        label={
+          approved && visual?.label?.trim()
+            ? visual.label.trim()
+            : thai
+              ? HOTEL_TRAINING_HERO_VISUAL.labelTh
+              : HOTEL_TRAINING_HERO_VISUAL.labelEn
+        }
+        caption={
+          approved && visual?.caption?.trim()
+            ? visual.caption.trim()
+            : thai
+              ? HOTEL_TRAINING_HERO_VISUAL.captionTh
+              : HOTEL_TRAINING_HERO_VISUAL.captionEn
+        }
+        alt={
+          (thai ? visual?.altTh : visual?.altEn)?.trim() ||
+          (thai ? HOTEL_TRAINING_HERO_VISUAL.altTh : HOTEL_TRAINING_HERO_VISUAL.altEn)
+        }
+        badge={approved ? "" : thai ? "ตัวอย่าง" : "Sample"}
+      />
+      {trainerCard}
+    </div>
   );
 }
 
