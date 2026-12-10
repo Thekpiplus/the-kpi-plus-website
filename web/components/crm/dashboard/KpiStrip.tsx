@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { SVGProps } from "react";
+import type { ComponentType, SVGProps } from "react";
 import type { DashKpi } from "./types";
 
 function iconBase(props: SVGProps<SVGSVGElement> = {}) {
@@ -107,7 +107,7 @@ function IconChart(props?: SVGProps<SVGSVGElement>) {
   );
 }
 
-const KPI_ICONS: Record<string, (props?: SVGProps<SVGSVGElement>) => JSX.Element> = {
+const KPI_ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   "web-leads": IconGlobe,
   "first-response": IconReply,
   "partner-apps": IconPartners,
