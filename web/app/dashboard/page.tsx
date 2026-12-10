@@ -104,7 +104,7 @@ async function DashboardHome({
   );
 
   const primaryAction = canLeads ? (
-    <Link href="/dashboard/sales" className="kpi-dash-a-btn is-dark">
+    <Link href="/dashboard/work" className="kpi-dash-a-btn is-dark">
       งานที่ต้องทำวันนี้
       {home.openTaskTotal > 0 ? <span className="kpi-dash-a-btn-count">{home.openTaskTotal}</span> : null}
     </Link>
@@ -172,7 +172,7 @@ async function DashboardHome({
           totalCount={home.taskTotalCount}
           headerAction={
             canLeads ? (
-              <Link href="/dashboard/sales" className="kpi-dash-a-summary-link">
+              <Link href="/dashboard/work" className="kpi-dash-a-summary-link">
                 ดูงานวันนี้
               </Link>
             ) : canReservations ? (

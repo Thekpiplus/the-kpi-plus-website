@@ -18,7 +18,7 @@ type NavKey = "home" | AdminModule | "settings";
 type ContextLink = CrmSubNavItem;
 
 const leadLinks: ContextLink[] = [
-  { href: "/dashboard/sales", label: "วันนี้" },
+  { href: "/dashboard/work", label: "วันนี้" },
   { href: "/dashboard/pipeline", label: "Pipeline" },
   { href: "/dashboard/leads", label: "ลีดทั้งหมด" },
   { href: "/dashboard/leads?view=pending", label: "งานค้าง" },
@@ -654,7 +654,7 @@ function workspaceOf(pathname: string): Workspace {
   if (pathname.startsWith("/dashboard/hotel-marketing")) return "hotel_marketing";
   if (pathname.startsWith("/dashboard/solutions")) return "solutions";
   if (
-    pathname.startsWith("/dashboard/sales") ||
+    pathname.startsWith("/dashboard/work") ||
     pathname.startsWith("/dashboard/pipeline") ||
     pathname.startsWith("/dashboard/leads") ||
     pathname.startsWith("/dashboard/activities")

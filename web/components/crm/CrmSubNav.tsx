@@ -40,7 +40,7 @@ export function isCrmSubNavCurrent(pathname: string, search: string, href: strin
     return !currentOrigin && !onChannel && !onPending;
   }
   if (query) return pathname === path && currentQuery === query;
-  if (path === "/dashboard/sales") return pathname === "/dashboard/sales";
+  if (path === "/dashboard/work") return pathname === "/dashboard/work";
   if (path === "/dashboard/users/new") return pathname === "/dashboard/users/new";
   if (path === "/dashboard/users/logs") return pathname === "/dashboard/users/logs" || pathname.startsWith("/dashboard/users/logs/");
   if (path === "/dashboard/users/roles") return pathname === "/dashboard/users/roles" || pathname.startsWith("/dashboard/users/roles/");

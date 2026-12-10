@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
     return [
       /* CRM UI moved to /dashboard */
       { source: "/crm", destination: "/dashboard", permanent: true },
+      /* Today work queue renamed from /sales */
+      { source: "/dashboard/sales", destination: "/dashboard/work", permanent: true },
+      { source: "/dashboard/sales/", destination: "/dashboard/work", permanent: true },
+      { source: "/crm/sales", destination: "/dashboard/work", permanent: true },
+      { source: "/crm/sales/", destination: "/dashboard/work", permanent: true },
       { source: "/crm/:path*", destination: "/dashboard/:path*", permanent: true },
       /* Legacy raster image extensions → WebP */
       { source: "/favicon.png", destination: "/favicon.webp", permanent: true },

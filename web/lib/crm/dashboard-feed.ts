@@ -242,7 +242,7 @@ function buildKpis(counts: DashboardCounts, modules: ModuleSignal[]): DashKpi[] 
           value: counts.firstResponseCount,
           note: "งานตอบครั้งแรก",
           tone: "amber",
-          href: "/dashboard/sales?filter=first",
+          href: "/dashboard/work?filter=first",
         }
       : null,
   ];
@@ -351,7 +351,7 @@ export function buildDashboardHome(
     : modules.reduce((sum, item) => sum + item.value, 0) || moduleTaskItems.length;
 
   const summaryLink = options.canLeads
-    ? { href: "/dashboard/sales", label: "เปิดงานวันนี้ →" }
+    ? { href: "/dashboard/work", label: "เปิดงานวันนี้ →" }
     : options.canReservations
       ? { href: "/dashboard/reservations", label: "เปิดงานจอง →" }
       : options.canPartners

@@ -100,7 +100,7 @@ export function SalesTodayBoard({
     if (next !== "all") params.set("filter", next);
     if (query.trim()) params.set("q", query.trim());
     const value = params.toString();
-    return value ? `/dashboard/sales?${value}` : "/dashboard/sales";
+    return value ? `/dashboard/work?${value}` : "/dashboard/work";
   }
 
   function onSubmit(item: SalesTodayItem, formData: FormData) {

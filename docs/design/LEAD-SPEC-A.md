@@ -9,7 +9,7 @@
 
 | แท็บ | Route |
 |---|---|
-| ต้องติดต่อวันนี้ | `/crm/sales` |
+| ต้องติดต่อวันนี้ | `/dashboard/work` |
 | Pipeline | `/crm/pipeline` |
 | ลีดทั้งหมด | `/crm/leads` |
 | จากเว็บ / คีย์เอง | `/crm/leads?origin=web` · `?origin=manual` |
@@ -40,7 +40,7 @@ Sidebar กลุ่ม «การขายและลูกค้า» · โ
 ฟอนต์: Prompt (fallback Sarabun) · base 17px (mobile ≥16px) · ห้ามอ่านต่ำกว่า 13.5px  
 ตัวอักษรบนปุ่ม brand = `#1A3A02` เท่านั้น
 
-## 3. โครงหน้า «ต้องติดต่อวันนี้» (`/crm/sales`)
+## 3. โครงหน้า «ต้องติดต่อวันนี้» (`/dashboard/work`)
 
 1. Breadcrumb: การขายและลูกค้า / Lead Management  
 2. Header: H1 + วันที่ไทย พ.ศ. + ปุ่ม «เพิ่มลีดใหม่» (lime) + «ดู Pipeline» (outline)  

@@ -25,7 +25,7 @@ export const MODULE_LABEL: Record<AdminModule, string> = {
 };
 
 export const MODULE_PATH: Record<AdminModule, string> = {
-  leads: "/dashboard/sales",
+  leads: "/dashboard/work",
   partners: "/dashboard/partners",
   reservations: "/dashboard/reservations",
   b2b: "/dashboard/b2b",
@@ -121,7 +121,7 @@ export function moduleForPath(pathname: string): AdminModule | null {
   if (pathname.startsWith("/dashboard/hotel-marketing")) return "hotel_marketing";
   if (pathname.startsWith("/dashboard/solutions")) return "solutions";
   if (
-    pathname.startsWith("/dashboard/sales") ||
+    pathname.startsWith("/dashboard/work") ||
     pathname.startsWith("/dashboard/pipeline") ||
     pathname.startsWith("/dashboard/leads") ||
     pathname.startsWith("/dashboard/activities")

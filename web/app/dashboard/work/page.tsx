@@ -31,7 +31,7 @@ function parseFilter(value?: string): SalesTodayFilter {
   return "all";
 }
 
-export default async function SalesHomePage({
+export default async function WorkHomePage({
   searchParams,
 }: {
   searchParams: Promise<{ filter?: string; q?: string; saved?: string }>;
@@ -149,7 +149,7 @@ export default async function SalesHomePage({
     if (next !== "all") query.set("filter", next);
     if (q) query.set("q", q);
     const value = query.toString();
-    return value ? `/dashboard/sales?${value}` : "/dashboard/sales";
+    return value ? `/dashboard/work?${value}` : "/dashboard/work";
   }
 
   return (

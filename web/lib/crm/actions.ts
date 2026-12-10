@@ -151,7 +151,7 @@ export async function createManualLead(formData: FormData) {
   });
   await db.lead.update({ where: { id: lead.id }, data: { nextActivityAt: due } });
   revalidatePath("/dashboard");
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/leads");
   revalidatePath("/dashboard/pipeline");
   return { ok: true as const, id: lead.id };
@@ -178,7 +178,7 @@ export async function assignLeadOwner(formData: FormData) {
   });
   revalidatePath("/dashboard/leads");
   revalidatePath(`/dashboard/leads/${leadId}`);
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/pipeline");
 }
 
@@ -211,7 +211,7 @@ export async function updateLead(formData: FormData) {
   revalidatePath("/dashboard/leads");
   revalidatePath(`/dashboard/leads/${leadId}`);
   revalidatePath("/dashboard/pipeline");
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
 }
 
 export async function changeLeadStage(formData: FormData) {
@@ -242,7 +242,7 @@ export async function setLeadArchiveState(formData: FormData) {
   });
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/leads");
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/pipeline");
   revalidatePath("/dashboard/activities");
   revalidatePath(`/dashboard/leads/${leadId}`);
@@ -267,7 +267,7 @@ export async function archiveLeadFromList(formData: FormData) {
   });
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/leads");
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/pipeline");
   revalidatePath("/dashboard/activities");
   revalidatePath(`/dashboard/leads/${leadId}`);
@@ -291,7 +291,7 @@ export async function setLeadArchiveQuiet(formData: FormData): Promise<void> {
   });
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/leads");
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/pipeline");
   revalidatePath("/dashboard/activities");
   revalidatePath(`/dashboard/leads/${leadId}`);
@@ -344,7 +344,7 @@ export async function scheduleActivity(formData: FormData) {
     data: { leadId, userId: user.id, type: "activity_created", detail: `${type} · ${activity.title}` },
   });
   revalidatePath("/dashboard");
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/leads");
   revalidatePath("/dashboard/activities");
   revalidatePath(`/dashboard/leads/${leadId}`);
@@ -410,7 +410,7 @@ export async function completeActivity(formData: FormData) {
   }
 
   revalidatePath("/dashboard");
-  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/activities");
   revalidatePath(`/dashboard/leads/${activity.leadId}`);
 }

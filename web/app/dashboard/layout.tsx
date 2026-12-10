@@ -91,7 +91,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
   if (needed && !hasModule(user, needed)) redirect(firstModulePath(user));
 
   // Skip partner/owner lookups here — awaiting them on a cold MySQL pool froze
-  // every CRM route (including /dashboard/sales). New-lead modal still opens; lists
+  // every CRM route (including /dashboard/work). New-lead modal still opens; lists
   // can be filled later without blocking first paint.
   const leadForm = hasModule(user, "leads")
     ? {

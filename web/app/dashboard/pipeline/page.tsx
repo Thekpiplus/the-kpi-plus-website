@@ -107,7 +107,7 @@ export default async function PipelinePage({
       actions={
         <>
           <NewLeadOpenButton className="kpi-leads-btn-primary">เพิ่มลีดใหม่</NewLeadOpenButton>
-          <Link href="/dashboard/sales" className="kpi-leads-btn-secondary">
+          <Link href="/dashboard/work" className="kpi-leads-btn-secondary">
             งานวันนี้
           </Link>
         </>
