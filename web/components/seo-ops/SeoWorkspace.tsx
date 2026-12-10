@@ -30,7 +30,7 @@ export async function SeoWorkspace({
   searchParams: Promise<SeoListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenSeo(user)) redirect("/crm?error=forbidden");
+  if (!canOpenSeo(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
 
   if (section === "settings") {

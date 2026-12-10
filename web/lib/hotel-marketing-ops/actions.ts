@@ -58,14 +58,14 @@ type ActionResult = { ok: true; id: string } | { ok: false; error: string };
 
 async function requireHotelMarketingOps() {
   const user = await requireUser();
-  if (!canOpenHotelMarketingOps(user)) redirect("/crm?error=forbidden");
+  if (!canOpenHotelMarketingOps(user)) redirect("/dashboard?error=forbidden");
   await ensureHotelMarketingOpsSchema();
   const access = await hotelMarketingOpsAccessFor(user);
   return { user, access };
 }
 
 function revalidateHotelMarketingOps() {
-  revalidatePath("/crm");
+  revalidatePath("/dashboard");
   revalidatePath(HMO_BASE_PATH, "layout");
 }
 

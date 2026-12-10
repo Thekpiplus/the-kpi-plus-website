@@ -732,22 +732,22 @@ export function normalizeSubtaskStatus(value: string): ConvSubtaskStatus {
 }
 
 const CONV_SECTION_PATH: Record<ConvSection, string> = {
-  project: "/crm/conversion",
-  review: "/crm/conversion/review",
-  room: "/crm/conversion/room",
-  friction: "/crm/conversion/friction",
-  booking: "/crm/conversion/booking",
-  mobile: "/crm/conversion/mobile",
-  tracking: "/crm/conversion/tracking",
-  experiments: "/crm/conversion/experiments",
-  reports: "/crm/conversion/reports",
-  approvals: "/crm/conversion/approvals",
-  handover: "/crm/conversion/handover",
-  settings: "/crm/conversion/settings",
+  project: "/dashboard/conversion",
+  review: "/dashboard/conversion/review",
+  room: "/dashboard/conversion/room",
+  friction: "/dashboard/conversion/friction",
+  booking: "/dashboard/conversion/booking",
+  mobile: "/dashboard/conversion/mobile",
+  tracking: "/dashboard/conversion/tracking",
+  experiments: "/dashboard/conversion/experiments",
+  reports: "/dashboard/conversion/reports",
+  approvals: "/dashboard/conversion/approvals",
+  handover: "/dashboard/conversion/handover",
+  settings: "/dashboard/conversion/settings",
 };
 
 export function webSectionPath(section: ConvSection) {
-  return CONV_SECTION_PATH[section] || "/crm/conversion";
+  return CONV_SECTION_PATH[section] || "/dashboard/conversion";
 }
 
 export function webSectionFormTab(section: ConvSection): ConvFormTab {

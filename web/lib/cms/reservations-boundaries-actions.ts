@@ -14,7 +14,7 @@ import {
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
@@ -27,10 +27,10 @@ export async function saveReservationBoundaries(formData: FormData) {
     create: { id: RESERVATIONS_BOUNDARIES_SETTING, value: serializeReservationBoundaries(boundaries) },
     update: { value: serializeReservationBoundaries(boundaries) },
   });
-  revalidatePath("/crm/cms/reservations");
+  revalidatePath("/dashboard/cms/reservations");
   revalidatePath("/solutions/outsourced-hotel-reservations");
   revalidatePath("/en/solutions/outsourced-hotel-reservations");
   revalidatePath("/ru/solutions/outsourced-hotel-reservations");
   revalidatePath("/zh/solutions/outsourced-hotel-reservations");
-  redirect("/crm/cms/reservations?saved=1");
+  redirect("/dashboard/cms/reservations?saved=1");
 }

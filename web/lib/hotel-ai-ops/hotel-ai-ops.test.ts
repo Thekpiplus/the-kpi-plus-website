@@ -70,8 +70,8 @@ test("Hotel AI Workflow has 14 menus, 11 statuses, and expandable departments", 
   assert.ok(HAI_FORM_TABS.includes("workflow"));
   assert.ok(HAI_FORM_TABS.includes("charter"));
   for (const section of HAI_SECTIONS) {
-    assert.match(HAI_SECTION_PATH[section], /^\/crm\/hotel-ai/);
-    assert.ok(webSectionPath(section).startsWith("/crm/hotel-ai"));
+    assert.match(HAI_SECTION_PATH[section], /^\/dashboard\/hotel-ai/);
+    assert.ok(webSectionPath(section).startsWith("/dashboard/hotel-ai"));
   }
   assert.equal(webSectionFormTab("pilots"), "charter");
   assert.equal(webSectionFormTab("inventory"), "workflow");

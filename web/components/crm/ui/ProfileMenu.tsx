@@ -72,10 +72,10 @@ export function ProfileMenu({
             <strong>{userName || "ทีม KPI Plus"}</strong>
             <em>{userRole}</em>
           </div>
-          <Link href="/crm/profile" role="menuitem" onClick={() => setOpen(false)}>
+          <Link href="/dashboard/profile" role="menuitem" onClick={() => setOpen(false)}>
             โปรไฟล์ของฉัน
           </Link>
-          <Link href="/crm/settings" role="menuitem" onClick={() => setOpen(false)}>
+          <Link href="/dashboard/settings" role="menuitem" onClick={() => setOpen(false)}>
             ตั้งค่าระบบ
           </Link>
           {showLogout ? (

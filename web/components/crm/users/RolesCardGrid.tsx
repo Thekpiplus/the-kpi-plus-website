@@ -102,7 +102,7 @@ function RoleCard({ item, canEdit }: { item: RoleCardItem; canEdit: boolean }) {
   const detailId = useId();
   const tone = roleTone(item.role);
   const label = ROLE_LABEL[item.role];
-  const usersHref = `/crm/users?role=${encodeURIComponent(item.role)}`;
+  const usersHref = `/dashboard/users?role=${encodeURIComponent(item.role)}`;
 
   return (
     <article className={`kpi-role-card is-${tone}`}>

@@ -54,30 +54,30 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireManagement() {
   const user = await requireUser();
-  if (!canOpenManagement(user)) redirect("/crm?error=forbidden");
+  if (!canOpenManagement(user)) redirect("/dashboard?error=forbidden");
   await ensureManagementSchema();
   const access = await managementAccessFor(user);
   return { user, access };
 }
 
 function revalidateManagement() {
-  revalidatePath("/crm");
-  revalidatePath("/crm/management");
-  revalidatePath("/crm/management/properties");
-  revalidatePath("/crm/management/assessment");
-  revalidatePath("/crm/management/plan");
-  revalidatePath("/crm/management/commercial");
-  revalidatePath("/crm/management/marketing");
-  revalidatePath("/crm/management/distribution");
-  revalidatePath("/crm/management/operations");
-  revalidatePath("/crm/management/guest");
-  revalidatePath("/crm/management/people");
-  revalidatePath("/crm/management/meetings");
-  revalidatePath("/crm/management/kpi");
-  revalidatePath("/crm/management/actions");
-  revalidatePath("/crm/management/approvals");
-  revalidatePath("/crm/management/handover");
-  revalidatePath("/crm/management/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/management");
+  revalidatePath("/dashboard/management/properties");
+  revalidatePath("/dashboard/management/assessment");
+  revalidatePath("/dashboard/management/plan");
+  revalidatePath("/dashboard/management/commercial");
+  revalidatePath("/dashboard/management/marketing");
+  revalidatePath("/dashboard/management/distribution");
+  revalidatePath("/dashboard/management/operations");
+  revalidatePath("/dashboard/management/guest");
+  revalidatePath("/dashboard/management/people");
+  revalidatePath("/dashboard/management/meetings");
+  revalidatePath("/dashboard/management/kpi");
+  revalidatePath("/dashboard/management/actions");
+  revalidatePath("/dashboard/management/approvals");
+  revalidatePath("/dashboard/management/handover");
+  revalidatePath("/dashboard/management/settings");
 }
 
 function text(formData: FormData, key: string) {

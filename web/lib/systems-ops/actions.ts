@@ -59,29 +59,29 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireManagement() {
   const user = await requireUser();
-  if (!canOpenSystems(user)) redirect("/crm?error=forbidden");
+  if (!canOpenSystems(user)) redirect("/dashboard?error=forbidden");
   await ensureSystemsSchema();
   const access = await systemsAccessFor(user);
   return { user, access };
 }
 
 function revalidateManagement() {
-  revalidatePath("/crm");
-  revalidatePath("/crm/systems");
-  revalidatePath("/crm/systems/properties");
-  revalidatePath("/crm/systems/inventory");
-  revalidatePath("/crm/systems/architecture");
-  revalidatePath("/crm/systems/mapping");
-  revalidatePath("/crm/systems/readiness");
-  revalidatePath("/crm/systems/configuration");
-  revalidatePath("/crm/systems/testing");
-  revalidatePath("/crm/systems/issues");
-  revalidatePath("/crm/systems/distribution");
-  revalidatePath("/crm/systems/analytics");
-  revalidatePath("/crm/systems/kpi");
-  revalidatePath("/crm/systems/handover");
-  revalidatePath("/crm/systems/approvals");
-  revalidatePath("/crm/systems/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/systems");
+  revalidatePath("/dashboard/systems/properties");
+  revalidatePath("/dashboard/systems/inventory");
+  revalidatePath("/dashboard/systems/architecture");
+  revalidatePath("/dashboard/systems/mapping");
+  revalidatePath("/dashboard/systems/readiness");
+  revalidatePath("/dashboard/systems/configuration");
+  revalidatePath("/dashboard/systems/testing");
+  revalidatePath("/dashboard/systems/issues");
+  revalidatePath("/dashboard/systems/distribution");
+  revalidatePath("/dashboard/systems/analytics");
+  revalidatePath("/dashboard/systems/kpi");
+  revalidatePath("/dashboard/systems/handover");
+  revalidatePath("/dashboard/systems/approvals");
+  revalidatePath("/dashboard/systems/settings");
 }
 
 function text(formData: FormData, key: string) {

@@ -92,7 +92,7 @@ const replacements = [
   [/WEB_/g, "CONV_"],
   [/Web([A-Z])/g, "Conv$1"],
   [/web-ops-page/g, "conv-ops-page"],
-  [/\/crm\/website/g, "/crm/conversion"],
+  [/\/crm\/website/g, "/dashboard/conversion"],
   [/hasModule\(user, "website"\)/g, 'hasModule(user, "conversion")'],
 ];
 

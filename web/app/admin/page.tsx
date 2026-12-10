@@ -44,7 +44,7 @@ export default async function AdminLoginPage({
 
   // Never block login on seed/schema sweeps — CRM layouts seed after auth.
   const user = await currentUserFast();
-  if (user) redirect(user.role === "partner" || user.role === "partners" ? "/partners" : "/crm");
+  if (user) redirect(user.role === "partner" || user.role === "partners" ? "/partners" : "/dashboard");
   const { error } = await searchParams;
   return <LoginForm error={error} />;
 }

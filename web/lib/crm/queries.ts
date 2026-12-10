@@ -230,7 +230,7 @@ export async function todayLists() {
     },
   } as const;
 
-  // Cap each list — unbounded Activity scans were stalling /crm/sales under load.
+  // Cap each list — unbounded Activity scans were stalling /dashboard/sales under load.
   const [overdue, dueToday, firstResponse, newLeads] = await Promise.all([
     db.activity.findMany({
       where: { status: "open", dueAt: { lt: start }, lead: activeLead },

@@ -27,7 +27,7 @@ export function UploadMediaButton({
   useEffect(() => {
     if (autoOpen) {
       setOpen(true);
-      router.replace("/crm/cms/media", { scroll: false });
+      router.replace("/dashboard/cms/media", { scroll: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoOpen]);

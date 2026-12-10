@@ -246,14 +246,14 @@ export function CaseStudyEditor({
       if (intent === "preview") {
         setTab("preview");
         if (creating || result.id !== form.id) {
-          router.push(`/crm/cms/case-studies/${result.id}?saved=1&tab=preview`);
+          router.push(`/dashboard/cms/case-studies/${result.id}?saved=1&tab=preview`);
           return;
         }
         router.refresh();
         return;
       }
       if (creating || result.id !== form.id) {
-        router.push(`/crm/cms/case-studies/${result.id}?saved=1`);
+        router.push(`/dashboard/cms/case-studies/${result.id}?saved=1`);
         return;
       }
       router.refresh();

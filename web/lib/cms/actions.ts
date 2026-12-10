@@ -85,19 +85,19 @@ import {
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
 const LOCALE_PREFIXED_CMS_SLUGS = new Set(["about-us", "about", "approach", "associations", "contact-us", "contact"]);
 
 function revalidatePublic(path: string) {
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/pages");
-  revalidatePath("/crm/cms/insights");
-  revalidatePath("/crm/cms/media");
-  revalidatePath("/crm/cms/redirects");
-  revalidatePath("/crm/cms/globals");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/pages");
+  revalidatePath("/dashboard/cms/insights");
+  revalidatePath("/dashboard/cms/media");
+  revalidatePath("/dashboard/cms/redirects");
+  revalidatePath("/dashboard/cms/globals");
   revalidatePath("/", "layout");
   revalidatePath(path);
   revalidatePath(path, "page");
@@ -203,7 +203,7 @@ function blocksCmsRoute(kind: "page" | "insight", path: string, mode: "create" |
   return (
     isLockedRoute(path) ||
     (path.startsWith("/insights") && kind === "page") ||
-    /^(?:\/admin|\/crm|\/partners|\/api)(?:\/|$)/.test(path)
+    /^(?:\/admin|\/crm|\/dashboard|\/partners|\/api)(?:\/|$)/.test(path)
   );
 }
 
@@ -215,7 +215,7 @@ function routeToPageSlug(route: string) {
 export async function ensureInsightFromSite(slug: string) {
   const user = await requireCms();
   const post = insightBySlug(slug);
-  if (!post) redirect("/crm/cms/insights?error=missing");
+  if (!post) redirect("/dashboard/cms/insights?error=missing");
   const existing = await insightDocumentBySlug(post.slug, "th");
   const db = await cmsDb();
   if (existing) {
@@ -268,8 +268,8 @@ export async function ensurePageFromSite(route: string) {
   const user = await requireCms();
   const normalized = route === "" ? "/" : route.startsWith("/") ? route : `/${route}`;
   const sitePage = pages.find((page) => page.route === normalized && page.language === "th");
-  if (!sitePage) redirect("/crm/cms?error=missing");
-  if (/^(?:\/admin|\/crm|\/partners|\/api)(?:\/|$)/.test(normalized)) redirect("/crm/cms?error=locked");
+  if (!sitePage) redirect("/dashboard/cms?error=missing");
+  if (/^(?:\/admin|\/crm|\/dashboard|\/partners|\/api)(?:\/|$)/.test(normalized)) redirect("/dashboard/cms?error=locked");
 
   const slug = routeToPageSlug(normalized);
   const existing = await pageDocumentBySlug(slug, "th");
@@ -448,22 +448,22 @@ export async function trashSiteInsight(formData: FormData) {
   const id = await ensureInsightFromSite(slug);
   const db = await cmsDb();
   const existing = await documentById(id);
-  if (!existing) redirect("/crm/cms/insights?error=missing");
+  if (!existing) redirect("/dashboard/cms/insights?error=missing");
   await db.cmsDocument.update({
     where: { id },
     data: { trashedAt: new Date(), status: "draft", showInMenu: false },
   });
   await refreshCmsFiles();
   revalidatePublic(documentPath(existing));
-  revalidatePath("/crm/cms/trash");
-  redirect("/crm/cms/insights?deleted=1");
+  revalidatePath("/dashboard/cms/trash");
+  redirect("/dashboard/cms/insights?deleted=1");
 }
 
 export async function createDocument(formData: FormData) {
   const user = await requireCms();
   const kind = String(formData.get("kind") ?? "page") === "insight" ? "insight" : "page";
   const data = formDocument(formData, kind);
-  const editorBase = kind === "insight" ? "/crm/cms/insights" : "/crm/cms/pages";
+  const editorBase = kind === "insight" ? "/dashboard/cms/insights" : "/dashboard/cms/pages";
   // Insights and pages need a slug. Thai-only titles slugify to "" — require a latin slug for pages.
   if (!data.title || !data.slug) {
     redirect(`${editorBase}/new?error=invalid`);
@@ -490,10 +490,10 @@ export async function updateDocument(formData: FormData) {
   const user = await requireCms();
   const id = String(formData.get("id") ?? "");
   const existing = await documentById(id);
-  if (!existing) redirect("/crm/cms?error=missing");
+  if (!existing) redirect("/dashboard/cms?error=missing");
   const kind = existing.kind === "insight" ? "insight" : "page";
   const data = formDocument(formData, kind, existing.tags);
-  const editorBase = kind === "insight" ? "/crm/cms/insights" : "/crm/cms/pages";
+  const editorBase = kind === "insight" ? "/dashboard/cms/insights" : "/dashboard/cms/pages";
   // Insights need a slug. Homepage keeps slug ""; other pages must keep a non-empty slug.
   if (!data.title || (kind === "insight" && !data.slug) || (kind === "page" && !data.slug && existing.slug !== "")) {
     redirect(`${editorBase}/${id}?error=invalid`);
@@ -530,7 +530,7 @@ export async function trashDocument(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const returnTo = String(formData.get("returnTo") ?? "").trim();
   const existing = await documentById(id);
-  if (!existing) redirect("/crm/cms?error=missing");
+  if (!existing) redirect("/dashboard/cms?error=missing");
   const db = await cmsDb();
   await db.cmsDocument.update({
     where: { id },
@@ -538,11 +538,11 @@ export async function trashDocument(formData: FormData) {
   });
   await refreshCmsFiles();
   revalidatePublic(documentPath(existing));
-  revalidatePath("/crm/cms/trash");
-  if (returnTo.startsWith("/crm/cms")) {
+  revalidatePath("/dashboard/cms/trash");
+  if (returnTo.startsWith("/dashboard/cms")) {
     redirect(returnTo.includes("?") ? `${returnTo}&deleted=1` : `${returnTo}?deleted=1`);
   }
-  redirect(existing.kind === "insight" ? "/crm/cms/insights?deleted=1" : "/crm/cms?deleted=1");
+  redirect(existing.kind === "insight" ? "/dashboard/cms/insights?deleted=1" : "/dashboard/cms?deleted=1");
 }
 
 export async function restoreDocument(formData: FormData) {
@@ -550,7 +550,7 @@ export async function restoreDocument(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const publish = String(formData.get("publish") ?? "") === "1";
   const existing = await documentById(id);
-  if (!existing?.trashedAt) redirect("/crm/cms/trash?error=missing");
+  if (!existing?.trashedAt) redirect("/dashboard/cms/trash?error=missing");
   const db = await cmsDb();
   await db.cmsDocument.update({
     where: { id },
@@ -563,41 +563,41 @@ export async function restoreDocument(formData: FormData) {
   });
   await refreshCmsFiles();
   revalidatePublic(documentPath(existing));
-  revalidatePath("/crm/cms/trash");
-  revalidatePath(existing.kind === "insight" ? "/crm/cms/insights" : "/crm/cms");
-  redirect("/crm/cms/trash?restored=1");
+  revalidatePath("/dashboard/cms/trash");
+  revalidatePath(existing.kind === "insight" ? "/dashboard/cms/insights" : "/dashboard/cms");
+  redirect("/dashboard/cms/trash?restored=1");
 }
 
 export async function purgeDocument(formData: FormData) {
   await requireCms();
   const id = String(formData.get("id") ?? "");
   const existing = await documentById(id);
-  if (!existing?.trashedAt) redirect("/crm/cms/trash?error=missing");
+  if (!existing?.trashedAt) redirect("/dashboard/cms/trash?error=missing");
   const path = documentPath(existing);
   const db = await cmsDb();
   await db.cmsDocument.delete({ where: { id } });
   await refreshCmsFiles();
   revalidatePublic(path);
-  revalidatePath("/crm/cms/trash");
-  redirect("/crm/cms/trash?purged=1");
+  revalidatePath("/dashboard/cms/trash");
+  redirect("/dashboard/cms/trash?purged=1");
 }
 
 export async function trashSitePage(formData: FormData) {
   await requireCms();
   const route = String(formData.get("route") ?? "").trim();
-  if (!route) redirect("/crm/cms?error=missing");
+  if (!route) redirect("/dashboard/cms?error=missing");
   const id = await ensurePageFromSite(route);
   const db = await cmsDb();
   const existing = await documentById(id);
-  if (!existing) redirect("/crm/cms?error=missing");
+  if (!existing) redirect("/dashboard/cms?error=missing");
   await db.cmsDocument.update({
     where: { id },
     data: { trashedAt: new Date(), status: "draft", showInMenu: false },
   });
   await refreshCmsFiles();
   revalidatePublic(documentPath(existing));
-  revalidatePath("/crm/cms/trash");
-  redirect("/crm/cms?deleted=1");
+  revalidatePath("/dashboard/cms/trash");
+  redirect("/dashboard/cms?deleted=1");
 }
 
 async function ensureInsightDocFast(slug: string, online: boolean, updatedBy: string) {
@@ -681,7 +681,7 @@ export async function togglePageOnline(formData: FormData) {
   }
 
   if (kind === "insight") {
-    revalidatePath("/crm/cms/insights");
+    revalidatePath("/dashboard/cms/insights");
     revalidatePath("/insights");
     revalidatePath("/");
     revalidatePath(path);
@@ -696,20 +696,20 @@ export async function togglePageOnline(formData: FormData) {
 export async function updateCmsMenuItem(formData: FormData) {
   const user = await requireCms();
   const id = String(formData.get("id") ?? "").trim();
-  if (!id) redirect("/crm/cms/menus?error=missing");
+  if (!id) redirect("/dashboard/cms/menus?error=missing");
   const existing = await documentById(id);
-  if (!existing || existing.kind !== "page") redirect("/crm/cms/menus?error=missing");
+  if (!existing || existing.kind !== "page") redirect("/dashboard/cms/menus?error=missing");
 
   const menu = String(formData.get("menu") ?? "none").trim() || "none";
   const allowedMenus = new Set(["none", "header", "footer"]);
-  if (!allowedMenus.has(menu)) redirect(`/crm/cms/menus?error=menu&id=${encodeURIComponent(id)}`);
+  if (!allowedMenus.has(menu)) redirect(`/dashboard/cms/menus?error=menu&id=${encodeURIComponent(id)}`);
 
   const menuLabel = String(formData.get("menuLabel") ?? "").trim();
   const menuParent = String(formData.get("menuParent") ?? "").trim();
   const menuPosition = Number(formData.get("menuPosition") ?? existing.menuPosition) || 0;
   const showInMenu = formData.get("showInMenu") === "1";
   if (showInMenu && menu === "none") {
-    redirect(`/crm/cms/menus?error=menu&id=${encodeURIComponent(id)}`);
+    redirect(`/dashboard/cms/menus?error=menu&id=${encodeURIComponent(id)}`);
   }
 
   const db = await cmsDb();
@@ -725,9 +725,9 @@ export async function updateCmsMenuItem(formData: FormData) {
     },
   });
   await refreshCmsFiles();
-  revalidatePath("/crm/cms/menus");
+  revalidatePath("/dashboard/cms/menus");
   revalidatePath("/");
-  redirect(`/crm/cms/menus?saved=1&id=${encodeURIComponent(id)}`);
+  redirect(`/dashboard/cms/menus?saved=1&id=${encodeURIComponent(id)}`);
 }
 
 export async function moveInsightOrder(formData: FormData) {
@@ -769,19 +769,19 @@ export async function moveInsightOrder(formData: FormData) {
 export async function uploadMedia(formData: FormData) {
   await requireCms();
   const file = formData.get("file");
-  if (!(file instanceof File) || !file.size) redirect("/crm/cms/media?error=invalid");
+  if (!(file instanceof File) || !file.size) redirect("/dashboard/cms/media?error=invalid");
   const allowed = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".pdf"]);
   const stored = await storePublicUpload(file, {
     subdir: "media/cms",
     allowedExt: allowed,
   });
-  if (!stored.ok) redirect(`/crm/cms/media?error=${stored.error}`);
+  if (!stored.ok) redirect(`/dashboard/cms/media?error=${stored.error}`);
   await registerCmsMedia(stored.upload, {
     alt: String(formData.get("alt") ?? "").trim(),
     caption: String(formData.get("caption") ?? "").trim(),
   });
-  revalidatePath("/crm/cms/media");
-  redirect("/crm/cms/media?saved=1");
+  revalidatePath("/dashboard/cms/media");
+  redirect("/dashboard/cms/media?saved=1");
 }
 
 export async function updateMedia(formData: FormData) {
@@ -796,7 +796,7 @@ export async function updateMedia(formData: FormData) {
       caption: String(formData.get("caption") ?? "").trim(),
     },
   });
-  revalidatePath("/crm/cms/media");
+  revalidatePath("/dashboard/cms/media");
 }
 
 export async function deleteMedia(formData: FormData) {
@@ -812,7 +812,7 @@ export async function deleteMedia(formData: FormData) {
       // File may already be gone.
     }
   }
-  revalidatePath("/crm/cms/media");
+  revalidatePath("/dashboard/cms/media");
 }
 
 export async function createRedirect(formData: FormData) {
@@ -820,18 +820,18 @@ export async function createRedirect(formData: FormData) {
   const fromPath = String(formData.get("fromPath") ?? "").trim();
   const toPath = String(formData.get("toPath") ?? "").trim();
   const statusCode = Number(formData.get("statusCode") ?? 301) || 301;
-  if (!fromPath.startsWith("/") || !toPath) redirect("/crm/cms/redirects?error=invalid");
+  if (!fromPath.startsWith("/") || !toPath) redirect("/dashboard/cms/redirects?error=invalid");
   const db = await cmsDb();
   try {
     await db.cmsRedirect.create({
       data: { fromPath, toPath, statusCode, active: true },
     });
   } catch {
-    redirect("/crm/cms/redirects?error=exists");
+    redirect("/dashboard/cms/redirects?error=exists");
   }
   await refreshCmsFiles();
-  revalidatePath("/crm/cms/redirects");
-  redirect("/crm/cms/redirects?saved=1");
+  revalidatePath("/dashboard/cms/redirects");
+  redirect("/dashboard/cms/redirects?saved=1");
 }
 
 export async function toggleRedirect(formData: FormData) {
@@ -841,7 +841,7 @@ export async function toggleRedirect(formData: FormData) {
   const db = await cmsDb();
   await db.cmsRedirect.update({ where: { id }, data: { active } });
   await refreshCmsFiles();
-  revalidatePath("/crm/cms/redirects");
+  revalidatePath("/dashboard/cms/redirects");
 }
 
 export async function deleteRedirect(formData: FormData) {
@@ -850,7 +850,7 @@ export async function deleteRedirect(formData: FormData) {
   const db = await cmsDb();
   await db.cmsRedirect.delete({ where: { id } }).catch(() => undefined);
   await refreshCmsFiles();
-  revalidatePath("/crm/cms/redirects");
+  revalidatePath("/dashboard/cms/redirects");
 }
 
 export async function saveGlobals(formData: FormData) {
@@ -870,14 +870,14 @@ export async function saveGlobals(formData: FormData) {
     create: { id: "site", value },
     update: { value },
   });
-  revalidatePath("/crm/cms/globals");
-  revalidatePath("/crm/cms/analytics");
+  revalidatePath("/dashboard/cms/globals");
+  revalidatePath("/dashboard/cms/analytics");
   revalidatePath("/", "layout");
-  redirect("/crm/cms/globals?saved=1");
+  redirect("/dashboard/cms/globals?saved=1");
 }
 
 function revalidateContactPublic() {
-  revalidatePath("/crm/cms/contacts");
+  revalidatePath("/dashboard/cms/contacts");
   revalidatePath("/", "layout");
   revalidatePath("/contact-us");
   revalidatePath("/en/contact-us");
@@ -959,7 +959,7 @@ export async function setPrimaryContact(formData: FormData) {
   await clearAllPrimary();
   await updateContactRow(id, { isPrimary: true });
   revalidateContactPublic();
-  redirect(`/crm/cms/contacts?id=${id}&primary=1`);
+  redirect(`/dashboard/cms/contacts?id=${id}&primary=1`);
 }
 
 export async function deleteContact(formData: FormData) {
@@ -968,14 +968,14 @@ export async function deleteContact(formData: FormData) {
   const { contactCount, deleteContactRow, findContact, findPrimaryContact, listContactRows, updateContactRow } =
     await import("./contact-store");
   const existing = await findContact(id);
-  if (!existing) redirect("/crm/cms/contacts?error=missing");
+  if (!existing) redirect("/dashboard/cms/contacts?error=missing");
   const count = await contactCount();
-  if (existing.isPrimary && count === 1) redirect("/crm/cms/contacts?error=last_primary");
+  if (existing.isPrimary && count === 1) redirect("/dashboard/cms/contacts?error=last_primary");
   await deleteContactRow(id);
   if (existing.isPrimary) {
     const next = (await listContactRows())[0] ?? (await findPrimaryContact());
     if (next) await updateContactRow(next.id, { isPrimary: true });
   }
   revalidateContactPublic();
-  redirect("/crm/cms/contacts?deleted=1");
+  redirect("/dashboard/cms/contacts?deleted=1");
 }

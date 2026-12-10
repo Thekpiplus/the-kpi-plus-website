@@ -78,14 +78,14 @@ async function gateFailure(parentType: SolSubtaskParent, parentId: string): Prom
 
 async function requireSolutionsOps() {
   const user = await requireUser();
-  if (!canOpenSolutionsOps(user)) redirect("/crm?error=forbidden");
+  if (!canOpenSolutionsOps(user)) redirect("/dashboard?error=forbidden");
   await ensureSolutionsOpsSchema();
   const access = await solutionsOpsAccessFor(user);
   return { user, access };
 }
 
 function revalidateSolutions() {
-  revalidatePath("/crm");
+  revalidatePath("/dashboard");
   revalidatePath(SOL_BASE_PATH, "layout");
 }
 

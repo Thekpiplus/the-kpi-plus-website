@@ -704,7 +704,7 @@ export function B2bPartnerForm({
       ) : null}
 
       <p>
-        <Link href="/crm/b2b">กลับไป Partner Pipeline</Link>
+        <Link href="/dashboard/b2b">กลับไป Partner Pipeline</Link>
       </p>
 
       {deleteOpen ? (
@@ -723,7 +723,7 @@ export function B2bPartnerForm({
                 setError(b2bErrorMessage(result.error));
                 return;
               }
-              router.push("/crm/b2b");
+              router.push("/dashboard/b2b");
             });
           }}
         />

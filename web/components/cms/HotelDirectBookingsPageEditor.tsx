@@ -364,7 +364,7 @@ export function HotelDirectBookingsPageEditor({
       }
       setOk(directBookingCmsNotice("duplicate"));
       setDirty(false);
-      router.push(`/crm/cms/pages/${result.id}?tab=faq`);
+      router.push(`/dashboard/cms/pages/${result.id}?tab=faq`);
     });
   }
 

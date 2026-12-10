@@ -40,13 +40,13 @@ function validateClientLogoBuffer(buffer: Buffer) {
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
 function revalidateClientLogos() {
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/client-logos");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/client-logos");
   revalidatePath("/case-studies");
   revalidatePath("/en/case-studies");
   revalidatePath("/ru/case-studies");
@@ -122,37 +122,37 @@ export async function setClientLogoActive(formData: FormData) {
   await requireCms();
   const id = String(formData.get("id") ?? "").trim();
   const isActive = formData.get("isActive") === "1";
-  if (!id) redirect("/crm/cms/client-logos?error=missing");
+  if (!id) redirect("/dashboard/cms/client-logos?error=missing");
   const existing = await findClientLogo(id);
-  if (!existing) redirect("/crm/cms/client-logos?error=missing");
+  if (!existing) redirect("/dashboard/cms/client-logos?error=missing");
   await updateClientLogoRow(id, { isActive });
   revalidateClientLogos();
-  redirect(`/crm/cms/client-logos?id=${id}&saved=1`);
+  redirect(`/dashboard/cms/client-logos?id=${id}&saved=1`);
 }
 
 export async function setClientLogoPermission(formData: FormData) {
   await requireCms();
   const id = String(formData.get("id") ?? "").trim();
   const permission = parseClientLogoPermission(formData.get("permission"));
-  if (!id) redirect("/crm/cms/client-logos?error=missing");
+  if (!id) redirect("/dashboard/cms/client-logos?error=missing");
   const existing = await findClientLogo(id);
-  if (!existing) redirect("/crm/cms/client-logos?error=missing");
+  if (!existing) redirect("/dashboard/cms/client-logos?error=missing");
   if (permission === "approved" && !existing.filePath.trim()) {
-    redirect("/crm/cms/client-logos?error=cannot_approve_without_logo");
+    redirect("/dashboard/cms/client-logos?error=cannot_approve_without_logo");
   }
   await updateClientLogoRow(id, { permission });
   revalidateClientLogos();
-  redirect(`/crm/cms/client-logos?id=${id}&saved=1`);
+  redirect(`/dashboard/cms/client-logos?id=${id}&saved=1`);
 }
 
 export async function moveClientLogo(formData: FormData) {
   await requireCms();
   const id = String(formData.get("id") ?? "").trim();
   const direction = String(formData.get("direction") ?? "") === "up" ? "up" : "down";
-  if (!id) redirect("/crm/cms/client-logos?error=missing");
+  if (!id) redirect("/dashboard/cms/client-logos?error=missing");
   await moveClientLogoRow(id, direction);
   revalidateClientLogos();
-  redirect(`/crm/cms/client-logos?id=${id}`);
+  redirect(`/dashboard/cms/client-logos?id=${id}`);
 }
 
 /** Persist a full display order without redirect (used by drag / in-table reorder). */
@@ -173,8 +173,8 @@ export async function deleteClientLogo(formData: FormData) {
   await requireCms();
   const id = String(formData.get("id") ?? "").trim();
   const existing = await findClientLogo(id);
-  if (!existing) redirect("/crm/cms/client-logos?error=missing");
+  if (!existing) redirect("/dashboard/cms/client-logos?error=missing");
   await deleteClientLogoRow(id);
   revalidateClientLogos();
-  redirect("/crm/cms/client-logos?deleted=1");
+  redirect("/dashboard/cms/client-logos?deleted=1");
 }

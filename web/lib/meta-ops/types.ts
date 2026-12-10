@@ -551,10 +551,10 @@ export function adsErrorMessage(code: string) {
 }
 
 export function metaSectionPath(section: MetaSection) {
-  if (section === "campaigns") return "/crm/meta";
-  if (section === "ads") return "/crm/meta/ads";
-  if (section === "settings") return "/crm/meta/settings";
-  return `/crm/meta/${section}`;
+  if (section === "campaigns") return "/dashboard/meta";
+  if (section === "ads") return "/dashboard/meta/ads";
+  if (section === "settings") return "/dashboard/meta/settings";
+  return `/dashboard/meta/${section}`;
 }
 
 export function metaSectionChannel(section: MetaSection): MetaChannel | "" {

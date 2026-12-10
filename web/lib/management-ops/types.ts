@@ -860,26 +860,26 @@ export function normalizeKpiArea(value: string): MgmtKpiArea {
 }
 
 const MGMT_SECTION_PATH: Record<MgmtSection, string> = {
-  overview: "/crm/management",
-  properties: "/crm/management/properties",
-  assessments: "/crm/management/assessment",
-  plans: "/crm/management/plan",
-  commercial: "/crm/management/commercial",
-  marketing: "/crm/management/marketing",
-  distribution: "/crm/management/distribution",
-  operations: "/crm/management/operations",
-  guest: "/crm/management/guest",
-  people: "/crm/management/people",
-  meetings: "/crm/management/meetings",
-  kpi: "/crm/management/kpi",
-  actions: "/crm/management/actions",
-  approvals: "/crm/management/approvals",
-  handover: "/crm/management/handover",
-  settings: "/crm/management/settings",
+  overview: "/dashboard/management",
+  properties: "/dashboard/management/properties",
+  assessments: "/dashboard/management/assessment",
+  plans: "/dashboard/management/plan",
+  commercial: "/dashboard/management/commercial",
+  marketing: "/dashboard/management/marketing",
+  distribution: "/dashboard/management/distribution",
+  operations: "/dashboard/management/operations",
+  guest: "/dashboard/management/guest",
+  people: "/dashboard/management/people",
+  meetings: "/dashboard/management/meetings",
+  kpi: "/dashboard/management/kpi",
+  actions: "/dashboard/management/actions",
+  approvals: "/dashboard/management/approvals",
+  handover: "/dashboard/management/handover",
+  settings: "/dashboard/management/settings",
 };
 
 export function webSectionPath(section: MgmtSection) {
-  return MGMT_SECTION_PATH[section] || "/crm/management";
+  return MGMT_SECTION_PATH[section] || "/dashboard/management";
 }
 
 export function webSectionFormTab(section: MgmtSection): MgmtFormTab {

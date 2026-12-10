@@ -26,15 +26,15 @@ export type ReservationOpSaveResult = { ok: true; id: string } | { ok: false; er
 
 async function requireReservations() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "reservations")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "reservations")) redirect("/dashboard?error=forbidden");
   await ensureReservationOpsSchema();
   return user;
 }
 
 function revalidateOps(id?: string) {
-  revalidatePath("/crm");
-  revalidatePath("/crm/reservations");
-  if (id) revalidatePath(`/crm/reservations/${id}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/reservations");
+  if (id) revalidatePath(`/dashboard/reservations/${id}`);
 }
 
 function text(formData: FormData, key: string) {

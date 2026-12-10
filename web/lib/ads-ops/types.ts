@@ -536,9 +536,9 @@ export function adsErrorMessage(code: string) {
 }
 
 export function adsSectionPath(section: AdsSection) {
-  if (section === "campaigns") return "/crm/ads";
-  if (section === "settings") return "/crm/ads/settings";
-  return `/crm/ads/${section}`;
+  if (section === "campaigns") return "/dashboard/ads";
+  if (section === "settings") return "/dashboard/ads/settings";
+  return `/dashboard/ads/${section}`;
 }
 
 export function adsSectionChannel(section: AdsSection): AdsChannel | "" {

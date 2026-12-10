@@ -34,25 +34,25 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireAds() {
   const user = await requireUser();
-  if (!canOpenAds(user)) redirect("/crm?error=forbidden");
+  if (!canOpenAds(user)) redirect("/dashboard?error=forbidden");
   await ensureAdsOpsSchema();
   const access = await adsAccessFor(user);
   return { user, access };
 }
 
 function revalidateAds(id?: string) {
-  revalidatePath("/crm");
-  revalidatePath("/crm/ads");
-  revalidatePath("/crm/ads/search");
-  revalidatePath("/crm/ads/hotel");
-  revalidatePath("/crm/ads/free-links");
-  revalidatePath("/crm/ads/landing-pages");
-  revalidatePath("/crm/ads/tracking");
-  revalidatePath("/crm/ads/optimization");
-  revalidatePath("/crm/ads/reports");
-  revalidatePath("/crm/ads/approvals");
-  revalidatePath("/crm/ads/settings");
-  if (id) revalidatePath(`/crm/ads?id=${id}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/ads");
+  revalidatePath("/dashboard/ads/search");
+  revalidatePath("/dashboard/ads/hotel");
+  revalidatePath("/dashboard/ads/free-links");
+  revalidatePath("/dashboard/ads/landing-pages");
+  revalidatePath("/dashboard/ads/tracking");
+  revalidatePath("/dashboard/ads/optimization");
+  revalidatePath("/dashboard/ads/reports");
+  revalidatePath("/dashboard/ads/approvals");
+  revalidatePath("/dashboard/ads/settings");
+  if (id) revalidatePath(`/dashboard/ads?id=${id}`);
 }
 
 function text(formData: FormData, key: string) {

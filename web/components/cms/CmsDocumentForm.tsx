@@ -154,7 +154,7 @@ export function CmsDocumentForm({
                 ส่วนเนื้อหารายละเอียดยังแก้ในตัวแก้ไขโครงสร้าง
               </p>
               <Link
-                href={`/crm/cms/insights/${document!.id}?editor=structured`}
+                href={`/dashboard/cms/insights/${document!.id}?editor=structured`}
                 className="kpi-button"
               >
                 เปิดตัวแก้ไขโครงสร้าง

@@ -30,7 +30,7 @@ import type { Locale } from "@/lib/seo";
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
@@ -46,9 +46,9 @@ function applyIntent(status: string, intent: AboutCmsIntent) {
 
 function revalidateAbout(doc: Pick<CmsDocumentRow, "slug" | "locale" | "kind">) {
   const path = documentPath(doc);
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/pages");
-  revalidatePath("/crm/cms/about-us");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/pages");
+  revalidatePath("/dashboard/cms/about-us");
   revalidatePath("/", "layout");
   revalidatePath(ABOUT_PAGE_ROUTE);
   revalidatePath("/en/about-us");
@@ -131,13 +131,13 @@ export async function saveAboutPage(formData: FormData): Promise<AboutCmsSaveRes
   for (const locale of locales) {
     const route = locale === "th" ? ABOUT_PAGE_ROUTE : `/${locale}${ABOUT_PAGE_ROUTE}`;
     await saveFaqSet(route, aboutFaqsForLocale(content, locale), user.id).catch(() => undefined);
-    revalidatePath(`/crm/cms/faqs/edit?route=${encodeURIComponent(route)}`);
+    revalidatePath(`/dashboard/cms/faqs/edit?route=${encodeURIComponent(route)}`);
   }
-  revalidatePath("/crm/cms/faqs");
+  revalidatePath("/dashboard/cms/faqs");
 
   await refreshCmsFiles();
   revalidateAbout(saved);
-  revalidatePath(`/crm/cms/pages/${saved.id}`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}`);
   return { ok: true, id: saved.id, intent };
 }
 

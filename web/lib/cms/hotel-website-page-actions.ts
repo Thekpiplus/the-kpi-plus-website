@@ -31,7 +31,7 @@ import { pages, type Locale } from "@/lib/seo";
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
@@ -45,9 +45,9 @@ function asLocale(value: string): Locale {
 
 function revalidateWebsite(doc: Pick<CmsDocumentRow, "slug" | "locale" | "kind">) {
   const path = documentPath(doc);
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/pages");
-  revalidatePath("/crm/cms/hotel-website");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/pages");
+  revalidatePath("/dashboard/cms/hotel-website");
   revalidatePath("/", "layout");
   revalidatePath(HOTEL_WEBSITE_PAGE_ROUTE);
   revalidatePath(HOTEL_WEBSITE_PAGE_ROUTE, "page");
@@ -173,8 +173,8 @@ export async function saveHotelWebsitePage(formData: FormData): Promise<WebsiteC
   });
   await refreshCmsFiles();
   revalidateWebsite(saved);
-  revalidatePath(`/crm/cms/pages/${saved.id}`);
-  revalidatePath(`/crm/cms/pages/${saved.id}/preview`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}/preview`);
   return { ok: true, id: saved.id, intent };
 }
 

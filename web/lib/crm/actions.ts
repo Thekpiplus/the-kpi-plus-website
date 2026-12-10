@@ -71,9 +71,9 @@ export async function moveLeadStage(leadId: string, stageId: string, reason = ""
       // Commission refresh is optional if partner tables are not ready.
     }
   }
-  revalidatePath("/crm");
-  revalidatePath("/crm/pipeline");
-  revalidatePath(`/crm/leads/${leadId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath(`/dashboard/leads/${leadId}`);
   return { ok: true as const };
 }
 
@@ -150,20 +150,20 @@ export async function createManualLead(formData: FormData) {
     },
   });
   await db.lead.update({ where: { id: lead.id }, data: { nextActivityAt: due } });
-  revalidatePath("/crm");
-  revalidatePath("/crm/sales");
-  revalidatePath("/crm/leads");
-  revalidatePath("/crm/pipeline");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/pipeline");
   return { ok: true as const, id: lead.id };
 }
 
 export async function createLeadAndOpen(formData: FormData) {
   const result = await createManualLead(formData);
-  if (result.ok && result.id) redirect(`/crm/leads/${result.id}`);
+  if (result.ok && result.id) redirect(`/dashboard/leads/${result.id}`);
   if (result.error === "duplicate" && result.duplicateId) {
-    redirect(`/crm/leads?newLead=1&duplicate=${result.duplicateId}`);
+    redirect(`/dashboard/leads?newLead=1&duplicate=${result.duplicateId}`);
   }
-  redirect("/crm/leads?newLead=1&error=1");
+  redirect("/dashboard/leads?newLead=1&error=1");
 }
 
 export async function assignLeadOwner(formData: FormData) {
@@ -176,10 +176,10 @@ export async function assignLeadOwner(formData: FormData) {
   await prisma().leadEvent.create({
     data: { leadId, userId: user.id, type: "assigned", detail: owner ? `มอบหมายให้ ${owner.name}` : "เอาผู้ดูแลออก" },
   });
-  revalidatePath("/crm/leads");
-  revalidatePath(`/crm/leads/${leadId}`);
-  revalidatePath("/crm/sales");
-  revalidatePath("/crm/pipeline");
+  revalidatePath("/dashboard/leads");
+  revalidatePath(`/dashboard/leads/${leadId}`);
+  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/pipeline");
 }
 
 export async function updateLead(formData: FormData) {
@@ -208,10 +208,10 @@ export async function updateLead(formData: FormData) {
   await prisma().leadEvent.create({
     data: { leadId, userId: user.id, type: "updated", detail: "แก้ไขข้อมูลลีด" },
   });
-  revalidatePath("/crm/leads");
-  revalidatePath(`/crm/leads/${leadId}`);
-  revalidatePath("/crm/pipeline");
-  revalidatePath("/crm/sales");
+  revalidatePath("/dashboard/leads");
+  revalidatePath(`/dashboard/leads/${leadId}`);
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/sales");
 }
 
 export async function changeLeadStage(formData: FormData) {
@@ -240,21 +240,21 @@ export async function setLeadArchiveState(formData: FormData) {
       detail: archived ? "เก็บลีดออกจากรายการหลัก" : "นำลีดกลับมาใช้",
     },
   });
-  revalidatePath("/crm");
-  revalidatePath("/crm/leads");
-  revalidatePath("/crm/sales");
-  revalidatePath("/crm/pipeline");
-  revalidatePath("/crm/activities");
-  revalidatePath(`/crm/leads/${leadId}`);
-  redirect(archived ? "/crm/leads" : `/crm/leads/${leadId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/activities");
+  revalidatePath(`/dashboard/leads/${leadId}`);
+  redirect(archived ? "/dashboard/leads" : `/dashboard/leads/${leadId}`);
 }
 
 /** Archive lead from a list/table row and return to a CRM path. */
 export async function archiveLeadFromList(formData: FormData) {
   const user = await requireUser();
   const leadId = String(formData.get("leadId") ?? "");
-  const returnToRaw = String(formData.get("returnTo") ?? "/crm/leads");
-  const returnTo = returnToRaw.startsWith("/crm/") ? returnToRaw : "/crm/leads";
+  const returnToRaw = String(formData.get("returnTo") ?? "/dashboard/leads");
+  const returnTo = returnToRaw.startsWith("/dashboard/") ? returnToRaw : "/dashboard/leads";
   if (!leadId) return;
   await setLeadArchived(leadId, true);
   await prisma().leadEvent.create({
@@ -265,12 +265,12 @@ export async function archiveLeadFromList(formData: FormData) {
       detail: "เก็บลีดออกจากรายการหลัก",
     },
   });
-  revalidatePath("/crm");
-  revalidatePath("/crm/leads");
-  revalidatePath("/crm/sales");
-  revalidatePath("/crm/pipeline");
-  revalidatePath("/crm/activities");
-  revalidatePath(`/crm/leads/${leadId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/activities");
+  revalidatePath(`/dashboard/leads/${leadId}`);
   redirect(returnTo);
 }
 
@@ -289,17 +289,17 @@ export async function setLeadArchiveQuiet(formData: FormData): Promise<void> {
       detail: archived ? "เก็บลีดออกจากรายการหลัก" : "นำลีดกลับมาใช้",
     },
   });
-  revalidatePath("/crm");
-  revalidatePath("/crm/leads");
-  revalidatePath("/crm/sales");
-  revalidatePath("/crm/pipeline");
-  revalidatePath("/crm/activities");
-  revalidatePath(`/crm/leads/${leadId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/activities");
+  revalidatePath(`/dashboard/leads/${leadId}`);
 }
 
 /** @deprecated use archiveLeadFromList */
 export async function archiveLeadFromPipeline(formData: FormData) {
-  if (!formData.get("returnTo")) formData.set("returnTo", "/crm/pipeline?view=table");
+  if (!formData.get("returnTo")) formData.set("returnTo", "/dashboard/pipeline?view=table");
   await archiveLeadFromList(formData);
 }
 
@@ -309,8 +309,8 @@ export async function addNote(leadId: string, note: string) {
   await prisma().leadEvent.create({
     data: { leadId, userId: user.id, type: "note", detail: note.trim() },
   });
-  revalidatePath("/crm/leads");
-  revalidatePath(`/crm/leads/${leadId}`);
+  revalidatePath("/dashboard/leads");
+  revalidatePath(`/dashboard/leads/${leadId}`);
 }
 
 export async function addNoteFromForm(formData: FormData) {
@@ -343,11 +343,11 @@ export async function scheduleActivity(formData: FormData) {
   await db.leadEvent.create({
     data: { leadId, userId: user.id, type: "activity_created", detail: `${type} · ${activity.title}` },
   });
-  revalidatePath("/crm");
-  revalidatePath("/crm/sales");
-  revalidatePath("/crm/leads");
-  revalidatePath("/crm/activities");
-  revalidatePath(`/crm/leads/${leadId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/activities");
+  revalidatePath(`/dashboard/leads/${leadId}`);
 }
 
 export async function completeActivity(formData: FormData) {
@@ -409,23 +409,23 @@ export async function completeActivity(formData: FormData) {
     });
   }
 
-  revalidatePath("/crm");
-  revalidatePath("/crm/sales");
-  revalidatePath("/crm/activities");
-  revalidatePath(`/crm/leads/${activity.leadId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/sales");
+  revalidatePath("/dashboard/activities");
+  revalidatePath(`/dashboard/leads/${activity.leadId}`);
 }
 
 export async function retryFailedNotification(id: string) {
   await requireUser();
   await retryNotification(id);
-  revalidatePath("/crm/settings");
+  revalidatePath("/dashboard/settings");
 }
 
 export async function renameStage(id: string, nameTh: string, name: string) {
   await requireUser();
   await prisma().stage.update({ where: { id }, data: { nameTh, name } });
-  revalidatePath("/crm/pipeline");
-  revalidatePath("/crm/settings");
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/settings");
 }
 
 export async function currentSessionUser() {

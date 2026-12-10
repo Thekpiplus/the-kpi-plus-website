@@ -24,8 +24,8 @@ export type WebsitePageRow = {
 };
 
 function siteEditHref(route: string) {
-  if (route === "/" || route === "") return "/crm/cms/pages/from";
-  return `/crm/cms/pages/from${route.startsWith("/") ? route : `/${route}`}`;
+  if (route === "/" || route === "") return "/dashboard/cms/pages/from";
+  return `/dashboard/cms/pages/from${route.startsWith("/") ? route : `/${route}`}`;
 }
 
 function statusOf(doc: CmsDocumentRow): WebsitePageRow["status"] {
@@ -75,8 +75,8 @@ export async function loadWebsitePageRows(filters: { q?: string; status?: string
       slug: path,
       metaTag: page.seoTitle?.trim() || page.title,
       description: page.metaDescription?.trim() || page.excerpt?.trim() || "—",
-      editHref: `/crm/cms/pages/${page.id}`,
-      previewHref: `/crm/cms/pages/${page.id}/preview`,
+      editHref: `/dashboard/cms/pages/${page.id}`,
+      previewHref: `/dashboard/cms/pages/${page.id}/preview`,
       canDelete: true,
       online: isCmsPageLive(page),
       status: statusOf(page),

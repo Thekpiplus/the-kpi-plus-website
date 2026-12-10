@@ -22,7 +22,7 @@ export function SetupForm() {
       setError("ตั้งค่าเจ้าของไม่สำเร็จ ตรวจชื่อ เบอร์ อีเมล และ PIN 4 หลัก");
       return;
     }
-    window.location.href = "/crm";
+    window.location.href = "/dashboard";
   }
 
   return (

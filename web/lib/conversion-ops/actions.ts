@@ -53,29 +53,29 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireConversion() {
   const user = await requireUser();
-  if (!canOpenConversion(user)) redirect("/crm?error=forbidden");
+  if (!canOpenConversion(user)) redirect("/dashboard?error=forbidden");
   await ensureConversionSchema();
   const access = await conversionAccessFor(user);
   return { user, access };
 }
 
 function revalidateConversion() {
-  revalidatePath("/crm");
-  revalidatePath("/crm/conversion");
-  revalidatePath("/crm/conversion/review");
-  revalidatePath("/crm/conversion/room");
-  revalidatePath("/crm/conversion/friction");
-  revalidatePath("/crm/conversion/booking");
-  revalidatePath("/crm/conversion/mobile");
-  revalidatePath("/crm/conversion/tracking");
-  revalidatePath("/crm/conversion/experiments");
-  revalidatePath("/crm/conversion/reports");
-  revalidatePath("/crm/conversion/approvals");
-  revalidatePath("/crm/conversion/handover");
-  revalidatePath("/crm/conversion/settings");
-  revalidatePath("/crm/conversion/message");
-  revalidatePath("/crm/conversion/price");
-  revalidatePath("/crm/conversion/optimize");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/conversion");
+  revalidatePath("/dashboard/conversion/review");
+  revalidatePath("/dashboard/conversion/room");
+  revalidatePath("/dashboard/conversion/friction");
+  revalidatePath("/dashboard/conversion/booking");
+  revalidatePath("/dashboard/conversion/mobile");
+  revalidatePath("/dashboard/conversion/tracking");
+  revalidatePath("/dashboard/conversion/experiments");
+  revalidatePath("/dashboard/conversion/reports");
+  revalidatePath("/dashboard/conversion/approvals");
+  revalidatePath("/dashboard/conversion/handover");
+  revalidatePath("/dashboard/conversion/settings");
+  revalidatePath("/dashboard/conversion/message");
+  revalidatePath("/dashboard/conversion/price");
+  revalidatePath("/dashboard/conversion/optimize");
 }
 
 function text(formData: FormData, key: string) {

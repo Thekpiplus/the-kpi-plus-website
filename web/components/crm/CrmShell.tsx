@@ -18,280 +18,280 @@ type NavKey = "home" | AdminModule | "settings";
 type ContextLink = CrmSubNavItem;
 
 const leadLinks: ContextLink[] = [
-  { href: "/crm/sales", label: "วันนี้" },
-  { href: "/crm/pipeline", label: "Pipeline" },
-  { href: "/crm/leads", label: "ลีดทั้งหมด" },
-  { href: "/crm/leads?view=pending", label: "งานค้าง" },
-  { href: "/crm/leads?view=channel", label: "แยกตามช่องทาง" },
-  { href: "/crm/leads?origin=manual", label: "คีย์เอง" },
-  { href: "/crm/activities", label: "กิจกรรม" },
+  { href: "/dashboard/sales", label: "วันนี้" },
+  { href: "/dashboard/pipeline", label: "Pipeline" },
+  { href: "/dashboard/leads", label: "ลีดทั้งหมด" },
+  { href: "/dashboard/leads?view=pending", label: "งานค้าง" },
+  { href: "/dashboard/leads?view=channel", label: "แยกตามช่องทาง" },
+  { href: "/dashboard/leads?origin=manual", label: "คีย์เอง" },
+  { href: "/dashboard/activities", label: "กิจกรรม" },
 ];
 
 const partnerLinks: ContextLink[] = [
-  { href: "/crm/partners", label: "คิวงาน" },
-  { href: "/crm/partners/list", label: "อนุมัติพาร์ตเนอร์" },
-  { href: "/crm/partners/referrals", label: "แนะนำลูกค้า" },
-  { href: "/crm/partners/commissions", label: "ค่าคอมมิชชัน" },
-  { href: "/crm/partners/payouts", label: "การจ่ายเงิน" },
-  { href: "/crm/partners/settings", label: "กติกา" },
+  { href: "/dashboard/partners", label: "คิวงาน" },
+  { href: "/dashboard/partners/list", label: "อนุมัติพาร์ตเนอร์" },
+  { href: "/dashboard/partners/referrals", label: "แนะนำลูกค้า" },
+  { href: "/dashboard/partners/commissions", label: "ค่าคอมมิชชัน" },
+  { href: "/dashboard/partners/payouts", label: "การจ่ายเงิน" },
+  { href: "/dashboard/partners/settings", label: "กติกา" },
 ];
 
 const reservationLinks: ContextLink[] = [
-  { href: "/crm/reservations", label: "คิวงาน" },
-  { href: "/crm/reservations?status=new", label: "ใหม่" },
-  { href: "/crm/reservations?status=in_progress", label: "กำลังดำเนินการ" },
-  { href: "/crm/reservations?status=escalated", label: "เร่งด่วน" },
+  { href: "/dashboard/reservations", label: "คิวงาน" },
+  { href: "/dashboard/reservations?status=new", label: "ใหม่" },
+  { href: "/dashboard/reservations?status=in_progress", label: "กำลังดำเนินการ" },
+  { href: "/dashboard/reservations?status=escalated", label: "เร่งด่วน" },
 ];
 
 const userLinks: ContextLink[] = [
-  { href: "/crm/users", label: "รายชื่อผู้ใช้" },
-  { href: "/crm/users/logs", label: "บันทึกการเข้าใช้" },
-  { href: "/crm/users/roles", label: "บทบาทและสิทธิ์" },
+  { href: "/dashboard/users", label: "รายชื่อผู้ใช้" },
+  { href: "/dashboard/users/logs", label: "บันทึกการเข้าใช้" },
+  { href: "/dashboard/users/roles", label: "บทบาทและสิทธิ์" },
 ];
 
 const b2bLinks: ContextLink[] = [
-  { href: "/crm/b2b", label: "Partner Pipeline" },
-  { href: "/crm/b2b/directory", label: "Partner Directory" },
-  { href: "/crm/b2b/rates", label: "Rate & Commission" },
-  { href: "/crm/b2b/materials", label: "Sales Materials" },
-  { href: "/crm/b2b/activities", label: "Activities / Follow-up" },
-  { href: "/crm/b2b/bookings", label: "Booking Outcomes" },
-  { href: "/crm/b2b/reports", label: "Reports / KPI" },
-  { href: "/crm/b2b/settings", label: "Settings" },
+  { href: "/dashboard/b2b", label: "Partner Pipeline" },
+  { href: "/dashboard/b2b/directory", label: "Partner Directory" },
+  { href: "/dashboard/b2b/rates", label: "Rate & Commission" },
+  { href: "/dashboard/b2b/materials", label: "Sales Materials" },
+  { href: "/dashboard/b2b/activities", label: "Activities / Follow-up" },
+  { href: "/dashboard/b2b/bookings", label: "Booking Outcomes" },
+  { href: "/dashboard/b2b/reports", label: "Reports / KPI" },
+  { href: "/dashboard/b2b/settings", label: "Settings" },
 ];
 
 const adsLinks: ContextLink[] = [
-  { href: "/crm/ads", label: "Campaigns" },
-  { href: "/crm/ads/search", label: "Search Ads" },
-  { href: "/crm/ads/hotel", label: "Hotel Ads" },
-  { href: "/crm/ads/free-links", label: "Free Booking Links" },
-  { href: "/crm/ads/landing-pages", label: "Landing Pages" },
-  { href: "/crm/ads/tracking", label: "Tracking & Conversions" },
-  { href: "/crm/ads/optimization", label: "Optimization Log" },
-  { href: "/crm/ads/reports", label: "Reports / KPI" },
-  { href: "/crm/ads/approvals", label: "Approvals" },
-  { href: "/crm/ads/settings", label: "Settings" },
+  { href: "/dashboard/ads", label: "Campaigns" },
+  { href: "/dashboard/ads/search", label: "Search Ads" },
+  { href: "/dashboard/ads/hotel", label: "Hotel Ads" },
+  { href: "/dashboard/ads/free-links", label: "Free Booking Links" },
+  { href: "/dashboard/ads/landing-pages", label: "Landing Pages" },
+  { href: "/dashboard/ads/tracking", label: "Tracking & Conversions" },
+  { href: "/dashboard/ads/optimization", label: "Optimization Log" },
+  { href: "/dashboard/ads/reports", label: "Reports / KPI" },
+  { href: "/dashboard/ads/approvals", label: "Approvals" },
+  { href: "/dashboard/ads/settings", label: "Settings" },
 ];
 
 const metaLinks: ContextLink[] = [
-  { href: "/crm/meta", label: "Campaigns" },
-  { href: "/crm/meta/audiences", label: "Audiences" },
-  { href: "/crm/meta/creative-matrix", label: "Creative Matrix" },
-  { href: "/crm/meta/ads", label: "Meta Ads" },
-  { href: "/crm/meta/landing-pages", label: "Landing Pages" },
-  { href: "/crm/meta/tracking", label: "Tracking & Conversions" },
-  { href: "/crm/meta/remarketing", label: "Remarketing" },
-  { href: "/crm/meta/optimization", label: "Optimization Log" },
-  { href: "/crm/meta/reports", label: "Reports / KPI" },
-  { href: "/crm/meta/approvals", label: "Approvals" },
-  { href: "/crm/meta/settings", label: "Settings" },
+  { href: "/dashboard/meta", label: "Campaigns" },
+  { href: "/dashboard/meta/audiences", label: "Audiences" },
+  { href: "/dashboard/meta/creative-matrix", label: "Creative Matrix" },
+  { href: "/dashboard/meta/ads", label: "Meta Ads" },
+  { href: "/dashboard/meta/landing-pages", label: "Landing Pages" },
+  { href: "/dashboard/meta/tracking", label: "Tracking & Conversions" },
+  { href: "/dashboard/meta/remarketing", label: "Remarketing" },
+  { href: "/dashboard/meta/optimization", label: "Optimization Log" },
+  { href: "/dashboard/meta/reports", label: "Reports / KPI" },
+  { href: "/dashboard/meta/approvals", label: "Approvals" },
+  { href: "/dashboard/meta/settings", label: "Settings" },
 ];
 
 const conversionLinks: ContextLink[] = [
-  { href: "/crm/conversion", label: "Direct Booking Projects" },
-  { href: "/crm/conversion/review", label: "Website Review" },
-  { href: "/crm/conversion/room", label: "Room and Offer Information" },
-  { href: "/crm/conversion/friction", label: "Conversion Friction" },
-  { href: "/crm/conversion/booking", label: "Booking Engine" },
-  { href: "/crm/conversion/mobile", label: "Mobile UX" },
-  { href: "/crm/conversion/tracking", label: "Tracking and Analytics" },
-  { href: "/crm/conversion/experiments", label: "Experiments / Changes" },
-  { href: "/crm/conversion/reports", label: "Reports / KPI" },
-  { href: "/crm/conversion/approvals", label: "Approvals" },
-  { href: "/crm/conversion/handover", label: "Handover and Ownership" },
-  { href: "/crm/conversion/settings", label: "Settings" },
+  { href: "/dashboard/conversion", label: "Direct Booking Projects" },
+  { href: "/dashboard/conversion/review", label: "Website Review" },
+  { href: "/dashboard/conversion/room", label: "Room and Offer Information" },
+  { href: "/dashboard/conversion/friction", label: "Conversion Friction" },
+  { href: "/dashboard/conversion/booking", label: "Booking Engine" },
+  { href: "/dashboard/conversion/mobile", label: "Mobile UX" },
+  { href: "/dashboard/conversion/tracking", label: "Tracking and Analytics" },
+  { href: "/dashboard/conversion/experiments", label: "Experiments / Changes" },
+  { href: "/dashboard/conversion/reports", label: "Reports / KPI" },
+  { href: "/dashboard/conversion/approvals", label: "Approvals" },
+  { href: "/dashboard/conversion/handover", label: "Handover and Ownership" },
+  { href: "/dashboard/conversion/settings", label: "Settings" },
 ];
 
 const systemsLinks: ContextLink[] = [
-  { href: "/crm/systems", label: "Overview" },
-  { href: "/crm/systems/properties", label: "Properties" },
-  { href: "/crm/systems/inventory", label: "System Inventory" },
-  { href: "/crm/systems/architecture", label: "Architecture and Data Flow" },
-  { href: "/crm/systems/mapping", label: "Data Mapping" },
-  { href: "/crm/systems/readiness", label: "Integration Readiness" },
-  { href: "/crm/systems/configuration", label: "Configuration" },
-  { href: "/crm/systems/testing", label: "Testing and QA" },
-  { href: "/crm/systems/issues", label: "Error and Issue Log" },
-  { href: "/crm/systems/distribution", label: "Booking Engine / Distribution" },
-  { href: "/crm/systems/analytics", label: "Analytics and Reporting" },
-  { href: "/crm/systems/handover", label: "Handover and Ownership" },
-  { href: "/crm/systems/approvals", label: "Approvals" },
-  { href: "/crm/systems/kpi", label: "Reports / KPI" },
-  { href: "/crm/systems/settings", label: "Settings" },
+  { href: "/dashboard/systems", label: "Overview" },
+  { href: "/dashboard/systems/properties", label: "Properties" },
+  { href: "/dashboard/systems/inventory", label: "System Inventory" },
+  { href: "/dashboard/systems/architecture", label: "Architecture and Data Flow" },
+  { href: "/dashboard/systems/mapping", label: "Data Mapping" },
+  { href: "/dashboard/systems/readiness", label: "Integration Readiness" },
+  { href: "/dashboard/systems/configuration", label: "Configuration" },
+  { href: "/dashboard/systems/testing", label: "Testing and QA" },
+  { href: "/dashboard/systems/issues", label: "Error and Issue Log" },
+  { href: "/dashboard/systems/distribution", label: "Booking Engine / Distribution" },
+  { href: "/dashboard/systems/analytics", label: "Analytics and Reporting" },
+  { href: "/dashboard/systems/handover", label: "Handover and Ownership" },
+  { href: "/dashboard/systems/approvals", label: "Approvals" },
+  { href: "/dashboard/systems/kpi", label: "Reports / KPI" },
+  { href: "/dashboard/systems/settings", label: "Settings" },
 ];
 
 const hotelAiLinks: ContextLink[] = [
-  { href: "/crm/hotel-ai", label: "Overview" },
-  { href: "/crm/hotel-ai/inventory", label: "Workflow Inventory" },
-  { href: "/crm/hotel-ai/backlog", label: "Automation Backlog" },
-  { href: "/crm/hotel-ai/pilots", label: "Pilot Projects" },
-  { href: "/crm/hotel-ai/use-cases", label: "Use Cases" },
-  { href: "/crm/hotel-ai/data-access", label: "Data & Access" },
-  { href: "/crm/hotel-ai/approvals", label: "Approvals" },
-  { href: "/crm/hotel-ai/tests", label: "Test Cases" },
-  { href: "/crm/hotel-ai/issues", label: "Issue Log" },
-  { href: "/crm/hotel-ai/metrics", label: "Pilot Metrics" },
-  { href: "/crm/hotel-ai/handover", label: "Handover / SOP" },
+  { href: "/dashboard/hotel-ai", label: "Overview" },
+  { href: "/dashboard/hotel-ai/inventory", label: "Workflow Inventory" },
+  { href: "/dashboard/hotel-ai/backlog", label: "Automation Backlog" },
+  { href: "/dashboard/hotel-ai/pilots", label: "Pilot Projects" },
+  { href: "/dashboard/hotel-ai/use-cases", label: "Use Cases" },
+  { href: "/dashboard/hotel-ai/data-access", label: "Data & Access" },
+  { href: "/dashboard/hotel-ai/approvals", label: "Approvals" },
+  { href: "/dashboard/hotel-ai/tests", label: "Test Cases" },
+  { href: "/dashboard/hotel-ai/issues", label: "Issue Log" },
+  { href: "/dashboard/hotel-ai/metrics", label: "Pilot Metrics" },
+  { href: "/dashboard/hotel-ai/handover", label: "Handover / SOP" },
   {
-    href: "/crm/hotel-ai/departments",
+    href: "/dashboard/hotel-ai/departments",
     label: "Departments",
     children: [
-      { href: "/crm/hotel-ai/departments/reservations", label: "Reservations" },
-      { href: "/crm/hotel-ai/departments/revenue", label: "Revenue" },
-      { href: "/crm/hotel-ai/departments/distribution", label: "Distribution" },
-      { href: "/crm/hotel-ai/departments/marketing", label: "Marketing" },
-      { href: "/crm/hotel-ai/departments/operations", label: "Operations" },
-      { href: "/crm/hotel-ai/departments/sales", label: "Sales" },
-      { href: "/crm/hotel-ai/departments/management", label: "Management" },
-      { href: "/crm/hotel-ai/departments/it-data", label: "IT / Data" },
+      { href: "/dashboard/hotel-ai/departments/reservations", label: "Reservations" },
+      { href: "/dashboard/hotel-ai/departments/revenue", label: "Revenue" },
+      { href: "/dashboard/hotel-ai/departments/distribution", label: "Distribution" },
+      { href: "/dashboard/hotel-ai/departments/marketing", label: "Marketing" },
+      { href: "/dashboard/hotel-ai/departments/operations", label: "Operations" },
+      { href: "/dashboard/hotel-ai/departments/sales", label: "Sales" },
+      { href: "/dashboard/hotel-ai/departments/management", label: "Management" },
+      { href: "/dashboard/hotel-ai/departments/it-data", label: "IT / Data" },
     ],
   },
-  { href: "/crm/hotel-ai/audit", label: "Audit History" },
-  { href: "/crm/hotel-ai/settings", label: "Settings" },
+  { href: "/dashboard/hotel-ai/audit", label: "Audit History" },
+  { href: "/dashboard/hotel-ai/settings", label: "Settings" },
 ];
 
 const trainingLinks: ContextLink[] = [
-  { href: "/crm/training", label: "Overview" },
-  { href: "/crm/training/requests", label: "Requests" },
-  { href: "/crm/training/calendar", label: "Calendar" },
-  { href: "/crm/training/programs", label: "Programs" },
-  { href: "/crm/training/groups", label: "Learner Groups" },
-  { href: "/crm/training/needs", label: "Needs Assessment" },
-  { href: "/crm/training/materials", label: "Materials" },
-  { href: "/crm/training/sessions", label: "Sessions" },
-  { href: "/crm/training/assessment", label: "Assessment" },
-  { href: "/crm/training/follow-up", label: "Follow-up" },
-  { href: "/crm/training/trainers", label: "Trainers" },
+  { href: "/dashboard/training", label: "Overview" },
+  { href: "/dashboard/training/requests", label: "Requests" },
+  { href: "/dashboard/training/calendar", label: "Calendar" },
+  { href: "/dashboard/training/programs", label: "Programs" },
+  { href: "/dashboard/training/groups", label: "Learner Groups" },
+  { href: "/dashboard/training/needs", label: "Needs Assessment" },
+  { href: "/dashboard/training/materials", label: "Materials" },
+  { href: "/dashboard/training/sessions", label: "Sessions" },
+  { href: "/dashboard/training/assessment", label: "Assessment" },
+  { href: "/dashboard/training/follow-up", label: "Follow-up" },
+  { href: "/dashboard/training/trainers", label: "Trainers" },
   {
-    href: "/crm/training/departments",
+    href: "/dashboard/training/departments",
     label: "Departments",
     children: [
-      { href: "/crm/training/departments/reservations", label: "Reservations" },
-      { href: "/crm/training/departments/revenue", label: "Revenue" },
-      { href: "/crm/training/departments/distribution", label: "Distribution" },
-      { href: "/crm/training/departments/marketing", label: "Marketing" },
-      { href: "/crm/training/departments/operations", label: "Operations" },
-      { href: "/crm/training/departments/sales", label: "Sales" },
-      { href: "/crm/training/departments/management", label: "Management" },
-      { href: "/crm/training/departments/hr-ld", label: "HR / L&D" },
-      { href: "/crm/training/departments/it-data", label: "IT / Data" },
+      { href: "/dashboard/training/departments/reservations", label: "Reservations" },
+      { href: "/dashboard/training/departments/revenue", label: "Revenue" },
+      { href: "/dashboard/training/departments/distribution", label: "Distribution" },
+      { href: "/dashboard/training/departments/marketing", label: "Marketing" },
+      { href: "/dashboard/training/departments/operations", label: "Operations" },
+      { href: "/dashboard/training/departments/sales", label: "Sales" },
+      { href: "/dashboard/training/departments/management", label: "Management" },
+      { href: "/dashboard/training/departments/hr-ld", label: "HR / L&D" },
+      { href: "/dashboard/training/departments/it-data", label: "IT / Data" },
     ],
   },
-  { href: "/crm/training/feedback", label: "Feedback" },
-  { href: "/crm/training/reports", label: "Reports / KPI" },
-  { href: "/crm/training/approvals", label: "Approvals" },
-  { href: "/crm/training/audit", label: "Audit History" },
-  { href: "/crm/training/settings", label: "Settings" },
+  { href: "/dashboard/training/feedback", label: "Feedback" },
+  { href: "/dashboard/training/reports", label: "Reports / KPI" },
+  { href: "/dashboard/training/approvals", label: "Approvals" },
+  { href: "/dashboard/training/audit", label: "Audit History" },
+  { href: "/dashboard/training/settings", label: "Settings" },
 ];
 
 const hotelMarketingLinks: ContextLink[] = [
-  { href: "/crm/hotel-marketing", label: "Overview" },
-  { href: "/crm/hotel-marketing/editorial-calendar", label: "Editorial Calendar" },
-  { href: "/crm/hotel-marketing/backlog", label: "Article Backlog" },
-  { href: "/crm/hotel-marketing/drafts", label: "Drafts" },
-  { href: "/crm/hotel-marketing/seo-briefs", label: "SEO Briefs" },
-  { href: "/crm/hotel-marketing/campaigns", label: "Campaigns" },
-  { href: "/crm/hotel-marketing/channels", label: "Channels" },
-  { href: "/crm/hotel-marketing/metrics", label: "Metrics" },
-  { href: "/crm/hotel-marketing/assets", label: "Assets" },
-  { href: "/crm/hotel-marketing/approvals", label: "Approvals" },
-  { href: "/crm/hotel-marketing/related-links", label: "Related Links" },
-  { href: "/crm/hotel-marketing/translation", label: "Translation" },
-  { href: "/crm/hotel-marketing/reports", label: "Reports" },
+  { href: "/dashboard/hotel-marketing", label: "Overview" },
+  { href: "/dashboard/hotel-marketing/editorial-calendar", label: "Editorial Calendar" },
+  { href: "/dashboard/hotel-marketing/backlog", label: "Article Backlog" },
+  { href: "/dashboard/hotel-marketing/drafts", label: "Drafts" },
+  { href: "/dashboard/hotel-marketing/seo-briefs", label: "SEO Briefs" },
+  { href: "/dashboard/hotel-marketing/campaigns", label: "Campaigns" },
+  { href: "/dashboard/hotel-marketing/channels", label: "Channels" },
+  { href: "/dashboard/hotel-marketing/metrics", label: "Metrics" },
+  { href: "/dashboard/hotel-marketing/assets", label: "Assets" },
+  { href: "/dashboard/hotel-marketing/approvals", label: "Approvals" },
+  { href: "/dashboard/hotel-marketing/related-links", label: "Related Links" },
+  { href: "/dashboard/hotel-marketing/translation", label: "Translation" },
+  { href: "/dashboard/hotel-marketing/reports", label: "Reports" },
   {
-    href: "/crm/hotel-marketing/departments",
+    href: "/dashboard/hotel-marketing/departments",
     label: "Departments",
     children: [
-      { href: "/crm/hotel-marketing/departments/marketing-content", label: "Marketing / Content" },
-      { href: "/crm/hotel-marketing/departments/revenue", label: "Revenue" },
-      { href: "/crm/hotel-marketing/departments/distribution", label: "Distribution" },
-      { href: "/crm/hotel-marketing/departments/sales", label: "Sales" },
-      { href: "/crm/hotel-marketing/departments/reservations", label: "Reservations" },
-      { href: "/crm/hotel-marketing/departments/operations", label: "Operations" },
-      { href: "/crm/hotel-marketing/departments/management", label: "Management" },
-      { href: "/crm/hotel-marketing/departments/it-data", label: "IT / Data" },
+      { href: "/dashboard/hotel-marketing/departments/marketing-content", label: "Marketing / Content" },
+      { href: "/dashboard/hotel-marketing/departments/revenue", label: "Revenue" },
+      { href: "/dashboard/hotel-marketing/departments/distribution", label: "Distribution" },
+      { href: "/dashboard/hotel-marketing/departments/sales", label: "Sales" },
+      { href: "/dashboard/hotel-marketing/departments/reservations", label: "Reservations" },
+      { href: "/dashboard/hotel-marketing/departments/operations", label: "Operations" },
+      { href: "/dashboard/hotel-marketing/departments/management", label: "Management" },
+      { href: "/dashboard/hotel-marketing/departments/it-data", label: "IT / Data" },
     ],
   },
-  { href: "/crm/hotel-marketing/audit", label: "Audit History" },
-  { href: "/crm/hotel-marketing/settings", label: "Settings" },
+  { href: "/dashboard/hotel-marketing/audit", label: "Audit History" },
+  { href: "/dashboard/hotel-marketing/settings", label: "Settings" },
 ];
 
 const solutionsLinks: ContextLink[] = [
-  { href: "/crm/solutions", label: "Overview" },
-  { href: "/crm/solutions/catalog", label: "Service Catalog" },
-  { href: "/crm/solutions/categories", label: "Service Categories" },
-  { href: "/crm/solutions/relationships", label: "Service Relationships" },
-  { href: "/crm/solutions/preview", label: "Public Page Preview" },
-  { href: "/crm/solutions/inquiries", label: "Inquiry Queue" },
-  { href: "/crm/solutions/proof", label: "Case Studies / Proof" },
-  { href: "/crm/solutions/assets", label: "Asset and Permission Review" },
-  { href: "/crm/solutions/translations", label: "Translation Review" },
-  { href: "/crm/solutions/seo", label: "SEO / Page Metadata" },
-  { href: "/crm/solutions/approvals", label: "Approvals" },
-  { href: "/crm/solutions/audit", label: "Activity / Audit Log" },
-  { href: "/crm/solutions/settings", label: "Settings" },
+  { href: "/dashboard/solutions", label: "Overview" },
+  { href: "/dashboard/solutions/catalog", label: "Service Catalog" },
+  { href: "/dashboard/solutions/categories", label: "Service Categories" },
+  { href: "/dashboard/solutions/relationships", label: "Service Relationships" },
+  { href: "/dashboard/solutions/preview", label: "Public Page Preview" },
+  { href: "/dashboard/solutions/inquiries", label: "Inquiry Queue" },
+  { href: "/dashboard/solutions/proof", label: "Case Studies / Proof" },
+  { href: "/dashboard/solutions/assets", label: "Asset and Permission Review" },
+  { href: "/dashboard/solutions/translations", label: "Translation Review" },
+  { href: "/dashboard/solutions/seo", label: "SEO / Page Metadata" },
+  { href: "/dashboard/solutions/approvals", label: "Approvals" },
+  { href: "/dashboard/solutions/audit", label: "Activity / Audit Log" },
+  { href: "/dashboard/solutions/settings", label: "Settings" },
   {
-    href: "/crm/solutions/departments",
+    href: "/dashboard/solutions/departments",
     label: "Departments",
     children: [
-      { href: "/crm/solutions/departments/revenue", label: "Revenue" },
-      { href: "/crm/solutions/departments/marketing", label: "Marketing" },
-      { href: "/crm/solutions/departments/distribution", label: "Distribution" },
-      { href: "/crm/solutions/departments/reservations", label: "Reservations" },
-      { href: "/crm/solutions/departments/sales", label: "Sales" },
-      { href: "/crm/solutions/departments/operations", label: "Operations" },
-      { href: "/crm/solutions/departments/systems-it-data", label: "Systems / IT" },
-      { href: "/crm/solutions/departments/training-hr-ld", label: "Training / HR" },
-      { href: "/crm/solutions/departments/management", label: "Management" },
+      { href: "/dashboard/solutions/departments/revenue", label: "Revenue" },
+      { href: "/dashboard/solutions/departments/marketing", label: "Marketing" },
+      { href: "/dashboard/solutions/departments/distribution", label: "Distribution" },
+      { href: "/dashboard/solutions/departments/reservations", label: "Reservations" },
+      { href: "/dashboard/solutions/departments/sales", label: "Sales" },
+      { href: "/dashboard/solutions/departments/operations", label: "Operations" },
+      { href: "/dashboard/solutions/departments/systems-it-data", label: "Systems / IT" },
+      { href: "/dashboard/solutions/departments/training-hr-ld", label: "Training / HR" },
+      { href: "/dashboard/solutions/departments/management", label: "Management" },
     ],
   },
 ];
 
 const managementLinks: ContextLink[] = [
-  { href: "/crm/management", label: "Overview" },
-  { href: "/crm/management/properties", label: "Properties" },
-  { href: "/crm/management/assessment", label: "Hotel Assessments" },
-  { href: "/crm/management/plan", label: "Operating Plans" },
-  { href: "/crm/management/commercial", label: "Commercial / Revenue" },
-  { href: "/crm/management/marketing", label: "Marketing" },
-  { href: "/crm/management/distribution", label: "Distribution" },
-  { href: "/crm/management/operations", label: "Operations" },
-  { href: "/crm/management/guest", label: "Guest Experience" },
-  { href: "/crm/management/people", label: "People and Roles" },
-  { href: "/crm/management/meetings", label: "Meetings / Cadence" },
-  { href: "/crm/management/kpi", label: "KPI and Reports" },
-  { href: "/crm/management/actions", label: "Action Log" },
-  { href: "/crm/management/approvals", label: "Approvals" },
-  { href: "/crm/management/handover", label: "Handover and Ownership" },
-  { href: "/crm/management/settings", label: "Settings" },
+  { href: "/dashboard/management", label: "Overview" },
+  { href: "/dashboard/management/properties", label: "Properties" },
+  { href: "/dashboard/management/assessment", label: "Hotel Assessments" },
+  { href: "/dashboard/management/plan", label: "Operating Plans" },
+  { href: "/dashboard/management/commercial", label: "Commercial / Revenue" },
+  { href: "/dashboard/management/marketing", label: "Marketing" },
+  { href: "/dashboard/management/distribution", label: "Distribution" },
+  { href: "/dashboard/management/operations", label: "Operations" },
+  { href: "/dashboard/management/guest", label: "Guest Experience" },
+  { href: "/dashboard/management/people", label: "People and Roles" },
+  { href: "/dashboard/management/meetings", label: "Meetings / Cadence" },
+  { href: "/dashboard/management/kpi", label: "KPI and Reports" },
+  { href: "/dashboard/management/actions", label: "Action Log" },
+  { href: "/dashboard/management/approvals", label: "Approvals" },
+  { href: "/dashboard/management/handover", label: "Handover and Ownership" },
+  { href: "/dashboard/management/settings", label: "Settings" },
 ];
 
 const websiteLinks: ContextLink[] = [
-  { href: "/crm/website", label: "Website Projects" },
-  { href: "/crm/website/discovery", label: "Discovery and Content" },
-  { href: "/crm/website/ux", label: "UX / Mobile" },
-  { href: "/crm/website/cms", label: "CMS and Technology" },
-  { href: "/crm/website/booking", label: "Booking Engine" },
-  { href: "/crm/website/tracking", label: "Tracking and Analytics" },
-  { href: "/crm/website/seo", label: "SEO and Search" },
-  { href: "/crm/website/qa", label: "QA and Handover" },
-  { href: "/crm/website/reports", label: "Reports / KPI" },
-  { href: "/crm/website/approvals", label: "Approvals" },
-  { href: "/crm/website/settings", label: "Settings" },
+  { href: "/dashboard/website", label: "Website Projects" },
+  { href: "/dashboard/website/discovery", label: "Discovery and Content" },
+  { href: "/dashboard/website/ux", label: "UX / Mobile" },
+  { href: "/dashboard/website/cms", label: "CMS and Technology" },
+  { href: "/dashboard/website/booking", label: "Booking Engine" },
+  { href: "/dashboard/website/tracking", label: "Tracking and Analytics" },
+  { href: "/dashboard/website/seo", label: "SEO and Search" },
+  { href: "/dashboard/website/qa", label: "QA and Handover" },
+  { href: "/dashboard/website/reports", label: "Reports / KPI" },
+  { href: "/dashboard/website/approvals", label: "Approvals" },
+  { href: "/dashboard/website/settings", label: "Settings" },
 ];
 
 const seoLinks: ContextLink[] = [
-  { href: "/crm/seo", label: "Search Visibility" },
-  { href: "/crm/seo/website", label: "Website / SEO" },
-  { href: "/crm/seo/gbp", label: "Google Business Profile" },
-  { href: "/crm/seo/maps", label: "Maps / Local Listings" },
-  { href: "/crm/seo/aeo", label: "AI Search / AEO" },
-  { href: "/crm/seo/reviews", label: "Reviews and Questions" },
-  { href: "/crm/seo/contact", label: "Contact / Booking Paths" },
-  { href: "/crm/seo/audit", label: "Audit Actions" },
-  { href: "/crm/seo/reports", label: "Reports / KPI" },
-  { href: "/crm/seo/sources", label: "Sources and Approvals" },
-  { href: "/crm/seo/settings", label: "Settings" },
+  { href: "/dashboard/seo", label: "Search Visibility" },
+  { href: "/dashboard/seo/website", label: "Website / SEO" },
+  { href: "/dashboard/seo/gbp", label: "Google Business Profile" },
+  { href: "/dashboard/seo/maps", label: "Maps / Local Listings" },
+  { href: "/dashboard/seo/aeo", label: "AI Search / AEO" },
+  { href: "/dashboard/seo/reviews", label: "Reviews and Questions" },
+  { href: "/dashboard/seo/contact", label: "Contact / Booking Paths" },
+  { href: "/dashboard/seo/audit", label: "Audit Actions" },
+  { href: "/dashboard/seo/reports", label: "Reports / KPI" },
+  { href: "/dashboard/seo/sources", label: "Sources and Approvals" },
+  { href: "/dashboard/seo/settings", label: "Settings" },
 ];
 
 const cmsLinks: ContextLink[] = cmsSubNavItems();
@@ -388,8 +388,8 @@ function sectionIdForNavKey(key: NavKey): NavSectionId | null {
 }
 
 function navHref(key: NavKey) {
-  if (key === "home") return "/crm";
-  if (key === "settings") return "/crm/settings";
+  if (key === "home") return "/dashboard";
+  if (key === "settings") return "/dashboard/settings";
   return MODULE_PATH[key];
 }
 
@@ -637,27 +637,27 @@ function IconMore() {
 }
 
 function workspaceOf(pathname: string): Workspace {
-  if (pathname.startsWith("/crm/cms")) return "cms";
-  if (pathname.startsWith("/crm/users")) return "users";
-  if (pathname.startsWith("/crm/partners")) return "partners";
-  if (pathname.startsWith("/crm/reservations")) return "reservations";
-  if (pathname.startsWith("/crm/b2b")) return "b2b";
-  if (pathname.startsWith("/crm/ads")) return "ads";
-  if (pathname.startsWith("/crm/meta")) return "meta";
-  if (pathname.startsWith("/crm/seo")) return "seo";
-  if (pathname.startsWith("/crm/website")) return "website";
-  if (pathname.startsWith("/crm/conversion")) return "conversion";
-  if (pathname.startsWith("/crm/management")) return "management";
-  if (pathname.startsWith("/crm/systems")) return "systems";
-  if (pathname.startsWith("/crm/hotel-ai")) return "hotel_ai";
-  if (pathname.startsWith("/crm/training")) return "training";
-  if (pathname.startsWith("/crm/hotel-marketing")) return "hotel_marketing";
-  if (pathname.startsWith("/crm/solutions")) return "solutions";
+  if (pathname.startsWith("/dashboard/cms")) return "cms";
+  if (pathname.startsWith("/dashboard/users")) return "users";
+  if (pathname.startsWith("/dashboard/partners")) return "partners";
+  if (pathname.startsWith("/dashboard/reservations")) return "reservations";
+  if (pathname.startsWith("/dashboard/b2b")) return "b2b";
+  if (pathname.startsWith("/dashboard/ads")) return "ads";
+  if (pathname.startsWith("/dashboard/meta")) return "meta";
+  if (pathname.startsWith("/dashboard/seo")) return "seo";
+  if (pathname.startsWith("/dashboard/website")) return "website";
+  if (pathname.startsWith("/dashboard/conversion")) return "conversion";
+  if (pathname.startsWith("/dashboard/management")) return "management";
+  if (pathname.startsWith("/dashboard/systems")) return "systems";
+  if (pathname.startsWith("/dashboard/hotel-ai")) return "hotel_ai";
+  if (pathname.startsWith("/dashboard/training")) return "training";
+  if (pathname.startsWith("/dashboard/hotel-marketing")) return "hotel_marketing";
+  if (pathname.startsWith("/dashboard/solutions")) return "solutions";
   if (
-    pathname.startsWith("/crm/sales") ||
-    pathname.startsWith("/crm/pipeline") ||
-    pathname.startsWith("/crm/leads") ||
-    pathname.startsWith("/crm/activities")
+    pathname.startsWith("/dashboard/sales") ||
+    pathname.startsWith("/dashboard/pipeline") ||
+    pathname.startsWith("/dashboard/leads") ||
+    pathname.startsWith("/dashboard/activities")
   ) {
     return "leads";
   }
@@ -698,7 +698,7 @@ function RailLink({
 
 function isNavKeyCurrent(key: NavKey, workspace: Workspace, pathname: string) {
   if (key === "home") return workspace === "home";
-  if (key === "settings") return pathname.startsWith("/crm/settings");
+  if (key === "settings") return pathname.startsWith("/dashboard/settings");
   return workspace === key;
 }
 
@@ -728,14 +728,14 @@ export function CrmShell({
   partnerModal?: boolean;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname() || "/crm";
+  const pathname = usePathname() || "/dashboard";
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const workspace = workspaceOf(pathname);
   const contextLinks = workspace === "home" ? [] : contextByWorkspace[workspace];
   const allowed = ADMIN_MODULES.filter((module) => modules.includes(module));
   const allowedSet = new Set<NavKey>(["home", "settings", ...allowed]);
-  const currentSectionId: NavSectionId | null = pathname.startsWith("/crm/settings")
+  const currentSectionId: NavSectionId | null = pathname.startsWith("/dashboard/settings")
     ? "system"
     : workspace === "home"
       ? null
@@ -763,7 +763,7 @@ export function CrmShell({
       id: "home",
       label: "หน้าหลัก",
       blurb: "แดชบอร์ดภาพรวม",
-      href: "/crm",
+      href: "/dashboard",
       code: "HOME",
     };
     const mods = allowed.map((module) => ({
@@ -774,8 +774,8 @@ export function CrmShell({
       code: module.toUpperCase().replace("_", " "),
     }));
     const extras: CommandPaletteItem[] = [
-      { id: "settings", label: "ตั้งค่า", blurb: "การตั้งค่าระบบ", href: "/crm/settings", code: "SETTINGS" },
-      { id: "profile", label: "โปรไฟล์", blurb: "ข้อมูลบัญชีผู้ใช้", href: "/crm/profile", code: "PROFILE" },
+      { id: "settings", label: "ตั้งค่า", blurb: "การตั้งค่าระบบ", href: "/dashboard/settings", code: "SETTINGS" },
+      { id: "profile", label: "โปรไฟล์", blurb: "ข้อมูลบัญชีผู้ใช้", href: "/dashboard/profile", code: "PROFILE" },
     ];
     return [home, ...mods, ...extras];
   }, [allowed]);
@@ -901,7 +901,7 @@ export function CrmShell({
       <>
         <div className="crm-rail-group crm-rail-group-home">
           {expandedChrome ? <p className="crm-rail-section">หน้าหลัก</p> : null}
-          <RailLink href="/crm" navKey="home" current={workspace === "home"} onNavigate={onNavigate} />
+          <RailLink href="/dashboard" navKey="home" current={workspace === "home"} onNavigate={onNavigate} />
         </div>
 
         {NAV_SECTIONS.map((section) => {
@@ -942,8 +942,8 @@ export function CrmShell({
                       <div key="cms" className={`crm-rail-cms-block${isCmsPath(pathname) ? " is-current" : ""}`}>
                         {cmsRailLinks().map((link) => {
                           const current =
-                            link.href === "/crm/cms"
-                              ? pathname === "/crm/cms"
+                            link.href === "/dashboard/cms"
+                              ? pathname === "/dashboard/cms"
                               : pathname === link.href || pathname.startsWith(`${link.href}/`);
                           return (
                             <Link
@@ -1044,7 +1044,7 @@ export function CrmShell({
         suppressHydrationWarning
       >
         <div className="crm-rail-head">
-          <a href="/crm" className="crm-rail-brand" title="The KPI Plus">
+          <a href="/dashboard" className="crm-rail-brand" title="The KPI Plus">
             <img src="/brand/KPIPlus_Symbol_FullColor.svg" alt="" width={36} height={36} />
             <strong className="crm-rail-brand-text">THE KPI PLUS</strong>
           </a>
@@ -1081,7 +1081,7 @@ export function CrmShell({
         aria-hidden={!drawerOpen}
       >
         <div className="crm-drawer-head">
-          <a href="/crm" className="crm-rail-brand" onClick={() => setDrawerOpen(false)}>
+          <a href="/dashboard" className="crm-rail-brand" onClick={() => setDrawerOpen(false)}>
             <img src="/brand/KPIPlus_Symbol_FullColor.svg" alt="The KPI Plus" width={36} height={36} />
             <strong className="crm-rail-brand-text">THE KPI PLUS</strong>
           </a>

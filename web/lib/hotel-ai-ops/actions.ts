@@ -52,43 +52,43 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireHotelAi() {
   const user = await requireUser();
-  if (!canOpenHotelAi(user)) redirect("/crm?error=forbidden");
+  if (!canOpenHotelAi(user)) redirect("/dashboard?error=forbidden");
   await ensureHotelAiOpsSchema();
   const access = await hotelAiAccessFor(user);
   return { user, access };
 }
 
 function revalidateHotelAi() {
-  revalidatePath("/crm");
+  revalidatePath("/dashboard");
   for (const section of HAI_SECTIONS) {
     revalidatePath(sectionPath(section));
   }
-  revalidatePath("/crm/hotel-ai/departments/reservations");
-  revalidatePath("/crm/hotel-ai/departments/revenue");
-  revalidatePath("/crm/hotel-ai/departments/distribution");
-  revalidatePath("/crm/hotel-ai/departments/marketing");
-  revalidatePath("/crm/hotel-ai/departments/operations");
-  revalidatePath("/crm/hotel-ai/departments/sales");
-  revalidatePath("/crm/hotel-ai/departments/management");
-  revalidatePath("/crm/hotel-ai/departments/it-data");
+  revalidatePath("/dashboard/hotel-ai/departments/reservations");
+  revalidatePath("/dashboard/hotel-ai/departments/revenue");
+  revalidatePath("/dashboard/hotel-ai/departments/distribution");
+  revalidatePath("/dashboard/hotel-ai/departments/marketing");
+  revalidatePath("/dashboard/hotel-ai/departments/operations");
+  revalidatePath("/dashboard/hotel-ai/departments/sales");
+  revalidatePath("/dashboard/hotel-ai/departments/management");
+  revalidatePath("/dashboard/hotel-ai/departments/it-data");
 }
 
 function sectionPath(section: HaiSection) {
   const paths: Record<HaiSection, string> = {
-    overview: "/crm/hotel-ai",
-    inventory: "/crm/hotel-ai/inventory",
-    backlog: "/crm/hotel-ai/backlog",
-    pilots: "/crm/hotel-ai/pilots",
-    use_cases: "/crm/hotel-ai/use-cases",
-    data: "/crm/hotel-ai/data-access",
-    approvals: "/crm/hotel-ai/approvals",
-    tests: "/crm/hotel-ai/tests",
-    issues: "/crm/hotel-ai/issues",
-    metrics: "/crm/hotel-ai/metrics",
-    handover: "/crm/hotel-ai/handover",
-    departments: "/crm/hotel-ai/departments",
-    history: "/crm/hotel-ai/audit",
-    settings: "/crm/hotel-ai/settings",
+    overview: "/dashboard/hotel-ai",
+    inventory: "/dashboard/hotel-ai/inventory",
+    backlog: "/dashboard/hotel-ai/backlog",
+    pilots: "/dashboard/hotel-ai/pilots",
+    use_cases: "/dashboard/hotel-ai/use-cases",
+    data: "/dashboard/hotel-ai/data-access",
+    approvals: "/dashboard/hotel-ai/approvals",
+    tests: "/dashboard/hotel-ai/tests",
+    issues: "/dashboard/hotel-ai/issues",
+    metrics: "/dashboard/hotel-ai/metrics",
+    handover: "/dashboard/hotel-ai/handover",
+    departments: "/dashboard/hotel-ai/departments",
+    history: "/dashboard/hotel-ai/audit",
+    settings: "/dashboard/hotel-ai/settings",
   };
   return paths[section];
 }

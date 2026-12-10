@@ -119,7 +119,7 @@ export function ContactManager({
               setForm({ ...emptyContactInput(), isPrimary: records.length === 0 });
               setLocationPreview("");
               setConsultantPreview("");
-              router.push("/crm/cms/contacts?new=1");
+              router.push("/dashboard/cms/contacts?new=1");
             }}
           >
             เพิ่มสถานที่
@@ -131,7 +131,7 @@ export function ContactManager({
           <ul className="crm-contact-records">
             {records.map((row) => (
               <li key={row.id} className={row.id === form.id ? "is-active" : ""}>
-                <button type="button" className="crm-contact-record" onClick={() => router.push(`/crm/cms/contacts?id=${row.id}`)}>
+                <button type="button" className="crm-contact-record" onClick={() => router.push(`/dashboard/cms/contacts?id=${row.id}`)}>
                   <strong>
                     {row.label || row.companyNameTh || row.companyNameEn || "ไม่มีชื่อ"}
                     {row.isPrimary ? <span className="crm-contact-badge">หลัก</span> : null}
@@ -220,7 +220,7 @@ export function ContactManager({
               }
               setOk("บันทึกข้อมูลติดต่อแล้ว — หน้า Contact สาธารณะอัปเดตแล้ว");
               setStatus("");
-              router.push(`/crm/cms/contacts?id=${result.id}&saved=1`);
+              router.push(`/dashboard/cms/contacts?id=${result.id}&saved=1`);
               router.refresh();
             });
           }}

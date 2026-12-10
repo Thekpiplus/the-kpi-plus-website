@@ -83,7 +83,7 @@ export async function HotelMarketingOpsWorkspace({
   department?: HmoDepartment;
 }) {
   const user = await requireUser();
-  if (!canOpenHotelMarketingOps(user)) redirect("/crm?error=forbidden");
+  if (!canOpenHotelMarketingOps(user)) redirect("/dashboard?error=forbidden");
   const filters = cleanFilters(await searchParams);
   if (department) filters.department = department;
 

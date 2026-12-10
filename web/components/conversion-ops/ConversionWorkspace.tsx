@@ -31,7 +31,7 @@ export async function ConversionWorkspace({
   searchParams: Promise<ConvListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenConversion(user)) redirect("/crm?error=forbidden");
+  if (!canOpenConversion(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
 
   if (section === "settings") {

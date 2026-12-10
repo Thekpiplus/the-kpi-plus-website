@@ -1,5 +1,5 @@
 import { CrmThemeScript } from "@/components/crm/CrmThemeScript";
-import "../crm/crm.css";
+import "../dashboard/crm.css";
 
 export const metadata = {
   robots: { index: false, follow: false },

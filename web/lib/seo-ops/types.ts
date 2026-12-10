@@ -427,7 +427,7 @@ export function normalizeWorkstream(value: string): SeoWorkstream {
 }
 
 export function seoSectionPath(section: SeoSection) {
-  return section === "visibility" ? "/crm/seo" : `/crm/seo/${section}`;
+  return section === "visibility" ? "/dashboard/seo" : `/dashboard/seo/${section}`;
 }
 
 export function isSubtaskStatus(value: string): value is SeoSubtaskStatus {

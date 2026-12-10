@@ -281,7 +281,7 @@ export function SiteAnalyticsSetup({
           <li>
             ใน GA4 ไปที่ <strong>Admin → Property settings</strong> คัดลอก <strong>Property ID</strong> (ตัวเลข)
             แล้วบันทึกที่{" "}
-            <Link href="/crm/cms/globals">ตั้งค่าเว็บ</Link>
+            <Link href="/dashboard/cms/globals">ตั้งค่าเว็บ</Link>
             {propertyId ? (
               <>
                 {" "}
@@ -327,7 +327,7 @@ export function SiteAnalyticsDashboard({
           {RANGES.map((item) => (
             <Link
               key={item.id}
-              href={`/crm/cms/analytics?range=${item.id}`}
+              href={`/dashboard/cms/analytics?range=${item.id}`}
               className={`crm-users-secondary${range === item.id ? " is-active" : ""}`}
             >
               {item.label}

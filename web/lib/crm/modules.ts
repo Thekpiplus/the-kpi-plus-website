@@ -25,23 +25,23 @@ export const MODULE_LABEL: Record<AdminModule, string> = {
 };
 
 export const MODULE_PATH: Record<AdminModule, string> = {
-  leads: "/crm/sales",
-  partners: "/crm/partners",
-  reservations: "/crm/reservations",
-  b2b: "/crm/b2b",
-  ads: "/crm/ads",
-  meta: "/crm/meta",
-  seo: "/crm/seo",
-  website: "/crm/website",
-  conversion: "/crm/conversion",
-  management: "/crm/management",
-  systems: "/crm/systems",
-  hotel_ai: "/crm/hotel-ai",
-  training: "/crm/training",
-  hotel_marketing: "/crm/hotel-marketing",
-  solutions: "/crm/solutions",
-  users: "/crm/users",
-  cms: "/crm/cms",
+  leads: "/dashboard/sales",
+  partners: "/dashboard/partners",
+  reservations: "/dashboard/reservations",
+  b2b: "/dashboard/b2b",
+  ads: "/dashboard/ads",
+  meta: "/dashboard/meta",
+  seo: "/dashboard/seo",
+  website: "/dashboard/website",
+  conversion: "/dashboard/conversion",
+  management: "/dashboard/management",
+  systems: "/dashboard/systems",
+  hotel_ai: "/dashboard/hotel-ai",
+  training: "/dashboard/training",
+  hotel_marketing: "/dashboard/hotel-marketing",
+  solutions: "/dashboard/solutions",
+  users: "/dashboard/users",
+  cms: "/dashboard/cms",
 };
 
 type AccessUser = Pick<User, "role"> & { modules?: string | null };
@@ -100,31 +100,31 @@ export function allowedModules(user: AccessUser | null | undefined) {
 
 export function firstModulePath(user: AccessUser | null | undefined) {
   const first = allowedModules(user)[0];
-  return first ? MODULE_PATH[first] : "/crm";
+  return first ? MODULE_PATH[first] : "/dashboard";
 }
 
 export function moduleForPath(pathname: string): AdminModule | null {
-  if (pathname.startsWith("/crm/cms")) return "cms";
-  if (pathname.startsWith("/crm/users")) return "users";
-  if (pathname.startsWith("/crm/partners")) return "partners";
-  if (pathname.startsWith("/crm/reservations")) return "reservations";
-  if (pathname.startsWith("/crm/b2b")) return "b2b";
-  if (pathname.startsWith("/crm/ads")) return "ads";
-  if (pathname.startsWith("/crm/meta")) return "meta";
-  if (pathname.startsWith("/crm/seo")) return "seo";
-  if (pathname.startsWith("/crm/website")) return "website";
-  if (pathname.startsWith("/crm/conversion")) return "conversion";
-  if (pathname.startsWith("/crm/management")) return "management";
-  if (pathname.startsWith("/crm/systems")) return "systems";
-  if (pathname.startsWith("/crm/hotel-ai")) return "hotel_ai";
-  if (pathname.startsWith("/crm/training")) return "training";
-  if (pathname.startsWith("/crm/hotel-marketing")) return "hotel_marketing";
-  if (pathname.startsWith("/crm/solutions")) return "solutions";
+  if (pathname.startsWith("/dashboard/cms")) return "cms";
+  if (pathname.startsWith("/dashboard/users")) return "users";
+  if (pathname.startsWith("/dashboard/partners")) return "partners";
+  if (pathname.startsWith("/dashboard/reservations")) return "reservations";
+  if (pathname.startsWith("/dashboard/b2b")) return "b2b";
+  if (pathname.startsWith("/dashboard/ads")) return "ads";
+  if (pathname.startsWith("/dashboard/meta")) return "meta";
+  if (pathname.startsWith("/dashboard/seo")) return "seo";
+  if (pathname.startsWith("/dashboard/website")) return "website";
+  if (pathname.startsWith("/dashboard/conversion")) return "conversion";
+  if (pathname.startsWith("/dashboard/management")) return "management";
+  if (pathname.startsWith("/dashboard/systems")) return "systems";
+  if (pathname.startsWith("/dashboard/hotel-ai")) return "hotel_ai";
+  if (pathname.startsWith("/dashboard/training")) return "training";
+  if (pathname.startsWith("/dashboard/hotel-marketing")) return "hotel_marketing";
+  if (pathname.startsWith("/dashboard/solutions")) return "solutions";
   if (
-    pathname.startsWith("/crm/sales") ||
-    pathname.startsWith("/crm/pipeline") ||
-    pathname.startsWith("/crm/leads") ||
-    pathname.startsWith("/crm/activities")
+    pathname.startsWith("/dashboard/sales") ||
+    pathname.startsWith("/dashboard/pipeline") ||
+    pathname.startsWith("/dashboard/leads") ||
+    pathname.startsWith("/dashboard/activities")
   ) {
     return "leads";
   }

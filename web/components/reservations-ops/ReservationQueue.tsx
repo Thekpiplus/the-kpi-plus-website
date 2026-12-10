@@ -285,7 +285,7 @@ export function ReservationQueue({
                 ผู้รับงาน: {staff.find((item) => item.id === filters.assigneeId)?.name ?? "เลือกแล้ว"}
               </span>
             ) : null}
-            <a href="/crm/reservations" className="crm-filter-chip-clear">
+            <a href="/dashboard/reservations" className="crm-filter-chip-clear">
               ล้างทั้งหมด
             </a>
           </div>

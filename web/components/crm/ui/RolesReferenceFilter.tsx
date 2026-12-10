@@ -61,7 +61,7 @@ export function RolesReferenceFilter({ items }: { items: RoleReferenceItem[] }) 
               </div>
               <h3>{item.blurb}</h3>
               <p>{item.access}</p>
-              <Link href={`/crm/users?role=${encodeURIComponent(item.role)}`} className="crm-users-secondary">
+              <Link href={`/dashboard/users?role=${encodeURIComponent(item.role)}`} className="crm-users-secondary">
                 ดูผู้ใช้บทบาทนี้
               </Link>
             </article>

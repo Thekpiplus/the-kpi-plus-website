@@ -1,11 +1,11 @@
 /**
  * Hotel Marketing Editorial / Operations — internal CRM board.
- * Separate from the public CMS article editor (/crm/cms/hotel-marketing) and /insights/hotel-marketing.
+ * Separate from the public CMS article editor (/dashboard/cms/hotel-marketing) and /insights/hotel-marketing.
  * Types are prefixed Hmo / HmOps to avoid clashing with the CMS hotel-marketing-insight module.
  */
 
 export const HMO_MODULE_KEY = "hotel_marketing" as const;
-export const HMO_BASE_PATH = "/crm/hotel-marketing";
+export const HMO_BASE_PATH = "/dashboard/hotel-marketing";
 export const HMO_MODULE_LABEL = "Hotel Marketing Editorial Operations";
 
 /* ------------------------------------------------------------------ departments */

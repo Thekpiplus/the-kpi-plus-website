@@ -53,27 +53,27 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireWebsite() {
   const user = await requireUser();
-  if (!canOpenWebsite(user)) redirect("/crm?error=forbidden");
+  if (!canOpenWebsite(user)) redirect("/dashboard?error=forbidden");
   await ensureWebsiteSchema();
   const access = await websiteAccessFor(user);
   return { user, access };
 }
 
 function revalidateWebsite() {
-  revalidatePath("/crm");
-  revalidatePath("/crm/website");
-  revalidatePath("/crm/website/discovery");
-  revalidatePath("/crm/website/ux");
-  revalidatePath("/crm/website/cms");
-  revalidatePath("/crm/website/booking");
-  revalidatePath("/crm/website/tracking");
-  revalidatePath("/crm/website/seo");
-  revalidatePath("/crm/website/qa");
-  revalidatePath("/crm/website/reports");
-  revalidatePath("/crm/website/approvals");
-  revalidatePath("/crm/website/handover");
-  revalidatePath("/crm/website/measure");
-  revalidatePath("/crm/website/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/website");
+  revalidatePath("/dashboard/website/discovery");
+  revalidatePath("/dashboard/website/ux");
+  revalidatePath("/dashboard/website/cms");
+  revalidatePath("/dashboard/website/booking");
+  revalidatePath("/dashboard/website/tracking");
+  revalidatePath("/dashboard/website/seo");
+  revalidatePath("/dashboard/website/qa");
+  revalidatePath("/dashboard/website/reports");
+  revalidatePath("/dashboard/website/approvals");
+  revalidatePath("/dashboard/website/handover");
+  revalidatePath("/dashboard/website/measure");
+  revalidatePath("/dashboard/website/settings");
 }
 
 function text(formData: FormData, key: string) {

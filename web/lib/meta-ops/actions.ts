@@ -34,26 +34,26 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireAds() {
   const user = await requireUser();
-  if (!canOpenMeta(user)) redirect("/crm?error=forbidden");
+  if (!canOpenMeta(user)) redirect("/dashboard?error=forbidden");
   await ensureMetaOpsSchema();
   const access = await metaAccessFor(user);
   return { user, access };
 }
 
 function revalidateAds(id?: string) {
-  revalidatePath("/crm");
-  revalidatePath("/crm/meta");
-  revalidatePath("/crm/meta/audiences");
-  revalidatePath("/crm/meta/creative-matrix");
-  revalidatePath("/crm/meta/ads");
-  revalidatePath("/crm/meta/remarketing");
-  revalidatePath("/crm/meta/landing-pages");
-  revalidatePath("/crm/meta/tracking");
-  revalidatePath("/crm/meta/optimization");
-  revalidatePath("/crm/meta/reports");
-  revalidatePath("/crm/meta/approvals");
-  revalidatePath("/crm/meta/settings");
-  if (id) revalidatePath(`/crm/meta?id=${id}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/meta");
+  revalidatePath("/dashboard/meta/audiences");
+  revalidatePath("/dashboard/meta/creative-matrix");
+  revalidatePath("/dashboard/meta/ads");
+  revalidatePath("/dashboard/meta/remarketing");
+  revalidatePath("/dashboard/meta/landing-pages");
+  revalidatePath("/dashboard/meta/tracking");
+  revalidatePath("/dashboard/meta/optimization");
+  revalidatePath("/dashboard/meta/reports");
+  revalidatePath("/dashboard/meta/approvals");
+  revalidatePath("/dashboard/meta/settings");
+  if (id) revalidatePath(`/dashboard/meta?id=${id}`);
 }
 
 function text(formData: FormData, key: string) {

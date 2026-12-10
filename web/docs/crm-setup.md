@@ -1,6 +1,6 @@
 # CRM setup
 
-Login lives at `/admin`. The dashboard is at `/crm`. Both are noindex and blocked in `robots.txt`.
+Login lives at `/admin`. The dashboard is at `/dashboard`. Both are noindex and blocked in `robots.txt`.
 
 ## Local vs online (keep them separate)
 

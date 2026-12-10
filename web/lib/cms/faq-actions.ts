@@ -36,8 +36,8 @@ export async function saveFaqsInline(formData: FormData): Promise<{ ok: true; ro
   if (!route) return { ok: false, error: "invalid" };
   const items = itemsFromForm(formData);
   await saveFaqSet(route, items, user.id);
-  revalidatePath("/crm/cms/faqs");
-  revalidatePath("/crm/cms/faqs/edit");
+  revalidatePath("/dashboard/cms/faqs");
+  revalidatePath("/dashboard/cms/faqs/edit");
   revalidatePath(route === "/" ? "/" : route);
   revalidatePath(route === "/" ? "/" : route, "page");
   revalidatePath("/", "layout");
@@ -46,16 +46,16 @@ export async function saveFaqsInline(formData: FormData): Promise<{ ok: true; ro
 
 export async function saveFaqs(formData: FormData) {
   const result = await saveFaqsInline(formData);
-  if (!result.ok) redirect("/crm/cms/faqs?error=invalid");
-  redirect(`/crm/cms/faqs/edit?route=${encodeURIComponent(result.route)}&saved=1`);
+  if (!result.ok) redirect("/dashboard/cms/faqs?error=invalid");
+  redirect(`/dashboard/cms/faqs/edit?route=${encodeURIComponent(result.route)}&saved=1`);
 }
 
 export async function resetFaqsToCode(formData: FormData) {
   await requireCms();
   const route = normalizeFaqRoute(resolveFaqRouteKey(String(formData.get("route") ?? "")));
-  if (!route) redirect("/crm/cms/faqs?error=invalid");
+  if (!route) redirect("/dashboard/cms/faqs?error=invalid");
   await deleteFaqSet(route);
-  revalidatePath("/crm/cms/faqs");
+  revalidatePath("/dashboard/cms/faqs");
   revalidatePath(route === "/" ? "/" : route);
-  redirect(`/crm/cms/faqs/edit?route=${encodeURIComponent(route)}&reset=1`);
+  redirect(`/dashboard/cms/faqs/edit?route=${encodeURIComponent(route)}&reset=1`);
 }

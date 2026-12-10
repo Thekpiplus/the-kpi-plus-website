@@ -29,19 +29,19 @@ import {
 } from "./case-study-store";
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
 function revalidateCaseStudies(slug?: string) {
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/case-studies");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/case-studies");
   revalidatePath("/case-studies");
   revalidatePath("/en/case-studies");
   revalidatePath("/ru/case-studies");
   revalidatePath("/zh/case-studies");
   if (!slug) return;
-  revalidatePath(`/crm/cms/case-studies`);
+  revalidatePath(`/dashboard/cms/case-studies`);
   for (const path of [`/case-studies/${slug}`, `/en/case-studies/${slug}`, `/ru/case-studies/${slug}`, `/zh/case-studies/${slug}`]) {
     revalidatePath(path);
     revalidatePath(path, "page");
@@ -163,8 +163,8 @@ export async function saveCaseStudy(formData: FormData): Promise<CaseStudySaveRe
   if (!saved) return { ok: false, error: "missing" };
 
   revalidateCaseStudies(saved.slug);
-  revalidatePath(`/crm/cms/case-studies/${saved.id}`);
-  revalidatePath(`/crm/cms/case-studies/${saved.id}/preview`);
+  revalidatePath(`/dashboard/cms/case-studies/${saved.id}`);
+  revalidatePath(`/dashboard/cms/case-studies/${saved.id}/preview`);
   return { ok: true, id: saved.id, intent };
 }
 
@@ -172,27 +172,27 @@ export async function deleteCaseStudy(formData: FormData) {
   await requireCms();
   const id = String(formData.get("id") ?? "");
   const existing = id ? await findCaseStudy(id) : null;
-  if (!existing) redirect("/crm/cms/case-studies?error=missing");
+  if (!existing) redirect("/dashboard/cms/case-studies?error=missing");
   await trashCaseStudyRow(existing.id);
   revalidateCaseStudies(existing.slug);
-  redirect("/crm/cms/case-studies?deleted=1");
+  redirect("/dashboard/cms/case-studies?deleted=1");
 }
 
 export async function restoreCaseStudy(formData: FormData) {
   await requireCms();
   const id = String(formData.get("id") ?? "");
   const existing = id ? await findCaseStudy(id) : null;
-  if (!existing) redirect("/crm/cms/case-studies?error=missing");
+  if (!existing) redirect("/dashboard/cms/case-studies?error=missing");
   await restoreCaseStudyRow(existing.id);
   revalidateCaseStudies(existing.slug);
-  redirect("/crm/cms/case-studies?restored=1");
+  redirect("/dashboard/cms/case-studies?restored=1");
 }
 
 export async function duplicateCaseStudy(formData: FormData) {
   const user = await requireCms();
   const id = String(formData.get("id") ?? "");
   const existing = id ? await findCaseStudy(id) : null;
-  if (!existing) redirect("/crm/cms/case-studies?error=missing");
+  if (!existing) redirect("/dashboard/cms/case-studies?error=missing");
   let slug = `${existing.slug}-copy`;
   let n = 2;
   while (await findCaseStudyBySlug(slug, existing.locale)) {
@@ -213,6 +213,6 @@ export async function duplicateCaseStudy(formData: FormData) {
     trashedAt: null,
     updatedBy: user.name || user.email || user.id,
   });
-  revalidatePath("/crm/cms/case-studies");
-  redirect(`/crm/cms/case-studies/${copy.id}?saved=1`);
+  revalidatePath("/dashboard/cms/case-studies");
+  redirect(`/dashboard/cms/case-studies/${copy.id}?saved=1`);
 }

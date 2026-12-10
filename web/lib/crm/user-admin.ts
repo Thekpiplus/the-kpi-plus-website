@@ -18,14 +18,14 @@ import {
 
 async function requireUsersAdmin() {
   const user = await requireUser();
-  if (!canManageUsers(user)) redirect("/crm/users?error=forbidden");
+  if (!canManageUsers(user)) redirect("/dashboard/users?error=forbidden");
   return user;
 }
 
 function revalidateUsers(id?: string) {
-  revalidatePath("/crm");
-  revalidatePath("/crm/users");
-  if (id) revalidatePath(`/crm/users/${id}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/users");
+  if (id) revalidatePath(`/dashboard/users/${id}`);
 }
 
 function normalizeUsername(raw: string, email: string) {
@@ -77,10 +77,10 @@ export async function createStaffUser(formData: FormData) {
   if (!phone) phone = allocateStaffPhone();
 
   if (!name || !email.includes("@") || !username || !isValidUsername(username) || password.length < 4) {
-    redirect("/crm/users?new=1&error=invalid");
+    redirect("/dashboard/users?new=1&error=invalid");
   }
   if (!isFullAccessRole(role) && !selected.length) {
-    redirect("/crm/users?new=1&error=invalid");
+    redirect("/dashboard/users?new=1&error=invalid");
   }
 
   const db = prisma();
@@ -88,7 +88,7 @@ export async function createStaffUser(formData: FormData) {
     where: { OR: [{ email }, { phone }] },
   });
   const usernameTaken = await db.user.findFirst({ where: { username } });
-  if (taken || usernameTaken) redirect("/crm/users?new=1&error=exists");
+  if (taken || usernameTaken) redirect("/dashboard/users?new=1&error=exists");
 
   const hashed = hashSecret(password);
   const modulePayload = isFullAccessRole(role) ? JSON.stringify(["leads", "partners", "users", "cms"]) : modules;
@@ -105,7 +105,7 @@ export async function createStaffUser(formData: FormData) {
     },
   });
   revalidateUsers(created.id);
-  redirect(`/crm/users?created=1`);
+  redirect(`/dashboard/users?created=1`);
 }
 
 export async function updateStaffUser(formData: FormData) {
@@ -114,18 +114,18 @@ export async function updateStaffUser(formData: FormData) {
   const { name, email, username, phone, roleRaw, modules, selected } = staffPayload(formData);
   const password = String(formData.get("password") ?? "");
   if (!id || !name || !email.includes("@") || !username || !isValidUsername(username) || !phone) {
-    redirect(`/crm/users/${id}?error=invalid`);
+    redirect(`/dashboard/users/${id}?error=invalid`);
   }
 
   const db = prisma();
   const target = await db.user.findUnique({ where: { id } });
-  if (!target) redirect("/crm/users?error=missing");
+  if (!target) redirect("/dashboard/users?error=missing");
 
   const taken = await db.user.findFirst({
     where: { OR: [{ email }, { phone }], NOT: { id } },
   });
   const usernameTaken = await db.user.findFirst({ where: { username, NOT: { id } } });
-  if (taken || usernameTaken) redirect(`/crm/users/${id}?error=exists`);
+  if (taken || usernameTaken) redirect(`/dashboard/users/${id}?error=exists`);
 
   if (isPartnerRoleValue(target.role)) {
     const hashed = password.length >= 4 ? hashSecret(password) : null;
@@ -140,22 +140,22 @@ export async function updateStaffUser(formData: FormData) {
       },
     });
     revalidateUsers(id);
-    redirect(formData.get("returnTo") === "list" ? "/crm/users?saved=1" : `/crm/users/${id}?saved=1`);
+    redirect(formData.get("returnTo") === "list" ? "/dashboard/users?saved=1" : `/dashboard/users/${id}?saved=1`);
   }
 
   let nextRole = normalizeRole(target.role) as InternalRole | "partner";
   if (roleRaw) {
     if (id === actor.id && normalizeRole(roleRaw) !== normalizeRole(actor.role)) {
-      redirect(`/crm/users/${id}?error=self_role`);
+      redirect(`/dashboard/users/${id}?error=self_role`);
     }
     nextRole = resolveAssignableRole(actor.role, roleRaw, normalizeRole(target.role) as InternalRole);
   }
 
-  if (!isFullAccessRole(nextRole) && !selected.length) redirect(`/crm/users/${id}?error=invalid`);
+  if (!isFullAccessRole(nextRole) && !selected.length) redirect(`/dashboard/users/${id}?error=invalid`);
 
   // Only superadmin may demote/remove another superadmin.
   if (isSuperadminRole(target.role) && !isSuperadminRole(actor.role) && nextRole !== "superadmin") {
-    redirect(`/crm/users/${id}?error=forbidden`);
+    redirect(`/dashboard/users/${id}?error=forbidden`);
   }
 
   const hashed = password.length >= 4 ? hashSecret(password) : null;
@@ -174,7 +174,7 @@ export async function updateStaffUser(formData: FormData) {
   });
 
   revalidateUsers(id);
-  redirect(formData.get("returnTo") === "list" ? "/crm/users?saved=1" : `/crm/users/${id}?saved=1`);
+  redirect(formData.get("returnTo") === "list" ? "/dashboard/users?saved=1" : `/dashboard/users/${id}?saved=1`);
 }
 
 export async function unlockStaffUser(formData: FormData) {
@@ -194,10 +194,10 @@ export async function changeStaffPassword(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("passwordConfirm") ?? "");
   if (!id || password.length < 4 || password !== confirm) {
-    redirect(`/crm/users?pwd=1&user=${encodeURIComponent(id)}&error=password`);
+    redirect(`/dashboard/users?pwd=1&user=${encodeURIComponent(id)}&error=password`);
   }
   const target = await prisma().user.findUnique({ where: { id } });
-  if (!target) redirect("/crm/users?error=missing");
+  if (!target) redirect("/dashboard/users?error=missing");
   const hashed = hashSecret(password);
   await prisma().user.update({
     where: { id },
@@ -205,23 +205,23 @@ export async function changeStaffPassword(formData: FormData) {
   });
   await prisma().session.deleteMany({ where: { userId: id } });
   revalidateUsers(id);
-  redirect("/crm/users?pwdChanged=1");
+  redirect("/dashboard/users?pwdChanged=1");
 }
 
 export async function deleteStaffUser(formData: FormData) {
   const actor = await requireUsersAdmin();
   const id = String(formData.get("userId") ?? "");
-  if (!id || id === actor.id) redirect(`/crm/users/${id}?error=self`);
+  if (!id || id === actor.id) redirect(`/dashboard/users/${id}?error=self`);
   const db = prisma();
   const target = await db.user.findUnique({ where: { id } });
-  if (!target) redirect("/crm/users?error=missing");
-  if (isPartnerRoleValue(target.role)) redirect(`/crm/users/${id}?error=partner`);
+  if (!target) redirect("/dashboard/users?error=missing");
+  if (isPartnerRoleValue(target.role)) redirect(`/dashboard/users/${id}?error=partner`);
   if (isSuperadminRole(target.role) && !isSuperadminRole(actor.role)) {
-    redirect(`/crm/users/${id}?error=forbidden`);
+    redirect(`/dashboard/users/${id}?error=forbidden`);
   }
   if (isSuperadminRole(target.role)) {
     const owners = await db.user.count({ where: { role: { in: ["superadmin", "owner"] } } });
-    if (owners <= 1) redirect(`/crm/users/${id}?error=last_owner`);
+    if (owners <= 1) redirect(`/dashboard/users/${id}?error=last_owner`);
   }
   await db.session.deleteMany({ where: { userId: id } });
   await db.trustedDevice.deleteMany({ where: { userId: id } });
@@ -229,5 +229,5 @@ export async function deleteStaffUser(formData: FormData) {
   await db.pinReset.deleteMany({ where: { userId: id } });
   await db.user.delete({ where: { id } });
   revalidateUsers();
-  redirect("/crm/users?deleted=1");
+  redirect("/dashboard/users?deleted=1");
 }

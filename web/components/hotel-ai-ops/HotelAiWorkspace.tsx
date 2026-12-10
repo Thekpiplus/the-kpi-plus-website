@@ -46,7 +46,7 @@ export async function HotelAiWorkspace({
   searchParams: Promise<HaiListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenHotelAi(user)) redirect("/crm?error=forbidden");
+  if (!canOpenHotelAi(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
 
   if (section === "settings") {

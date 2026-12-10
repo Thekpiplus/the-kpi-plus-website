@@ -19,8 +19,8 @@ function searchParam(search: string, key: string) {
 export function isCrmSubNavCurrent(pathname: string, search: string, href: string) {
   const [path, query] = href.split("?");
   const currentQuery = search.startsWith("?") ? search.slice(1) : search;
-  if (path === "/crm/leads") {
-    if (pathname !== "/crm/leads") return false;
+  if (path === "/dashboard/leads") {
+    if (pathname !== "/dashboard/leads") return false;
     const hrefParams = query ? new URLSearchParams(query) : null;
     const hrefOrigin = hrefParams?.get("origin") ?? null;
     const hrefView = hrefParams?.get("view") ?? null;
@@ -40,34 +40,34 @@ export function isCrmSubNavCurrent(pathname: string, search: string, href: strin
     return !currentOrigin && !onChannel && !onPending;
   }
   if (query) return pathname === path && currentQuery === query;
-  if (path === "/crm/sales") return pathname === "/crm/sales";
-  if (path === "/crm/users/new") return pathname === "/crm/users/new";
-  if (path === "/crm/users/logs") return pathname === "/crm/users/logs" || pathname.startsWith("/crm/users/logs/");
-  if (path === "/crm/users/roles") return pathname === "/crm/users/roles" || pathname.startsWith("/crm/users/roles/");
-  if (path === "/crm/users") return pathname === "/crm/users";
-  if (path === "/crm/cms") return pathname === "/crm/cms";
-  if (path === "/crm/cms/pages") {
-    return pathname === "/crm/cms/pages" || pathname.startsWith("/crm/cms/pages/");
+  if (path === "/dashboard/sales") return pathname === "/dashboard/sales";
+  if (path === "/dashboard/users/new") return pathname === "/dashboard/users/new";
+  if (path === "/dashboard/users/logs") return pathname === "/dashboard/users/logs" || pathname.startsWith("/dashboard/users/logs/");
+  if (path === "/dashboard/users/roles") return pathname === "/dashboard/users/roles" || pathname.startsWith("/dashboard/users/roles/");
+  if (path === "/dashboard/users") return pathname === "/dashboard/users";
+  if (path === "/dashboard/cms") return pathname === "/dashboard/cms";
+  if (path === "/dashboard/cms/pages") {
+    return pathname === "/dashboard/cms/pages" || pathname.startsWith("/dashboard/cms/pages/");
   }
-  if (path === "/crm/cms/menus") return pathname === "/crm/cms/menus" || pathname.startsWith("/crm/cms/menus/");
-  if (path === "/crm/cms/seo") return pathname === "/crm/cms/seo" || pathname.startsWith("/crm/cms/seo/");
-  if (path === "/crm/partners") return pathname === "/crm/partners";
-  if (path === "/crm/b2b") return pathname === "/crm/b2b";
-  if (path === "/crm/ads") return pathname === "/crm/ads";
-  if (path === "/crm/meta") return pathname === "/crm/meta";
-  if (path === "/crm/seo") return pathname === "/crm/seo";
-  if (path === "/crm/website") return pathname === "/crm/website";
-  if (path === "/crm/conversion") return pathname === "/crm/conversion";
-  if (path === "/crm/management") return pathname === "/crm/management";
-  if (path === "/crm/systems") return pathname === "/crm/systems";
-  if (path === "/crm/hotel-ai") return pathname === "/crm/hotel-ai";
-  if (path === "/crm/training") return pathname === "/crm/training";
-  if (path === "/crm/training/departments") return pathname === "/crm/training/departments";
-  if (path === "/crm/hotel-marketing") return pathname === "/crm/hotel-marketing";
-  if (path === "/crm/hotel-marketing/departments") return pathname === "/crm/hotel-marketing/departments";
-  if (path === "/crm/hotel-ai/departments") return pathname === "/crm/hotel-ai/departments";
-  if (path === "/crm/solutions") return pathname === "/crm/solutions";
-  if (path === "/crm/solutions/departments") return pathname === "/crm/solutions/departments";
+  if (path === "/dashboard/cms/menus") return pathname === "/dashboard/cms/menus" || pathname.startsWith("/dashboard/cms/menus/");
+  if (path === "/dashboard/cms/seo") return pathname === "/dashboard/cms/seo" || pathname.startsWith("/dashboard/cms/seo/");
+  if (path === "/dashboard/partners") return pathname === "/dashboard/partners";
+  if (path === "/dashboard/b2b") return pathname === "/dashboard/b2b";
+  if (path === "/dashboard/ads") return pathname === "/dashboard/ads";
+  if (path === "/dashboard/meta") return pathname === "/dashboard/meta";
+  if (path === "/dashboard/seo") return pathname === "/dashboard/seo";
+  if (path === "/dashboard/website") return pathname === "/dashboard/website";
+  if (path === "/dashboard/conversion") return pathname === "/dashboard/conversion";
+  if (path === "/dashboard/management") return pathname === "/dashboard/management";
+  if (path === "/dashboard/systems") return pathname === "/dashboard/systems";
+  if (path === "/dashboard/hotel-ai") return pathname === "/dashboard/hotel-ai";
+  if (path === "/dashboard/training") return pathname === "/dashboard/training";
+  if (path === "/dashboard/training/departments") return pathname === "/dashboard/training/departments";
+  if (path === "/dashboard/hotel-marketing") return pathname === "/dashboard/hotel-marketing";
+  if (path === "/dashboard/hotel-marketing/departments") return pathname === "/dashboard/hotel-marketing/departments";
+  if (path === "/dashboard/hotel-ai/departments") return pathname === "/dashboard/hotel-ai/departments";
+  if (path === "/dashboard/solutions") return pathname === "/dashboard/solutions";
+  if (path === "/dashboard/solutions/departments") return pathname === "/dashboard/solutions/departments";
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 

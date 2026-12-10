@@ -1,11 +1,11 @@
 /**
  * Hotel Solutions Service Directory (internal CRM module).
- * Separate from the public CMS editor at /crm/cms/solutions.
+ * Separate from the public CMS editor at /dashboard/cms/solutions.
  */
 
-export const SOL_BASE_PATH = "/crm/solutions";
+export const SOL_BASE_PATH = "/dashboard/solutions";
 export const SOL_PUBLIC_PATH = "/solutions";
-export const SOL_CMS_PATH = "/crm/cms/solutions";
+export const SOL_CMS_PATH = "/dashboard/cms/solutions";
 
 /* -------------------------------------------------------------------------- */
 /* Departments                                                                */

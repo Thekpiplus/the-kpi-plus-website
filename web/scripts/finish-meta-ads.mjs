@@ -72,7 +72,7 @@ const routes = {
   remarketing: "remarketing",
 };
 for (const [folder, section] of Object.entries(routes)) {
-  const dir = join(root, "app/crm/meta", folder);
+  const dir = join(root, "app/dashboard/meta", folder);
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, "page.tsx"),

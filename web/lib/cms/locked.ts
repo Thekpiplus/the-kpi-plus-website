@@ -3,7 +3,7 @@ import { pages } from "@/lib/seo";
 
 const extraLocked = new Set([
   "/admin",
-  "/crm",
+  "/dashboard",
   "/partners",
   "/partners/login",
   "/partner",
@@ -19,7 +19,7 @@ export function isLockedRoute(route: string) {
 
 export function lockedPageList() {
   return pages
-    .filter((page) => !page.route.startsWith("/admin") && !page.route.startsWith("/crm") && !page.route.startsWith("/partners"))
+    .filter((page) => !page.route.startsWith("/admin") && !page.route.startsWith("/dashboard") && !page.route.startsWith("/partners"))
     .map((page) => ({
       route: page.route,
       title: page.title,

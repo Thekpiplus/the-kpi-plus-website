@@ -135,7 +135,7 @@ export async function retryNotification(id: string) {
     });
   }
 
-  const link = `${crmBaseUrl()}/crm/leads/${row.leadId}`;
+  const link = `${crmBaseUrl()}/dashboard/leads/${row.leadId}`;
   const text = [
     `ลีดใหม่จากเว็บไซต์ The KPI Plus`,
     `ชื่อ: ${row.lead.contactName}`,

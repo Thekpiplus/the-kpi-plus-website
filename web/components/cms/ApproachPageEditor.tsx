@@ -177,7 +177,7 @@ export function ApproachPageEditor({
           <Link href={pagePath} className="crm-users-secondary" target="_blank" rel="noreferrer">
             ดูตัวอย่าง
           </Link>
-          <Link href="/crm/cms/pages" className="crm-users-secondary">
+          <Link href="/dashboard/cms/pages" className="crm-users-secondary">
             หน้าเว็บไซต์
           </Link>
           <button type="button" className="crm-users-secondary" disabled={pending} onClick={() => submit("draft")}>

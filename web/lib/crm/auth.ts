@@ -119,7 +119,7 @@ export async function requireUser() {
 export async function requirePartner() {
   const user = await currentUser();
   if (!user) redirect("/partners/login");
-  if (user.role !== "partner" && user.role !== "partners") redirect("/crm");
+  if (user.role !== "partner" && user.role !== "partners") redirect("/dashboard");
   return user;
 }
 
@@ -202,7 +202,7 @@ export async function startLogin(loginRaw: string, password: string, expectedRol
   await recordLogin({ email: user.email, ip, userAgent, success: true, reason: "ok", user });
   return {
     ok: true as const,
-    next: user.role === "partner" || user.role === "partners" ? "/partners" : "/crm",
+    next: user.role === "partner" || user.role === "partners" ? "/partners" : "/dashboard",
     sessionToken,
   };
 }
@@ -246,7 +246,7 @@ export async function verifyDevice(challengeId: string, code: string) {
   }
   return {
     ok: true as const,
-    next: user?.role === "partner" || user?.role === "partners" ? "/partners" : "/crm",
+    next: user?.role === "partner" || user?.role === "partners" ? "/partners" : "/dashboard",
   };
 }
 

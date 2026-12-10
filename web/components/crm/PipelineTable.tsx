@@ -39,7 +39,7 @@ export function PipelineTable({ stages }: { stages: PipelineStage[] }) {
               return (
                 <tr key={lead.id}>
                   <td data-label="ผู้ติดต่อ">
-                    <Link href={`/crm/leads/${lead.id}`} className="crm-pipe-table-name">
+                    <Link href={`/dashboard/leads/${lead.id}`} className="crm-pipe-table-name">
                       {lead.contactName}
                     </Link>
                   </td>
@@ -73,7 +73,7 @@ export function PipelineTable({ stages }: { stages: PipelineStage[] }) {
                     <LeadRowActions
                       leadId={lead.id}
                       contactName={lead.contactName}
-                      returnTo="/crm/pipeline?view=table"
+                      returnTo="/dashboard/pipeline?view=table"
                     />
                   </td>
                 </tr>

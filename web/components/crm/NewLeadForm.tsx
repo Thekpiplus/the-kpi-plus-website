@@ -26,7 +26,7 @@ export function NewLeadForm({
       {duplicateId ? (
         <p className="mt-4 font-semibold text-[#0B1F33]">
           พบบันทึกที่อาจซ้ำ{" "}
-          <a className="underline" href={`/crm/leads/${duplicateId}`}>
+          <a className="underline" href={`/dashboard/leads/${duplicateId}`}>
             เปิดลีดเดิม
           </a>{" "}
           หรือกดบันทึกอีกครั้งเพื่อสร้างต่อ

@@ -12,7 +12,7 @@ const base = (process.argv[2] || "https://thekpiplus.com").replace(/\/$/, "");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "content/seo-manifest.json"), "utf8"));
 const routes = [...new Set(manifest.map((r) => r.route))].sort();
 
-const SKIP_PREFIXES = ["/crm", "/admin", "/api", "/login", "/ops", "/_next"];
+const SKIP_PREFIXES = ["/dashboard", "/admin", "/api", "/login", "/ops", "/_next"];
 const EXTERNAL_OK_HOSTS = new Set(["thekpiplus.com", "www.thekpiplus.com"]);
 
 const concurrency = 8;

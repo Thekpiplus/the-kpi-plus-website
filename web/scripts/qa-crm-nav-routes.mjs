@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const shell = fs.readFileSync(path.join(root, "components/crm/CrmShell.tsx"), "utf8");
-const hrefs = [...shell.matchAll(/href:\s*"(\/crm[^"?]*)/g)].map((m) => m[1]);
+const hrefs = [...shell.matchAll(/href:\s*"(\/dashboard[^"?]*)/g)].map((m) => m[1]);
 const unique = [...new Set(hrefs)].sort();
 
 function hasPage(route) {

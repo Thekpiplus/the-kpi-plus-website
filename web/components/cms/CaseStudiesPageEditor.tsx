@@ -175,7 +175,7 @@ export function CaseStudiesPageEditor({
           <Link href={pagePath} className="crm-users-secondary" target="_blank" rel="noreferrer">
             ดูตัวอย่าง
           </Link>
-          <Link href="/crm/cms/case-studies" className="crm-users-secondary">
+          <Link href="/dashboard/cms/case-studies" className="crm-users-secondary">
             รายการเคส
           </Link>
           <button type="button" className="crm-users-secondary" disabled={pending} onClick={() => submit("draft")}>
@@ -362,7 +362,7 @@ export function CaseStudiesPageEditor({
                 />
                 <p className="crm-cms-editor-note">
                   รายการโลโก้จัดการที่{" "}
-                  <Link href="/crm/cms/client-logos" className="crm-cms-inline-link">
+                  <Link href="/dashboard/cms/client-logos" className="crm-cms-inline-link">
                     โลโก้ลูกค้า
                   </Link>
                 </p>
@@ -396,7 +396,7 @@ export function CaseStudiesPageEditor({
                 />
                 <p className="crm-cms-editor-note">
                   รายการเคสสตัดดีจัดการที่{" "}
-                  <Link href="/crm/cms/case-studies" className="crm-cms-inline-link">
+                  <Link href="/dashboard/cms/case-studies" className="crm-cms-inline-link">
                     รายการผลงานลูกค้า
                   </Link>
                 </p>
@@ -464,7 +464,7 @@ export function CaseStudiesPageEditor({
                 />
                 <p className="crm-cms-editor-note">
                   อัปโหลดไฟล์ใหม่ได้ที่{" "}
-                  <Link href="/crm/cms/media" className="crm-cms-inline-link">
+                  <Link href="/dashboard/cms/media" className="crm-cms-inline-link">
                     คลังสื่อ
                   </Link>
                 </p>

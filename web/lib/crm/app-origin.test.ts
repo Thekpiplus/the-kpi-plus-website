@@ -12,7 +12,7 @@ test("internal Hostinger request.url uses CRM_BASE_URL", () => {
   try {
     const req = request("http://127.0.0.1:8080/api/crm/login", { host: "127.0.0.1:8080" });
     assert.equal(publicAppOrigin(req), "https://kpimockup03.online");
-    assert.equal(publicAppUrl("/crm", req).href, "https://kpimockup03.online/crm");
+    assert.equal(publicAppUrl("/dashboard", req).href, "https://kpimockup03.online/dashboard");
   } finally {
     if (previous == null) delete process.env.CRM_BASE_URL;
     else process.env.CRM_BASE_URL = previous;

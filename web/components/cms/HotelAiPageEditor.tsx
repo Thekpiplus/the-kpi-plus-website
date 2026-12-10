@@ -385,7 +385,7 @@ export function HotelAiPageEditor({
       }
       setOk(hotelAiCmsNotice("duplicate"));
       setDirty(false);
-      router.push(`/crm/cms/pages/${result.id}?tab=hero`);
+      router.push(`/dashboard/cms/pages/${result.id}?tab=hero`);
     });
   }
 

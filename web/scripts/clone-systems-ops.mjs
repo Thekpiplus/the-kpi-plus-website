@@ -50,7 +50,7 @@ function rewrite(file) {
     ["saveManagement", "saveSystems"],
     ["Hotel Management Operations", "Hotel Systems Operations"],
     ["Hotel Management Projects", "Hotel Systems Projects"],
-    ["/crm/management", "/crm/systems"],
+    ["/dashboard/management", "/dashboard/systems"],
     ['hasModule(user, "management")', 'hasModule(user, "systems")'],
     ["MGMT_", "SYS_"],
     ["Mgmt", "Sys"],

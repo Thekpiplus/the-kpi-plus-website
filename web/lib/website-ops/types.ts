@@ -598,7 +598,7 @@ export function normalizeSubtaskStatus(value: string): WebSubtaskStatus {
 }
 
 export function webSectionPath(section: WebSection) {
-  return section === "project" ? "/crm/website" : `/crm/website/${section}`;
+  return section === "project" ? "/dashboard/website" : `/dashboard/website/${section}`;
 }
 
 export function webSectionFormTab(section: WebSection): WebFormTab {

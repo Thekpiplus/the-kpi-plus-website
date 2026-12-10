@@ -53,11 +53,11 @@ export function HeroPanel({
           <span className={`kpi-dash-a-chip ${todayChipClass}`}>ถึงกำหนดวันนี้ {dueTodayCount}</span>
         </div>
         {canLeads ? (
-          <Link href="/crm/sales" className="kpi-dash-a-summary-link">
+          <Link href="/dashboard/sales" className="kpi-dash-a-summary-link">
             เปิดงานวันนี้ →
           </Link>
         ) : canCms ? (
-          <Link href="/crm/cms" className="kpi-dash-a-summary-link">
+          <Link href="/dashboard/cms" className="kpi-dash-a-summary-link">
             เปิด Content Management →
           </Link>
         ) : null}

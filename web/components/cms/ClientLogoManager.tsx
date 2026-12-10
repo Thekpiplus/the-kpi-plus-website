@@ -211,7 +211,7 @@ export function ClientLogoManager({
     if (autoOpenCreate) {
       triggerRef.current = openButtonRef.current;
       openCreate();
-      router.replace("/crm/cms/client-logos", { scroll: false });
+      router.replace("/dashboard/cms/client-logos", { scroll: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open once from ?new=1
   }, [autoOpenCreate]);
@@ -703,7 +703,7 @@ export function ClientLogoManager({
                   setBaseline(next);
                   setHasNewFile(false);
                   closeDialog();
-                  router.replace("/crm/cms/client-logos?saved=1");
+                  router.replace("/dashboard/cms/client-logos?saved=1");
                   router.refresh();
                 });
               }}

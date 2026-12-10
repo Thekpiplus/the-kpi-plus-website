@@ -67,7 +67,7 @@ export function SalesChannelsVisual({ channels }: { channels: SalesChannelRow[] 
           return (
             <Link
               key={row.source}
-              href={`/crm/leads?view=channel&source=${encodeURIComponent(row.source)}`}
+              href={`/dashboard/leads?view=channel&source=${encodeURIComponent(row.source)}`}
               role="listitem"
               className={`kpi-leads-ch-chart-row${row.count === 0 ? " is-empty" : ""}`}
               style={{ ["--ch-fill" as string]: row.fill }}

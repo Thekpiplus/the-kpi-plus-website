@@ -33,7 +33,7 @@ import { pages, type Locale } from "@/lib/seo";
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
@@ -47,9 +47,9 @@ function asLocale(value: string): Locale {
 
 function revalidateAds(doc: Pick<CmsDocumentRow, "slug" | "locale" | "kind">) {
   const path = documentPath(doc);
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/pages");
-  revalidatePath("/crm/cms/meta-ads");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/pages");
+  revalidatePath("/dashboard/cms/meta-ads");
   revalidatePath("/", "layout");
   revalidatePath(META_ADS_PAGE_ROUTE);
   revalidatePath(META_ADS_PAGE_ROUTE, "page");
@@ -206,8 +206,8 @@ export async function saveMetaAdsPage(formData: FormData): Promise<MetaCmsSaveRe
   });
   await refreshCmsFiles();
   revalidateAds(saved);
-  revalidatePath(`/crm/cms/pages/${saved.id}`);
-  revalidatePath(`/crm/cms/pages/${saved.id}/preview`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}/preview`);
   return { ok: true, id: saved.id, intent };
 }
 

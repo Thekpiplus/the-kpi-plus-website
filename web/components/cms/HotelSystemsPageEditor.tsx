@@ -411,7 +411,7 @@ export function HotelSystemsPageEditor({
       }
       setOk(hotelSystemsCmsNotice("duplicate"));
       setDirty(false);
-      router.push(`/crm/cms/pages/${result.id}?tab=hero`);
+      router.push(`/dashboard/cms/pages/${result.id}?tab=hero`);
     });
   }
 

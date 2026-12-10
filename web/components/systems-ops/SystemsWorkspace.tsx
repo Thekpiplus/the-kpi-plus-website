@@ -45,7 +45,7 @@ export async function SystemsWorkspace({
   searchParams: Promise<SysListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenSystems(user)) redirect("/crm?error=forbidden");
+  if (!canOpenSystems(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
 
   if (section === "settings") {

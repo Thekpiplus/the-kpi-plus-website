@@ -27,7 +27,7 @@ import type { CmsDocumentRow } from "./types";
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
@@ -45,9 +45,9 @@ function applyIntent(status: string, intent: ApproachCmsIntent) {
 
 function revalidateApproachPage(doc: Pick<CmsDocumentRow, "slug" | "locale" | "kind">) {
   const path = documentPath(doc);
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/pages");
-  revalidatePath("/crm/cms/approach");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/pages");
+  revalidatePath("/dashboard/cms/approach");
   revalidatePath("/", "layout");
   revalidatePath(APPROACH_PAGE_ROUTE);
   revalidatePath("/en/approach");
@@ -131,7 +131,7 @@ export async function saveApproachPage(formData: FormData): Promise<ApproachCmsS
 
   await refreshCmsFiles();
   revalidateApproachPage(saved);
-  revalidatePath(`/crm/cms/pages/${saved.id}`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}`);
   return { ok: true, id: saved.id, intent };
 }
 

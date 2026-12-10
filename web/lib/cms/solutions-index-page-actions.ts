@@ -31,7 +31,7 @@ import { localizePath, pages, type Locale } from "@/lib/seo";
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
@@ -45,9 +45,9 @@ function asLocale(value: string): Locale {
 
 function revalidateSolutionsIndex(doc: Pick<CmsDocumentRow, "slug" | "locale" | "kind">) {
   const path = documentPath(doc);
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/pages");
-  revalidatePath("/crm/cms/solutions-index");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/pages");
+  revalidatePath("/dashboard/cms/solutions-index");
   revalidatePath("/", "layout");
   revalidatePath(SOLUTIONS_INDEX_PAGE_ROUTE);
   revalidatePath("/en/solutions");
@@ -165,8 +165,8 @@ export async function saveSolutionsIndexPage(formData: FormData): Promise<Soluti
   });
   await refreshCmsFiles();
   revalidateSolutionsIndex(saved);
-  revalidatePath(`/crm/cms/pages/${saved.id}`);
-  revalidatePath(`/crm/cms/pages/${saved.id}/preview`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}`);
+  revalidatePath(`/dashboard/cms/pages/${saved.id}/preview`);
   return { ok: true, id: saved.id, intent };
 }
 

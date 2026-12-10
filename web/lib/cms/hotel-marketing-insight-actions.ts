@@ -35,7 +35,7 @@ import { defaultHotelMarketingInsight } from "./hotel-marketing-insight-seed";
 
 async function requireCms() {
   const user = await requireUser();
-  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/crm?error=forbidden");
+  if (!isFullAccessRole(user.role) && !hasModule(user, "cms")) redirect("/dashboard?error=forbidden");
   return user;
 }
 
@@ -51,11 +51,11 @@ function applyIntent(status: string, intent: HmCmsIntent) {
 
 function revalidateHm(doc: Pick<CmsDocumentRow, "id" | "slug" | "locale" | "kind">) {
   const path = documentPath(doc);
-  revalidatePath("/crm/cms");
-  revalidatePath("/crm/cms/insights");
-  revalidatePath(`/crm/cms/insights/${doc.id}`);
-  revalidatePath(`/crm/cms/insights/${doc.id}/preview`);
-  revalidatePath("/crm/cms/hotel-marketing");
+  revalidatePath("/dashboard/cms");
+  revalidatePath("/dashboard/cms/insights");
+  revalidatePath(`/dashboard/cms/insights/${doc.id}`);
+  revalidatePath(`/dashboard/cms/insights/${doc.id}/preview`);
+  revalidatePath("/dashboard/cms/hotel-marketing");
   revalidatePath("/", "layout");
   revalidatePath("/insights");
   revalidatePath(HOTEL_MARKETING_ROUTE);

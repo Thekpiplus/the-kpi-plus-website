@@ -39,7 +39,7 @@ export function NewLeadOpenButton({
   const ctx = useContext(NewLeadModalContext);
   if (!ctx) {
     return (
-      <a href="/crm/leads?newLead=1" className={className}>
+      <a href="/dashboard/leads?newLead=1" className={className}>
         {children}
       </a>
     );
@@ -131,7 +131,7 @@ export function NewLeadModalProvider({
               {duplicateId ? (
                 <p className="kpi-leads-alert" role="alert">
                   พบบันทึกที่อาจซ้ำ{" "}
-                  <a className="underline" href={`/crm/leads/${duplicateId}`}>
+                  <a className="underline" href={`/dashboard/leads/${duplicateId}`}>
                     เปิดลีดเดิม
                   </a>{" "}
                   หรือกดบันทึกอีกครั้งเพื่อสร้างต่อ

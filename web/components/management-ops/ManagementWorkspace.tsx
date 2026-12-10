@@ -46,7 +46,7 @@ export async function ManagementWorkspace({
   searchParams: Promise<MgmtListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenManagement(user)) redirect("/crm?error=forbidden");
+  if (!canOpenManagement(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
 
   if (section === "settings") {

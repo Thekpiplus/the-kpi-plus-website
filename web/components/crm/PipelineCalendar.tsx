@@ -78,13 +78,13 @@ export function PipelineCalendar({
           <h2>{monthLabel}</h2>
         </div>
         <div className="crm-pipe-cal-nav">
-          <Link href={`/crm/pipeline?view=calendar&month=${prevKey}`} className="crm-users-secondary">
+          <Link href={`/dashboard/pipeline?view=calendar&month=${prevKey}`} className="crm-users-secondary">
             เดือนก่อน
           </Link>
-          <Link href={`/crm/pipeline?view=calendar&month=${monthKeyOf(today)}`} className="crm-users-secondary">
+          <Link href={`/dashboard/pipeline?view=calendar&month=${monthKeyOf(today)}`} className="crm-users-secondary">
             วันนี้
           </Link>
-          <Link href={`/crm/pipeline?view=calendar&month=${nextKey}`} className="crm-users-secondary">
+          <Link href={`/dashboard/pipeline?view=calendar&month=${nextKey}`} className="crm-users-secondary">
             เดือนหน้า
           </Link>
         </div>
@@ -116,7 +116,7 @@ export function PipelineCalendar({
               <ul className="crm-pipe-cal-list">
                 {items.slice(0, 3).map((lead) => (
                   <li key={lead.id}>
-                    <Link href={`/crm/leads/${lead.id}`}>
+                    <Link href={`/dashboard/leads/${lead.id}`}>
                       <strong>{lead.contactName}</strong>
                       <em>{lead.stageName}</em>
                     </Link>
@@ -144,7 +144,7 @@ export function PipelineCalendar({
               .sort((a, b) => new Date(a.nextActivityAt!).getTime() - new Date(b.nextActivityAt!).getTime())
               .map((lead) => (
                 <li key={lead.id}>
-                  <Link href={`/crm/leads/${lead.id}`}>
+                  <Link href={`/dashboard/leads/${lead.id}`}>
                     <strong>{lead.contactName}</strong>
                     <span>
                       {formatThaiDateTime(lead.nextActivityAt)} · {lead.stageName}
@@ -170,7 +170,7 @@ export function PipelineCalendar({
             <ul className="crm-pipe-cal-agenda">
               {unscheduled.map((lead) => (
                 <li key={lead.id}>
-                  <Link href={`/crm/leads/${lead.id}`}>
+                  <Link href={`/dashboard/leads/${lead.id}`}>
                     <strong>{lead.contactName}</strong>
                     <span>
                       {lead.businessName || "ไม่มีชื่อกิจการ"} · {lead.stageName}

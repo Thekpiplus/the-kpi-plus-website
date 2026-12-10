@@ -55,27 +55,27 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireSeo() {
   const user = await requireUser();
-  if (!canOpenSeo(user)) redirect("/crm?error=forbidden");
+  if (!canOpenSeo(user)) redirect("/dashboard?error=forbidden");
   await ensureSeoSchema();
   const access = await seoAccessFor(user);
   return { user, access };
 }
 
 function revalidateSeo() {
-  revalidatePath("/crm");
-  revalidatePath("/crm/seo");
-  revalidatePath("/crm/seo/website");
-  revalidatePath("/crm/seo/gbp");
-  revalidatePath("/crm/seo/maps");
-  revalidatePath("/crm/seo/aeo");
-  revalidatePath("/crm/seo/reviews");
-  revalidatePath("/crm/seo/contact");
-  revalidatePath("/crm/seo/audit");
-  revalidatePath("/crm/seo/reports");
-  revalidatePath("/crm/seo/sources");
-  revalidatePath("/crm/seo/settings");
-  revalidatePath("/crm/seo/search-console");
-  revalidatePath("/crm/seo/content");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/seo");
+  revalidatePath("/dashboard/seo/website");
+  revalidatePath("/dashboard/seo/gbp");
+  revalidatePath("/dashboard/seo/maps");
+  revalidatePath("/dashboard/seo/aeo");
+  revalidatePath("/dashboard/seo/reviews");
+  revalidatePath("/dashboard/seo/contact");
+  revalidatePath("/dashboard/seo/audit");
+  revalidatePath("/dashboard/seo/reports");
+  revalidatePath("/dashboard/seo/sources");
+  revalidatePath("/dashboard/seo/settings");
+  revalidatePath("/dashboard/seo/search-console");
+  revalidatePath("/dashboard/seo/content");
 }
 
 function text(formData: FormData, key: string) {

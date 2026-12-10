@@ -26,23 +26,23 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 async function requireB2b() {
   const user = await requireUser();
-  if (!canOpenB2b(user)) redirect("/crm?error=forbidden");
+  if (!canOpenB2b(user)) redirect("/dashboard?error=forbidden");
   await ensureB2bOpsSchema();
   const access = await b2bAccessFor(user);
   return { user, access };
 }
 
 function revalidateB2b(id?: string) {
-  revalidatePath("/crm");
-  revalidatePath("/crm/b2b");
-  revalidatePath("/crm/b2b/directory");
-  revalidatePath("/crm/b2b/rates");
-  revalidatePath("/crm/b2b/materials");
-  revalidatePath("/crm/b2b/activities");
-  revalidatePath("/crm/b2b/bookings");
-  revalidatePath("/crm/b2b/reports");
-  revalidatePath("/crm/b2b/settings");
-  if (id) revalidatePath(`/crm/b2b/partners/${id}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/b2b");
+  revalidatePath("/dashboard/b2b/directory");
+  revalidatePath("/dashboard/b2b/rates");
+  revalidatePath("/dashboard/b2b/materials");
+  revalidatePath("/dashboard/b2b/activities");
+  revalidatePath("/dashboard/b2b/bookings");
+  revalidatePath("/dashboard/b2b/reports");
+  revalidatePath("/dashboard/b2b/settings");
+  if (id) revalidatePath(`/dashboard/b2b/partners/${id}`);
 }
 
 function text(formData: FormData, key: string) {

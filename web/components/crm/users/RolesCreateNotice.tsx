@@ -47,7 +47,7 @@ export function RolesCreateNotice({
               ปิด
             </button>
             {canEdit ? (
-              <Link href="/crm/users" className="kpi-button crm-users-primary">
+              <Link href="/dashboard/users" className="kpi-button crm-users-primary">
                 ไปแก้สิทธิ์รายบัญชี
               </Link>
             ) : null}

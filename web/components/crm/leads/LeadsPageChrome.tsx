@@ -27,7 +27,7 @@ export function LeadsPageChrome({
         }`}
       >
         <nav className="kpi-leads-breadcrumb" aria-label="เส้นทาง">
-          <Link href="/crm">การขายและลูกค้า</Link>
+          <Link href="/dashboard">การขายและลูกค้า</Link>
           <span aria-hidden="true">/</span>
           <span>Lead Management</span>
         </nav>

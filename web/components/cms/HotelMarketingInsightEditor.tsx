@@ -1415,7 +1415,7 @@ export function HotelMarketingInsightEditor({
                     {duplicateResult?.ok ? (
                       <p className="crm-users-alert is-ok">
                         สร้างสำเนา EN แล้ว (ฉบับร่าง) —{" "}
-                        <Link href={`/crm/cms/insights/${duplicateResult.id}?tab=basics`} className="crm-cms-inline-link">
+                        <Link href={`/dashboard/cms/insights/${duplicateResult.id}?tab=basics`} className="crm-cms-inline-link">
                           เปิดบทความภาษาอังกฤษเพื่อแปล
                         </Link>
                       </p>

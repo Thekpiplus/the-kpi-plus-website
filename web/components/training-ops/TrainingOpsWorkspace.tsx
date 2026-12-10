@@ -48,7 +48,7 @@ export async function TrainingOpsWorkspace({
   searchParams: Promise<TrnListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenTrainingOps(user)) redirect("/crm?error=forbidden");
+  if (!canOpenTrainingOps(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
 
   if (section === "settings") {

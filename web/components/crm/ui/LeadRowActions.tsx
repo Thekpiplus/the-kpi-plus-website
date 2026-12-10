@@ -35,7 +35,7 @@ function IconTrash() {
 export function LeadRowActions({
   leadId,
   contactName,
-  returnTo = "/crm/leads",
+  returnTo = "/dashboard/leads",
 }: {
   leadId: string;
   contactName: string;
@@ -48,7 +48,7 @@ export function LeadRowActions({
     <div className="kpi-leads-row-actions">
       <div className="crm-users-icon-actions crm-pipe-row-actions">
         <Link
-          href={`/crm/leads/${leadId}`}
+          href={`/dashboard/leads/${leadId}`}
           className="crm-users-icon-btn"
           title="แก้ไข"
           aria-label={`แก้ไข ${contactName}`}

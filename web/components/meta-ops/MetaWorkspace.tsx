@@ -28,7 +28,7 @@ export async function MetaWorkspace({
   searchParams: Promise<MetaListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenMeta(user)) redirect("/crm?error=forbidden");
+  if (!canOpenMeta(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
   const { access, items, staff, facets, groupBy, sort } = await listMetaCampaigns(user, filters, section);
 

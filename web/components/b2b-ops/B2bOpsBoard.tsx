@@ -210,7 +210,7 @@ export function B2bOpsBoard({
       else params.delete(key);
     });
     const text = params.toString();
-    return text ? `/crm/b2b?${text}` : "/crm/b2b";
+    return text ? `/dashboard/b2b?${text}` : "/dashboard/b2b";
   }
 
   const card = (row: B2bPartnerListItem) => (
@@ -259,7 +259,7 @@ export function B2bOpsBoard({
         <button type="button" className="crm-users-secondary" onClick={() => setExpandedId(expandedId === row.id ? "" : row.id)}>
           {expandedId === row.id ? "ซ่อนกิจกรรม" : `กิจกรรม (${row.activityCount})`}
         </button>
-        <Link className="crm-users-secondary" href={`/crm/b2b/partners/${row.id}`}>
+        <Link className="crm-users-secondary" href={`/dashboard/b2b/partners/${row.id}`}>
           รายละเอียด
         </Link>
         {access.canEditPipeline ? (
@@ -480,7 +480,7 @@ export function B2bOpsBoard({
                                 <button type="button" className="crm-users-secondary" onClick={() => setExpandedId(expandedId === row.id ? "" : row.id)}>
                                   กิจกรรม
                                 </button>
-                                <Link className="crm-users-secondary" href={`/crm/b2b/partners/${row.id}`}>
+                                <Link className="crm-users-secondary" href={`/dashboard/b2b/partners/${row.id}`}>
                                   เปิด
                                 </Link>
                                 {access.canEditPipeline ? (
@@ -621,7 +621,7 @@ export function B2bOpsBoard({
             </div>
             {access.canEditPipeline ? <SaveBar pending={pending} ok={ok} error={error} onSave={saveDraft} /> : <p className="b2b-muted">บัญชีนี้ดูได้อย่างเดียว</p>}
             {draft.id ? (
-              <Link href={`/crm/b2b/partners/${draft.id}`}>เปิดฟอร์มรายละเอียดครบทุกแท็บ</Link>
+              <Link href={`/dashboard/b2b/partners/${draft.id}`}>เปิดฟอร์มรายละเอียดครบทุกแท็บ</Link>
             ) : null}
           </div>
         </div>

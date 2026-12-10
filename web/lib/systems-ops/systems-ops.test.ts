@@ -75,9 +75,9 @@ test("project detail tabs, group, and sort match the internal board spec", () =>
   ]);
   assert.deepEqual([...SYS_GROUP_BY], ["status", "hotel", "owner", "department", "system", "severity", "projectType"]);
   assert.deepEqual([...SYS_SORTS], ["nextActionAt", "dueDate", "risk", "severity", "updatedAt"]);
-  assert.equal(webSectionPath("overview"), "/crm/systems");
-  assert.equal(webSectionPath("inventory"), "/crm/systems/inventory");
-  assert.equal(webSectionPath("settings"), "/crm/systems/settings");
+  assert.equal(webSectionPath("overview"), "/dashboard/systems");
+  assert.equal(webSectionPath("inventory"), "/dashboard/systems/inventory");
+  assert.equal(webSectionPath("settings"), "/dashboard/systems/settings");
   assert.equal(webSectionFormTab("inventory"), "inventory");
   assert.equal(webSectionFormTab("kpi"), "analytics");
   assert.equal(webSectionFormTab("overview"), "overview");

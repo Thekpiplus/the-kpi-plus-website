@@ -22,7 +22,7 @@ function channelHref(source: string, searchParams: URLSearchParams) {
   if (ownerId) next.set("ownerId", ownerId);
   if (sort) next.set("sort", sort);
   if (stat) next.set("stat", stat);
-  return `/crm/leads?${next.toString()}`;
+  return `/dashboard/leads?${next.toString()}`;
 }
 
 export function LeadChannelClient({

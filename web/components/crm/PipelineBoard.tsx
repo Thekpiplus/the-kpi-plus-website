@@ -44,7 +44,7 @@ export function PipelineBoard({ stages }: { stages: PipelineStage[] }) {
                   ) : (
                     stage.leads.map((lead) => (
                       <article key={lead.id} className="crm-pipe-card" data-stage-tone={tone}>
-                        <Link href={`/crm/leads/${lead.id}`} className="crm-pipe-card-main">
+                        <Link href={`/dashboard/leads/${lead.id}`} className="crm-pipe-card-main">
                           <strong>{lead.contactName}</strong>
                           <em>{lead.businessName || "ไม่มีชื่อกิจการ"}</em>
                         </Link>

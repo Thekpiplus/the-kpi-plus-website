@@ -56,7 +56,7 @@ for (const file of codeFiles) {
   const rel = relative(ROOT, file).replace(/\\/g, "/");
   if (
     rel.startsWith("components/cms/") ||
-    rel.startsWith("app/crm/") ||
+    rel.startsWith("app/dashboard/") ||
     rel.startsWith("components/crm/") ||
     rel.includes(".test.")
   ) {

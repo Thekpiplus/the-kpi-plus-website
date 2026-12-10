@@ -259,7 +259,7 @@ export function B2bActivityQueue({
                     </td>
                     {!lockedPartnerId ? (
                       <td data-label="พาร์ตเนอร์">
-                        <Link href={`/crm/b2b/partners/${row.partnerId}`}>{row.partnerName}</Link>
+                        <Link href={`/dashboard/b2b/partners/${row.partnerId}`}>{row.partnerName}</Link>
                       </td>
                     ) : null}
                     <td data-label="ประเภท">{ACTIVITY_TYPE_LABEL[row.type]}</td>

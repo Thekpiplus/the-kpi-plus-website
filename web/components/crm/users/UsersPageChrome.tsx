@@ -17,7 +17,7 @@ export function UsersPageChrome({
     <div className="kpi-users-a">
       <header className="kpi-users-hero">
         <nav className="kpi-users-breadcrumb" aria-label="เส้นทาง">
-          <Link href="/crm">ตั้งค่าระบบ</Link>
+          <Link href="/dashboard">ตั้งค่าระบบ</Link>
           <span aria-hidden="true">/</span>
           <span>ผู้ใช้งาน</span>
         </nav>

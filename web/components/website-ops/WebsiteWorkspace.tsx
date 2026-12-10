@@ -30,7 +30,7 @@ export async function WebsiteWorkspace({
   searchParams: Promise<WebListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenWebsite(user)) redirect("/crm?error=forbidden");
+  if (!canOpenWebsite(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
 
   if (section === "settings") {

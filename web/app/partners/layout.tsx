@@ -7,7 +7,7 @@ import { crmEnabled } from "@/lib/crm/db";
 import { ensureCrmSeed } from "@/lib/crm/seed";
 import { isPartnerRole, isStaff } from "@/lib/partners/access";
 import { firstModulePath } from "@/lib/crm/modules";
-import "../crm/crm.css";
+import "../dashboard/crm.css";
 
 export const metadata = {
   robots: { index: false, follow: false },

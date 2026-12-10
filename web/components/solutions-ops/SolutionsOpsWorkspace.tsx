@@ -45,12 +45,12 @@ export async function SolutionsOpsWorkspace({
   searchParams,
 }: {
   section: SolSection;
-  /** Department slug for /crm/solutions/departments/[slug]. */
+  /** Department slug for /dashboard/solutions/departments/[slug]. */
   department?: string;
   searchParams: Promise<SolListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenSolutionsOps(user)) redirect("/crm?error=forbidden");
+  if (!canOpenSolutionsOps(user)) redirect("/dashboard?error=forbidden");
   // Departments = the core nine plus any extras added in Settings (no code deploy).
   const settings = await getSolutionsSettings();
   const departments = allDepartments(settings);
@@ -83,7 +83,7 @@ export async function SolutionsOpsWorkspace({
     return wrap(
       <div className="sol-ops">
         <p className="sol-note">
-          ไดเรกทอรีนี้เป็นพื้นที่ภายในที่แยกจากตัวแก้ไขหน้าสาธารณะ (<Link href={SOL_CMS_PATH}>/crm/cms/solutions</Link>) — สร้างและแก้ไขด้วยตนเอง ไม่มีการนำเข้าข้อมูล และไม่แสดงข้อมูลลูกค้าบนหน้าสาธารณะ
+          ไดเรกทอรีนี้เป็นพื้นที่ภายในที่แยกจากตัวแก้ไขหน้าสาธารณะ (<Link href={SOL_CMS_PATH}>/dashboard/cms/solutions</Link>) — สร้างและแก้ไขด้วยตนเอง ไม่มีการนำเข้าข้อมูล และไม่แสดงข้อมูลลูกค้าบนหน้าสาธารณะ
         </p>
         {!access.canEdit ? <p className="sol-note is-warn">บัญชีของคุณดูอย่างเดียว — ขอสิทธิ์แผนกจากผู้จัดการ (Settings)</p> : null}
         <div className="sol-stats" aria-label="สรุปไดเรกทอรีบริการ">

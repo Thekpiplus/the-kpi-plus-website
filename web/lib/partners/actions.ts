@@ -14,7 +14,7 @@ import { bahtToSatang } from "./money";
 import { DEFAULT_RULE, parseRule, payoutDueDate, protectionEnds, shouldCarryOver, type PartnerTier } from "./rules";
 
 function revalidatePartners(extra: string[] = []) {
-  for (const path of ["/crm/partners", "/crm/leads", "/partners", ...extra]) revalidatePath(path);
+  for (const path of ["/dashboard/partners", "/dashboard/leads", "/partners", ...extra]) revalidatePath(path);
 }
 
 async function staff(action?: string) {
@@ -82,7 +82,7 @@ export async function createPartner(formData: FormData) {
   });
   await writeAudit({ actorId: user.id, partnerId: partner.id, entityType: "partner", entityId: partner.id, action: "create", detail: "สร้างพาร์ตเนอร์" });
   revalidatePartners();
-  redirect(`/crm/partners/${partner.id}`);
+  redirect(`/dashboard/partners/${partner.id}`);
 }
 
 export async function applyAsPartner(formData: FormData) {
@@ -150,7 +150,7 @@ export async function reviewPartner(formData: FormData) {
     },
   });
   await writeAudit({ actorId: user.id, partnerId: id, entityType: "partner", entityId: id, action: "review", detail: `${status}/${kycStatus}` });
-  revalidatePartners([`/crm/partners/${id}`]);
+  revalidatePartners([`/dashboard/partners/${id}`]);
 }
 
 export async function submitBankAccount(formData: FormData, asPartner = false) {
@@ -168,7 +168,7 @@ export async function submitBankAccount(formData: FormData, asPartner = false) {
     },
   });
   await writeAudit({ actorId: actor.user.id, partnerId, entityType: "bank", entityId: partnerId, action: "bank_submit", detail: maskAccount(last4(accountNumber)) });
-  revalidatePartners([`/crm/partners/${partnerId}`, "/partners"]);
+  revalidatePartners([`/dashboard/partners/${partnerId}`, "/partners"]);
 }
 
 export async function reviewBankAccount(formData: FormData) {
@@ -185,7 +185,7 @@ export async function reviewBankAccount(formData: FormData) {
     data: { status, approvedAt: status === "approved" ? new Date() : null, approvedById: user.id },
   });
   await writeAudit({ actorId: user.id, partnerId: row.partnerId, entityType: "bank", entityId: id, action: "bank_review", detail: status });
-  revalidatePartners([`/crm/partners/${row.partnerId}`]);
+  revalidatePartners([`/dashboard/partners/${row.partnerId}`]);
 }
 
 export async function uploadPartnerDocument(formData: FormData, asPartner = false) {
@@ -209,7 +209,7 @@ export async function uploadPartnerDocument(formData: FormData, asPartner = fals
     },
   });
   await writeAudit({ actorId: actor.user.id, partnerId, entityType: "document", entityId: doc.id, action: "upload", detail: stored.filename });
-  revalidatePartners([`/crm/partners/${partnerId}`, "/partners"]);
+  revalidatePartners([`/dashboard/partners/${partnerId}`, "/partners"]);
   return { ok: true as const };
 }
 
@@ -235,7 +235,7 @@ export async function submitReferral(formData: FormData, asPartner = false) {
     },
   });
   await writeAudit({ actorId: actor.user.id, partnerId, entityType: "referral", entityId: referral.id, action: "submit", detail: businessName });
-  revalidatePartners(["/crm/partners/referrals", "/partners"]);
+  revalidatePartners(["/dashboard/partners/referrals", "/partners"]);
   return { ok: true as const, id: referral.id };
 }
 
@@ -252,7 +252,7 @@ export async function reviewReferral(formData: FormData) {
       data: { status: "rejected", reviewedAt: new Date(), rejectedReason: String(formData.get("reason") ?? "") },
     });
     await writeAudit({ actorId: user.id, partnerId: referral.partnerId, entityType: "referral", entityId: id, action: "reject", detail: String(formData.get("reason") ?? "") });
-    revalidatePartners(["/crm/partners/referrals"]);
+    revalidatePartners(["/dashboard/partners/referrals"]);
     return { ok: true as const };
   }
 
@@ -314,7 +314,7 @@ export async function reviewReferral(formData: FormData) {
     },
   });
   await writeAudit({ actorId: user.id, partnerId: referral.partnerId, entityType: "referral", entityId: id, action: "accept", detail: leadId ?? "" });
-  revalidatePartners(["/crm/partners/referrals", `/crm/leads/${leadId}`]);
+  revalidatePartners(["/dashboard/partners/referrals", `/dashboard/leads/${leadId}`]);
   return { ok: true as const, leadId };
 }
 
@@ -332,7 +332,7 @@ export async function creditLeadToPartner(formData: FormData) {
     },
   });
   await writeAudit({ actorId: user.id, partnerId, entityType: "lead", entityId: leadId, action: "credit", detail: partnerId ?? "cleared" });
-  revalidatePartners([`/crm/leads/${leadId}`]);
+  revalidatePartners([`/dashboard/leads/${leadId}`]);
 }
 
 export async function recordPayment(formData: FormData) {
@@ -358,7 +358,7 @@ export async function recordPayment(formData: FormData) {
   });
   await refreshCommissions(leadId);
   await writeAudit({ actorId: user.id, entityType: "payment", entityId: payment.id, action: "record", detail: confirmed ? "confirmed" : "unconfirmed" });
-  revalidatePartners([`/crm/leads/${leadId}`, "/crm/partners/commissions"]);
+  revalidatePartners([`/dashboard/leads/${leadId}`, "/dashboard/partners/commissions"]);
 }
 
 export async function refreshCommissions(leadId: string) {
@@ -435,7 +435,7 @@ export async function reviewCommission(formData: FormData) {
     },
   });
   await writeAudit({ actorId: user.id, partnerId: item.partnerId, entityType: "commission", entityId: id, action: status, detail: String(formData.get("reason") ?? "") });
-  revalidatePartners(["/crm/partners/commissions"]);
+  revalidatePartners(["/dashboard/partners/commissions"]);
 }
 
 export async function createPayoutBatch(formData: FormData) {
@@ -474,7 +474,7 @@ export async function createPayoutBatch(formData: FormData) {
     await db.commissionItem.updateMany({ where: { id: { in: items.map((item) => item.id) } }, data: { status: "in_payout" } });
   }
   await writeAudit({ actorId: user.id, partnerId, entityType: "payout", entityId: payout.id, action: "create", detail: carry ? "carry" : "ready" });
-  revalidatePartners(["/crm/partners/payouts"]);
+  revalidatePartners(["/dashboard/partners/payouts"]);
   return { ok: true as const, id: payout.id, carry };
 }
 
@@ -502,7 +502,7 @@ export async function markPayoutPaid(formData: FormData) {
     });
   }
   await writeAudit({ actorId: user.id, partnerId: payout.partnerId, entityType: "payout", entityId: id, action: "paid", detail: String(formData.get("reference") ?? "") });
-  revalidatePartners(["/crm/partners/payouts", "/partners"]);
+  revalidatePartners(["/dashboard/partners/payouts", "/partners"]);
   return { ok: true as const };
 }
 
@@ -522,7 +522,7 @@ export async function decideCredit(formData: FormData) {
     await prisma().lead.update({ where: { id: leadId }, data: { partnerId: winnerPartnerId, creditNote: String(formData.get("reason") ?? "") } });
   }
   await writeAudit({ actorId: user.id, partnerId: winnerPartnerId, entityType: "lead", entityId: leadId, action: "credit_decision", detail: String(formData.get("reason") ?? "") });
-  revalidatePartners([`/crm/leads/${leadId}`]);
+  revalidatePartners([`/dashboard/leads/${leadId}`]);
 }
 
 export async function saveRule(formData: FormData) {
@@ -541,7 +541,7 @@ export async function saveRule(formData: FormData) {
   await prisma().commissionRule.updateMany({ data: { active: false } });
   await prisma().commissionRule.create({ data: { version, payload: JSON.stringify(payload), active: true, createdById: user.id } });
   await writeAudit({ actorId: user.id, entityType: "rule", entityId: String(version), action: "publish", detail: `v${version}` });
-  revalidatePartners(["/crm/partners/settings"]);
+  revalidatePartners(["/dashboard/partners/settings"]);
 }
 
 export async function findReferralMatches(businessName: string, phone: string, email: string) {

@@ -32,7 +32,7 @@ export function NewPartnerOpenButton({
   const ctx = useContext(NewPartnerModalContext);
   if (!ctx) {
     return (
-      <a href="/crm/partners?newPartner=1" className={className}>
+      <a href="/dashboard/partners?newPartner=1" className={className}>
         {children}
       </a>
     );

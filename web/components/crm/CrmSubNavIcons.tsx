@@ -330,7 +330,7 @@ export function resolveSubNavIcon(href: string, label: string): CrmSubNavIconNam
   const path = href.split("?")[0].toLowerCase();
   const text = `${label} ${path}`.toLowerCase();
 
-  if (path === "/crm/cms" || text.includes("ภาพรวม") || text.includes("overview")) return "home";
+  if (path === "/dashboard/cms" || text.includes("ภาพรวม") || text.includes("overview")) return "home";
   if (path.includes("/about") || text.includes("เกี่ยวกับ")) return "users";
   if (path.includes("/approach") || text.includes("แนวทาง")) return "layers";
   if (path.includes("/contact") || text.includes("ติดต่อ")) return "handshake";
@@ -340,8 +340,8 @@ export function resolveSubNavIcon(href: string, label: string): CrmSubNavIconNam
   if (path.includes("/revenue") || text.includes("commercial")) return "chart";
   if (path.includes("/reservation") || text.includes("booking")) return "calendar";
   if (path.includes("/b2b") || text.includes("agent sales")) return "handshake";
-  if (path.includes("/google-ads") || path.includes("/crm/ads")) return "megaphone";
-  if (path.includes("/meta-ads") || path.includes("/crm/meta")) return "megaphone";
+  if (path.includes("/google-ads") || path.includes("/dashboard/ads")) return "megaphone";
+  if (path.includes("/meta-ads") || path.includes("/dashboard/meta")) return "megaphone";
   if (path.includes("/hotel-seo") || path.includes("/gbp") || path.includes("/aeo")) return "search";
   if (path.includes("/hotel-website") || path.includes("/website")) return "pages";
   if (path.includes("/direct-booking") || path.includes("/conversion")) return "link";

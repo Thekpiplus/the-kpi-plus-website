@@ -47,7 +47,7 @@ export function CmsPageRowActions({
   editHref,
   previewHref,
   canDelete = true,
-  returnTo = "/crm/cms",
+  returnTo = "/dashboard/cms",
   dialogTitle = "ลบหน้า",
   dialogMessage,
 }: {

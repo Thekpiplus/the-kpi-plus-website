@@ -22,14 +22,14 @@ export const HAI_DEPARTMENT_LABEL: Record<HaiDepartment, string> = {
 };
 
 export const HAI_DEPARTMENT_PATH: Record<HaiDepartment, string> = {
-  reservations: "/crm/hotel-ai/departments/reservations",
-  revenue: "/crm/hotel-ai/departments/revenue",
-  distribution: "/crm/hotel-ai/departments/distribution",
-  marketing: "/crm/hotel-ai/departments/marketing",
-  operations: "/crm/hotel-ai/departments/operations",
-  sales: "/crm/hotel-ai/departments/sales",
-  management: "/crm/hotel-ai/departments/management",
-  it_data: "/crm/hotel-ai/departments/it-data",
+  reservations: "/dashboard/hotel-ai/departments/reservations",
+  revenue: "/dashboard/hotel-ai/departments/revenue",
+  distribution: "/dashboard/hotel-ai/departments/distribution",
+  marketing: "/dashboard/hotel-ai/departments/marketing",
+  operations: "/dashboard/hotel-ai/departments/operations",
+  sales: "/dashboard/hotel-ai/departments/sales",
+  management: "/dashboard/hotel-ai/departments/management",
+  it_data: "/dashboard/hotel-ai/departments/it-data",
 };
 
 export const HAI_STATUSES = [
@@ -151,20 +151,20 @@ export const HAI_SECTION_LABEL: Record<HaiSection, string> = {
 };
 
 export const HAI_SECTION_PATH: Record<HaiSection, string> = {
-  overview: "/crm/hotel-ai",
-  inventory: "/crm/hotel-ai/inventory",
-  backlog: "/crm/hotel-ai/backlog",
-  pilots: "/crm/hotel-ai/pilots",
-  use_cases: "/crm/hotel-ai/use-cases",
-  data: "/crm/hotel-ai/data-access",
-  approvals: "/crm/hotel-ai/approvals",
-  tests: "/crm/hotel-ai/tests",
-  issues: "/crm/hotel-ai/issues",
-  metrics: "/crm/hotel-ai/metrics",
-  handover: "/crm/hotel-ai/handover",
-  departments: "/crm/hotel-ai/departments",
-  history: "/crm/hotel-ai/audit",
-  settings: "/crm/hotel-ai/settings",
+  overview: "/dashboard/hotel-ai",
+  inventory: "/dashboard/hotel-ai/inventory",
+  backlog: "/dashboard/hotel-ai/backlog",
+  pilots: "/dashboard/hotel-ai/pilots",
+  use_cases: "/dashboard/hotel-ai/use-cases",
+  data: "/dashboard/hotel-ai/data-access",
+  approvals: "/dashboard/hotel-ai/approvals",
+  tests: "/dashboard/hotel-ai/tests",
+  issues: "/dashboard/hotel-ai/issues",
+  metrics: "/dashboard/hotel-ai/metrics",
+  handover: "/dashboard/hotel-ai/handover",
+  departments: "/dashboard/hotel-ai/departments",
+  history: "/dashboard/hotel-ai/audit",
+  settings: "/dashboard/hotel-ai/settings",
 };
 
 export const HAI_FORM_TABS = [
@@ -744,7 +744,7 @@ export function emptyHandover(): HaiHandoverRow {
 }
 
 export function webSectionPath(section: HaiSection) {
-  return HAI_SECTION_PATH[section] || "/crm/hotel-ai";
+  return HAI_SECTION_PATH[section] || "/dashboard/hotel-ai";
 }
 
 export function webSectionFormTab(section: HaiSection): HaiFormTab {

@@ -194,7 +194,7 @@ async function auditSitemap() {
 
   const inSitemap = new Set(paths);
   const missingFromSitemap = [...manifestRoutes].filter((r) => {
-    if (r.startsWith("/admin") || r.startsWith("/crm") || r.startsWith("/partners") || r.startsWith("/login"))
+    if (r.startsWith("/admin") || r.startsWith("/dashboard") || r.startsWith("/partners") || r.startsWith("/login"))
       return false;
     return !inSitemap.has(r);
   });
@@ -225,7 +225,7 @@ async function auditSitemap() {
     brokenAlternateSample: brokenAlts.slice(0, 15),
     brokenAlternateCount: brokenAlts.length,
     robotsHasSitemap: /sitemap:\s*https?:\/\//i.test(robots),
-    robotsDisallowsCrm: /disallow:\s*\/crm/i.test(robots),
+    robotsDisallowsCrm: /disallow:\s*\/dashboard/i.test(robots),
     robotsSample: robots.split("\n").slice(0, 20),
   };
 }

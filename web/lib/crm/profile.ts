@@ -46,7 +46,7 @@ function normalizeUsername(raw: string, email: string) {
 }
 
 function profileRedirect(query: string) {
-  redirect(`/crm/profile?${query}`);
+  redirect(`/dashboard/profile?${query}`);
 }
 
 /** Current user may update their own contact fields only — not role/modules. */
@@ -75,9 +75,9 @@ export async function updateOwnProfile(formData: FormData) {
     data: { name, email, username, phone },
   });
 
-  revalidatePath("/crm");
-  revalidatePath("/crm/profile");
-  revalidatePath("/crm/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/profile");
+  revalidatePath("/dashboard/settings");
   profileRedirect("saved=1");
 }
 
@@ -128,7 +128,7 @@ export async function changeOwnPassword(formData: FormData) {
     await db.session.deleteMany({ where: { userId: me.id } });
   }
 
-  revalidatePath("/crm/profile");
+  revalidatePath("/dashboard/profile");
   profileRedirect("pwdChanged=1");
 }
 
@@ -182,8 +182,8 @@ export async function updateOwnAvatar(formData: FormData) {
     await removeAvatarFile(previous);
   }
 
-  revalidatePath("/crm");
-  revalidatePath("/crm/profile");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/profile");
   profileRedirect("avatarSaved=1");
 }
 
@@ -205,7 +205,7 @@ export async function removeOwnAvatar() {
     await removeAvatarFile(previous);
   }
 
-  revalidatePath("/crm");
-  revalidatePath("/crm/profile");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/profile");
   profileRedirect("avatarRemoved=1");
 }

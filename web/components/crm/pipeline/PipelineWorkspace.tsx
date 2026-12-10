@@ -30,7 +30,7 @@ function hrefPipeline(next: {
   if (next.risk) params.set("risk", "1");
   if (next.stat && next.stat !== "all") params.set("stat", next.stat);
   const value = params.toString();
-  return value ? `/crm/pipeline?${value}` : "/crm/pipeline";
+  return value ? `/dashboard/pipeline?${value}` : "/dashboard/pipeline";
 }
 
 function formatWhen(iso: string | null) {
@@ -383,7 +383,7 @@ export function PipelineWorkspace({
         ) : null}
 
         <div className="kpi-pipe-detail-links">
-          <Link href={`/crm/leads/${deal.id}`} className="kpi-leads-btn-secondary">
+          <Link href={`/dashboard/leads/${deal.id}`} className="kpi-leads-btn-secondary">
             เปิดหน้ารายละเอียดลีด
           </Link>
         </div>

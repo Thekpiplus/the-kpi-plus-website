@@ -36,7 +36,7 @@ function rewrite(file) {
     .replaceAll("listConversion", "listManagement")
     .replaceAll("Direct Booking Operations", "Hotel Management Operations")
     .replaceAll("Direct Booking Projects", "Hotel Management Projects")
-    .replaceAll("/crm/conversion", "/crm/management")
+    .replaceAll("/dashboard/conversion", "/dashboard/management")
     .replaceAll("hasModule(user, \"conversion\")", "hasModule(user, \"management\")")
     .replaceAll("CONV_", "MGMT_")
     .replaceAll("Conv", "Mgmt")

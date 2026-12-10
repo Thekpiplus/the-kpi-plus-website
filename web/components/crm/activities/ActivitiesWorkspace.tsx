@@ -88,7 +88,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
     if (nextKind !== "all") next.set("kind", nextKind);
     if (nextQ.trim()) next.set("q", nextQ.trim());
     const value = next.toString();
-    return value ? `/crm/activities?${value}` : "/crm/activities";
+    return value ? `/dashboard/activities?${value}` : "/dashboard/activities";
   }
 
   function pushFilters(patch: {
@@ -214,7 +214,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
       actions={
         <>
           <NewLeadOpenButton className="kpi-leads-btn-primary">เพิ่มลีดใหม่</NewLeadOpenButton>
-          <Link href="/crm/pipeline" className="kpi-leads-btn-secondary">
+          <Link href="/dashboard/pipeline" className="kpi-leads-btn-secondary">
             ดู Pipeline
           </Link>
         </>
@@ -344,7 +344,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
               className="kpi-leads-btn-secondary"
               onClick={() => {
                 setQuery("");
-                router.push("/crm/activities");
+                router.push("/dashboard/activities");
               }}
             >
               ล้างตัวกรอง
@@ -386,7 +386,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
                 </div>
                 <p className="kpi-act-code">{item.code}</p>
                 <h3 className="kpi-act-title">
-                  <Link href={`/crm/leads/${item.leadId}`}>{item.title}</Link>
+                  <Link href={`/dashboard/leads/${item.leadId}`}>{item.title}</Link>
                 </h3>
                 <p className="kpi-act-detail">{item.detail}</p>
                 <div className="kpi-act-context">

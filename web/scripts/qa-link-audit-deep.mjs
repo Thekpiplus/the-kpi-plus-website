@@ -12,7 +12,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "content/seo-manifes
 const routes = [...new Set(manifest.map((r) => r.route))].sort();
 const concurrency = 6;
 const statusCache = new Map();
-const SKIP = ["/crm", "/admin", "/api", "/login", "/ops", "/_next"];
+const SKIP = ["/dashboard", "/admin", "/api", "/login", "/ops", "/_next"];
 
 async function mapPool(items, limit, fn) {
   const results = new Array(items.length);

@@ -24,15 +24,15 @@ export const TRN_DEPARTMENT_LABEL: Record<TrnDepartment, string> = {
 };
 
 export const TRN_DEPARTMENT_PATH: Record<TrnDepartment, string> = {
-  reservations: "/crm/training/departments/reservations",
-  revenue: "/crm/training/departments/revenue",
-  distribution: "/crm/training/departments/distribution",
-  marketing: "/crm/training/departments/marketing",
-  operations: "/crm/training/departments/operations",
-  sales: "/crm/training/departments/sales",
-  management: "/crm/training/departments/management",
-  hr_ld: "/crm/training/departments/hr-ld",
-  it_data: "/crm/training/departments/it-data",
+  reservations: "/dashboard/training/departments/reservations",
+  revenue: "/dashboard/training/departments/revenue",
+  distribution: "/dashboard/training/departments/distribution",
+  marketing: "/dashboard/training/departments/marketing",
+  operations: "/dashboard/training/departments/operations",
+  sales: "/dashboard/training/departments/sales",
+  management: "/dashboard/training/departments/management",
+  hr_ld: "/dashboard/training/departments/hr-ld",
+  it_data: "/dashboard/training/departments/it-data",
 };
 
 export const TRN_KINDS = [
@@ -106,23 +106,23 @@ export const TRN_SECTION_LABEL: Record<TrnSection, string> = {
 };
 
 export const TRN_SECTION_PATH: Record<TrnSection, string> = {
-  overview: "/crm/training",
-  requests: "/crm/training/requests",
-  calendar: "/crm/training/calendar",
-  programs: "/crm/training/programs",
-  groups: "/crm/training/groups",
-  needs: "/crm/training/needs",
-  materials: "/crm/training/materials",
-  sessions: "/crm/training/sessions",
-  assessment: "/crm/training/assessment",
-  followup: "/crm/training/follow-up",
-  trainers: "/crm/training/trainers",
-  departments: "/crm/training/departments",
-  feedback: "/crm/training/feedback",
-  reports: "/crm/training/reports",
-  approvals: "/crm/training/approvals",
-  history: "/crm/training/audit",
-  settings: "/crm/training/settings",
+  overview: "/dashboard/training",
+  requests: "/dashboard/training/requests",
+  calendar: "/dashboard/training/calendar",
+  programs: "/dashboard/training/programs",
+  groups: "/dashboard/training/groups",
+  needs: "/dashboard/training/needs",
+  materials: "/dashboard/training/materials",
+  sessions: "/dashboard/training/sessions",
+  assessment: "/dashboard/training/assessment",
+  followup: "/dashboard/training/follow-up",
+  trainers: "/dashboard/training/trainers",
+  departments: "/dashboard/training/departments",
+  feedback: "/dashboard/training/feedback",
+  reports: "/dashboard/training/reports",
+  approvals: "/dashboard/training/approvals",
+  history: "/dashboard/training/audit",
+  settings: "/dashboard/training/settings",
 };
 
 export const TRN_SECTION_KIND: Record<TrnSection, TrnKind> = {
@@ -599,7 +599,7 @@ export function departmentLabel(id: string, extras: TrnExtraDepartment[] = []) {
 }
 
 export function webSectionPath(section: TrnSection) {
-  return TRN_SECTION_PATH[section] || "/crm/training";
+  return TRN_SECTION_PATH[section] || "/dashboard/training";
 }
 
 export function withTrnDepartmentFilter(searchParams: Promise<TrnListFilters>, department: string): Promise<TrnListFilters> {

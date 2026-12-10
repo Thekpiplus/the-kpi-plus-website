@@ -8,7 +8,7 @@ const copies = [
   ["lib/cms/independent-hotel-page-actions.ts", "lib/cms/hotel-systems-page-actions.ts"],
   ["lib/cms/independent-hotel-page-public.ts", "lib/cms/hotel-systems-page-public.ts"],
   ["components/cms/IndependentHotelPageEditor.tsx", "components/cms/HotelSystemsPageEditor.tsx"],
-  ["app/crm/cms/independent-hotel/page.tsx", "app/crm/cms/hotel-systems/page.tsx"],
+  ["app/dashboard/cms/independent-hotel/page.tsx", "app/dashboard/cms/hotel-systems/page.tsx"],
 ];
 
 function rewrite(text) {
@@ -67,7 +67,7 @@ function rewrite(text) {
     ["independent-hotel-management", "hotel-systems-implementation"],
     ["Independent Hotel Management", "Hotel Systems Implementation"],
     ["independent-hotel-enquiry", "hotel-systems-enquiry"],
-    ["/crm/cms/independent-hotel", "/crm/cms/hotel-systems"],
+    ["/dashboard/cms/independent-hotel", "/dashboard/cms/hotel-systems"],
     ['from "@/lib/independent-hotel"', 'from "@/lib/hotel-systems"'],
     ["INDEPENDENT_", "SYSTEMS_"],
     ["independent-hotel", "hotel-systems"],

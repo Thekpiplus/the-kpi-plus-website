@@ -280,7 +280,7 @@ export function SolutionsOpsInquiryQueue({
                               {expanded === row.leadId ? "ซ่อน" : access.canEdit ? "แก้ไข / ติดตาม" : "ดู"}
                             </button>
                             {access.canSeeContacts ? (
-                              <Link className="crm-users-secondary" href={`/crm/leads/${row.leadId}`}>
+                              <Link className="crm-users-secondary" href={`/dashboard/leads/${row.leadId}`}>
                                 เปิด Lead
                               </Link>
                             ) : null}

@@ -58,7 +58,7 @@ function hrefLeads(next: {
   if (next.sort && next.sort !== "urgent") params.set("sort", next.sort);
   if (next.view !== "pending" && next.stat && next.stat !== "all") params.set("stat", next.stat);
   const value = params.toString();
-  return value ? `/crm/leads?${value}` : "/crm/leads";
+  return value ? `/dashboard/leads?${value}` : "/dashboard/leads";
 }
 
 function IconAlert() {
@@ -100,7 +100,7 @@ export function LeadAllWorkspace({
   channelView = false,
   lockedSource = "",
   lockedSourceLabel = "",
-  leaveChannelHref = "/crm/leads?view=channel",
+  leaveChannelHref = "/dashboard/leads?view=channel",
   listHeading = "รายชื่อลีด",
   hideKpi = false,
   pendingView = false,
@@ -565,7 +565,7 @@ export function LeadAllWorkspace({
               >
                 {editingId === lead.id ? "ปิดฟอร์มแก้ไข" : "แก้ไขข้อมูลสั้น"}
               </button>
-              <Link href={`/crm/leads/${lead.id}`} className="kpi-lead-all-action-btn is-detail">
+              <Link href={`/dashboard/leads/${lead.id}`} className="kpi-lead-all-action-btn is-detail">
                 เปิดหน้ารายละเอียด
               </Link>
             </div>
@@ -1087,7 +1087,7 @@ export function LeadAllWorkspace({
                           </td>
                           <td className="is-contact">
                             <div className="kpi-lead-all-name">
-                              <Link href={`/crm/leads/${lead.id}`}>{lead.contactName}</Link>
+                              <Link href={`/dashboard/leads/${lead.id}`}>{lead.contactName}</Link>
                               <span>{lead.businessName || "—"}</span>
                               <span className="kpi-lead-all-sub">
                                 {lockedSource
@@ -1174,7 +1174,7 @@ export function LeadAllWorkspace({
                         />
                       </label>
                       <div className="kpi-lead-all-name" style={{ flex: 1 }}>
-                        <Link href={`/crm/leads/${lead.id}`}>{lead.contactName}</Link>
+                        <Link href={`/dashboard/leads/${lead.id}`}>{lead.contactName}</Link>
                         <span>{lead.businessName || "—"}</span>
                         <span className="kpi-lead-all-sub">
                           {lockedSource

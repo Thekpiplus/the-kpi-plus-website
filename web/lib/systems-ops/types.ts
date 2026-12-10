@@ -1287,25 +1287,25 @@ export function normalizeKpiArea(value: string): SysKpiArea {
 }
 
 const SYS_SECTION_PATH: Record<SysSection, string> = {
-  overview: "/crm/systems",
-  properties: "/crm/systems/properties",
-  inventory: "/crm/systems/inventory",
-  architecture: "/crm/systems/architecture",
-  mapping: "/crm/systems/mapping",
-  readiness: "/crm/systems/readiness",
-  configuration: "/crm/systems/configuration",
-  testing: "/crm/systems/testing",
-  issues: "/crm/systems/issues",
-  distribution: "/crm/systems/distribution",
-  analytics: "/crm/systems/analytics",
-  handover: "/crm/systems/handover",
-  approvals: "/crm/systems/approvals",
-  kpi: "/crm/systems/kpi",
-  settings: "/crm/systems/settings",
+  overview: "/dashboard/systems",
+  properties: "/dashboard/systems/properties",
+  inventory: "/dashboard/systems/inventory",
+  architecture: "/dashboard/systems/architecture",
+  mapping: "/dashboard/systems/mapping",
+  readiness: "/dashboard/systems/readiness",
+  configuration: "/dashboard/systems/configuration",
+  testing: "/dashboard/systems/testing",
+  issues: "/dashboard/systems/issues",
+  distribution: "/dashboard/systems/distribution",
+  analytics: "/dashboard/systems/analytics",
+  handover: "/dashboard/systems/handover",
+  approvals: "/dashboard/systems/approvals",
+  kpi: "/dashboard/systems/kpi",
+  settings: "/dashboard/systems/settings",
 };
 
 export function webSectionPath(section: SysSection) {
-  return SYS_SECTION_PATH[section] || "/crm/systems";
+  return SYS_SECTION_PATH[section] || "/dashboard/systems";
 }
 
 export function webSectionFormTab(section: SysSection): SysFormTab {

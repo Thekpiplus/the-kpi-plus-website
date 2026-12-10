@@ -53,6 +53,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      /* CRM UI moved to /dashboard */
+      { source: "/crm", destination: "/dashboard", permanent: true },
+      { source: "/crm/:path*", destination: "/dashboard/:path*", permanent: true },
       /* Legacy raster image extensions → WebP */
       { source: "/favicon.png", destination: "/favicon.webp", permanent: true },
       { source: "/media/:path*.jpg", destination: "/media/:path*.webp", permanent: true },

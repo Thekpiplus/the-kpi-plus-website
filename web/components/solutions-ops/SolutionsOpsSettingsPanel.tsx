@@ -209,7 +209,7 @@ export function SolutionsOpsSettingsPanel({
                     onChange={(event) => setDeptForm({ ...deptForm, label: event.target.value })}
                   />
                 </Field>
-                <Field label="รหัสแผนก / ID (ไม่บังคับ)" hint={previewId ? `URL: /crm/solutions/departments/${previewId}` : "สร้างจากชื่ออัตโนมัติ (a–z, 0–9, -)"}>
+                <Field label="รหัสแผนก / ID (ไม่บังคับ)" hint={previewId ? `URL: /dashboard/solutions/departments/${previewId}` : "สร้างจากชื่ออัตโนมัติ (a–z, 0–9, -)"}>
                   <input className="crm-field" value={deptForm.id} maxLength={40} onChange={(event) => setDeptForm({ ...deptForm, id: event.target.value })} />
                 </Field>
               </div>

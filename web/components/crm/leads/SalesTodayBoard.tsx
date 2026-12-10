@@ -100,7 +100,7 @@ export function SalesTodayBoard({
     if (next !== "all") params.set("filter", next);
     if (query.trim()) params.set("q", query.trim());
     const value = params.toString();
-    return value ? `/crm/sales?${value}` : "/crm/sales";
+    return value ? `/dashboard/sales?${value}` : "/dashboard/sales";
   }
 
   function onSubmit(item: SalesTodayItem, formData: FormData) {
@@ -197,7 +197,7 @@ export function SalesTodayBoard({
             />
           </label>
           <Link
-            href={`/crm/leads${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
+            href={`/dashboard/leads${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
             className="kpi-leads-btn-secondary"
           >
             ค้นหาทั้งระบบ
@@ -222,7 +222,7 @@ export function SalesTodayBoard({
         <div className="kpi-leads-empty">
           <h3>ยังไม่มีรายการตามตัวกรองนี้</h3>
           <p>เมื่อมีงานเกินกำหนด ถึงกำหนด หรือลีดใหม่ จะแสดงที่นี่</p>
-          <Link href="/crm/leads" className="kpi-leads-btn-secondary">
+          <Link href="/dashboard/leads" className="kpi-leads-btn-secondary">
             เปิดลีดทั้งหมด
           </Link>
         </div>
@@ -251,7 +251,7 @@ export function SalesTodayBoard({
                       ) : null}
                     </div>
                     <div className="kpi-leads-identity">
-                      <Link href={`/crm/leads/${item.leadId}`} className="kpi-leads-name">
+                      <Link href={`/dashboard/leads/${item.leadId}`} className="kpi-leads-name">
                         {item.contactName}
                       </Link>
                       <p className="kpi-leads-sub">
@@ -281,7 +281,7 @@ export function SalesTodayBoard({
                         {savedState ? "แก้ไข" : isOpen ? "ปิดฟอร์ม" : "บันทึกผล"}
                       </button>
                     ) : (
-                      <Link href={`/crm/leads/${item.leadId}`} className="kpi-leads-row-action">
+                      <Link href={`/dashboard/leads/${item.leadId}`} className="kpi-leads-row-action">
                         เปิดลีด
                       </Link>
                     )}

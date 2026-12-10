@@ -27,7 +27,7 @@ export async function AdsWorkspace({
   searchParams: Promise<AdsListFilters>;
 }) {
   const user = await requireUser();
-  if (!canOpenAds(user)) redirect("/crm?error=forbidden");
+  if (!canOpenAds(user)) redirect("/dashboard?error=forbidden");
   const filters = await searchParams;
   const { access, items, staff, facets, groupBy, sort } = await listAdsCampaigns(user, filters, section);
 

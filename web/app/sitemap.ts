@@ -4,7 +4,7 @@ import { documentPath } from "@/lib/cms/body";
 import { insightByHref } from "@/lib/insights";
 import { existingLanguageAlternates, SITE, pages, type SeoEntry } from "@/lib/seo";
 
-const PRIVATE = [/^\/admin/, /^\/crm/, /^\/partners/, /^\/login/, /^\/dashboard/];
+const PRIVATE = [/^\/admin/, /^\/dashboard/, /^\/partners/, /^\/login/, /^\/dashboard/];
 
 /** Force absolute https URLs — CMS canonicals may be stored as paths like `/solutions`. */
 function absoluteUrl(value: string) {

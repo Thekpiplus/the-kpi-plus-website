@@ -60,11 +60,11 @@ test("Hotel Training Operations has 17 menus and 9 expandable departments", () =
   assert.deepEqual([...TRN_SORTS], ["date", "priority", "updated"]);
   assert.deepEqual([...TRN_PROGRAM_STATUSES], ["draft", "review", "approved", "published", "archived"]);
   for (const section of TRN_SECTIONS) {
-    assert.match(TRN_SECTION_PATH[section], /^\/crm\/training/);
-    assert.ok(webSectionPath(section).startsWith("/crm/training"));
+    assert.match(TRN_SECTION_PATH[section], /^\/dashboard\/training/);
+    assert.ok(webSectionPath(section).startsWith("/dashboard/training"));
   }
   for (const department of TRN_DEPARTMENTS) {
-    assert.match(TRN_DEPARTMENT_PATH[department], /^\/crm\/training\/departments\//);
+    assert.match(TRN_DEPARTMENT_PATH[department], /^\/dashboard\/training\/departments\//);
     const starters = TRN_STARTER_SUBTASKS.filter((item) => item.department === department);
     assert.ok(starters.length >= MIN_TRN_SUBTASKS && starters.length <= MAX_TRN_SUBTASKS);
     assert.ok(TRN_DEPARTMENT_DUTIES[department].length >= 1);
@@ -144,17 +144,17 @@ test("the Training Ops board has no import surface", () => {
   assert.equal(TRN_SECTIONS.includes("import" as never), false);
 });
 
-test("training is a CRM module at /crm/training and not a public service route", () => {
+test("training is a CRM module at /dashboard/training and not a public service route", () => {
   assert.ok(ADMIN_MODULES.includes("training"));
-  assert.equal(MODULE_PATH.training, "/crm/training");
-  assert.equal(moduleForPath("/crm/training/requests"), "training");
+  assert.equal(MODULE_PATH.training, "/dashboard/training");
+  assert.equal(moduleForPath("/dashboard/training/requests"), "training");
   assert.equal(moduleForPath("/solutions/hotel-training-team-development"), null);
 });
 
 test("department workspaces have dedicated CRM paths", () => {
-  assert.equal(TRN_DEPARTMENT_PATH.reservations, "/crm/training/departments/reservations");
-  assert.equal(TRN_DEPARTMENT_PATH.hr_ld, "/crm/training/departments/hr-ld");
-  assert.equal(TRN_DEPARTMENT_PATH.it_data, "/crm/training/departments/it-data");
+  assert.equal(TRN_DEPARTMENT_PATH.reservations, "/dashboard/training/departments/reservations");
+  assert.equal(TRN_DEPARTMENT_PATH.hr_ld, "/dashboard/training/departments/hr-ld");
+  assert.equal(TRN_DEPARTMENT_PATH.it_data, "/dashboard/training/departments/it-data");
   assert.equal(TRN_DEPARTMENT_LABEL.operations, "Operations / Guest Experience");
 });
 

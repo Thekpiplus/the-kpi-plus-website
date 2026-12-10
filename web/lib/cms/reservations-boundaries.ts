@@ -8,7 +8,7 @@ import {
 import { getSetting } from "@/lib/cms/queries";
 
 export const RESERVATIONS_BOUNDARIES_SETTING = "reservations-service-boundaries";
-export const RESERVATIONS_BOUNDARIES_EDIT_HREF = "/crm/cms/reservations";
+export const RESERVATIONS_BOUNDARIES_EDIT_HREF = "/dashboard/cms/reservations";
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};

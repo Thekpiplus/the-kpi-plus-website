@@ -122,7 +122,7 @@ function DirectoryActions({
     return (
       <div className="kpi-users-row-actions">
         <Link
-          href={`/crm/users/${user.id}`}
+          href={`/dashboard/users/${user.id}`}
           className="kpi-users-icon-btn is-view"
           aria-label={`ดูรายละเอียด ${user.name}`}
           title="ดูรายละเอียด"
@@ -207,7 +207,7 @@ function DirectoryActionsSafe({
     return (
       <div className="kpi-users-row-actions">
         <Link
-          href={`/crm/users/${user.id}`}
+          href={`/dashboard/users/${user.id}`}
           className="kpi-users-icon-btn is-view"
           aria-label={`ดูรายละเอียด ${user.name}`}
           title="ดูรายละเอียด"
@@ -249,7 +249,7 @@ export function UsersDirectory({
                   {initials(user.name)}
                 </span>
                 <div className="kpi-users-identity-text">
-                  <Link href={`/crm/users/${user.id}`} className="kpi-users-name">
+                  <Link href={`/dashboard/users/${user.id}`} className="kpi-users-name">
                     {user.name}
                   </Link>
                   {user.username ? <p className="kpi-users-meta">@{user.username}</p> : null}
@@ -312,7 +312,7 @@ export function UsersDirectory({
                     {initials(user.name)}
                   </span>
                   <div className="kpi-users-identity-text">
-                    <Link href={`/crm/users/${user.id}`} className="kpi-users-name">
+                    <Link href={`/dashboard/users/${user.id}`} className="kpi-users-name">
                       {user.name}
                     </Link>
                     {user.username ? <p className="kpi-users-meta">@{user.username}</p> : null}

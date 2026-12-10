@@ -29,7 +29,7 @@ function pendingHref(
   if (stageId) next.set("stageId", stageId);
   if (ownerId) next.set("ownerId", ownerId);
   if (sort) next.set("sort", sort);
-  return `/crm/leads?${next.toString()}`;
+  return `/dashboard/leads?${next.toString()}`;
 }
 
 export function LeadPendingClient({

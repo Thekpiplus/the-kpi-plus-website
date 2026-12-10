@@ -15,6 +15,7 @@ export default function robots(): MetadataRoute.Robots {
         "/crm",
         "/crm/",
         "/dashboard",
+        "/dashboard/",
         "/partners",
         "/partners/",
         "/api/crm",

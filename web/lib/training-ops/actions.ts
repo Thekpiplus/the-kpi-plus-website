@@ -52,24 +52,24 @@ const URL_RE = /^(#|\/|https?:\/\/)/i;
 
 async function requireTrainingOps() {
   const user = await requireUser();
-  if (!canOpenTrainingOps(user)) redirect("/crm?error=forbidden");
+  if (!canOpenTrainingOps(user)) redirect("/dashboard?error=forbidden");
   await ensureTrainingOpsSchema();
   const access = await trainingOpsAccessFor(user);
   return { user, access };
 }
 
 function revalidateTrainingOps() {
-  revalidatePath("/crm");
+  revalidatePath("/dashboard");
   for (const section of TRN_SECTIONS) revalidatePath(TRN_SECTION_PATH[section]);
-  revalidatePath("/crm/training/departments/reservations");
-  revalidatePath("/crm/training/departments/revenue");
-  revalidatePath("/crm/training/departments/distribution");
-  revalidatePath("/crm/training/departments/marketing");
-  revalidatePath("/crm/training/departments/operations");
-  revalidatePath("/crm/training/departments/sales");
-  revalidatePath("/crm/training/departments/management");
-  revalidatePath("/crm/training/departments/hr-ld");
-  revalidatePath("/crm/training/departments/it-data");
+  revalidatePath("/dashboard/training/departments/reservations");
+  revalidatePath("/dashboard/training/departments/revenue");
+  revalidatePath("/dashboard/training/departments/distribution");
+  revalidatePath("/dashboard/training/departments/marketing");
+  revalidatePath("/dashboard/training/departments/operations");
+  revalidatePath("/dashboard/training/departments/sales");
+  revalidatePath("/dashboard/training/departments/management");
+  revalidatePath("/dashboard/training/departments/hr-ld");
+  revalidatePath("/dashboard/training/departments/it-data");
 }
 
 function text(formData: FormData, key: string) {

@@ -151,7 +151,7 @@ export function InsightsTable({ rows: initialRows, orderDisabled = false }: { ro
         <tbody>
           {rows.map((row, index) => {
             const position = index + 1;
-            const editHref = row.kind === "cms" ? `/crm/cms/insights/${row.id}` : `/crm/cms/insights/from/${row.slug}`;
+            const editHref = row.kind === "cms" ? `/dashboard/cms/insights/${row.id}` : `/dashboard/cms/insights/from/${row.slug}`;
             const isDragging = dragSlug === row.slug;
             const isDropTarget = dropSlug === row.slug && dragSlug && dragSlug !== row.slug;
             return (
@@ -253,7 +253,7 @@ export function InsightsTable({ rows: initialRows, orderDisabled = false }: { ro
                       pageName={row.title}
                       editHref={editHref}
                       canDelete={Boolean(row.id)}
-                      returnTo="/crm/cms/insights"
+                      returnTo="/dashboard/cms/insights"
                       dialogTitle="ลบบทความ"
                       dialogMessage={`ยืนยันลบ “${row.title}”? บทความจะถูกย้ายเข้าถังขยะ`}
                     />

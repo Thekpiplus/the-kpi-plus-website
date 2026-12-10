@@ -85,7 +85,7 @@ export function B2bDirectory({ items }: { items: B2bPartnerListItem[] }) {
                 </td>
                 <td data-label="โรงแรม">{row.hotels.join(", ") || "—"}</td>
                 <td data-label="เปิด">
-                  <Link className="crm-users-secondary" href={`/crm/b2b/partners/${row.id}`}>
+                  <Link className="crm-users-secondary" href={`/dashboard/b2b/partners/${row.id}`}>
                     เปิด
                   </Link>
                 </td>

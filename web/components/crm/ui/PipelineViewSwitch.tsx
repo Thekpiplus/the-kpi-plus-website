@@ -23,7 +23,7 @@ export function PipelineViewSwitch({
         return (
           <Link
             key={item.id}
-            href={`/crm/pipeline?${query.toString()}`}
+            href={`/dashboard/pipeline?${query.toString()}`}
             aria-current={active ? "page" : undefined}
             className={active ? "is-active" : undefined}
             title={item.label}

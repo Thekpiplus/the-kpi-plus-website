@@ -192,7 +192,7 @@ export function ContactPageEditor({
           <Link href={pagePath} className="crm-users-secondary" target="_blank" rel="noreferrer">
             ดูตัวอย่าง
           </Link>
-          <Link href="/crm/cms/contacts" className="crm-users-secondary" title="อีเมล เบอร์โทร ที่อยู่ และแผนที่จริง">
+          <Link href="/dashboard/cms/contacts" className="crm-users-secondary" title="อีเมล เบอร์โทร ที่อยู่ และแผนที่จริง">
             ข้อมูลติดต่อ
           </Link>
           <button type="button" className="crm-users-secondary" disabled={pending} onClick={() => submit("draft")}>
@@ -369,7 +369,7 @@ export function ContactPageEditor({
                 />
                 <p className="crm-cms-editor-note">
                   อีเมล เบอร์โทร และ WhatsApp จริงแก้ที่{" "}
-                  <Link href="/crm/cms/contacts" className="crm-cms-inline-link">
+                  <Link href="/dashboard/cms/contacts" className="crm-cms-inline-link">
                     ข้อมูลติดต่อ
                   </Link>
                 </p>
@@ -414,7 +414,7 @@ export function ContactPageEditor({
                 />
                 <p className="crm-cms-editor-note">
                   ที่อยู่ แผนที่ฝัง และรูปสำนักงานแก้ที่{" "}
-                  <Link href="/crm/cms/contacts" className="crm-cms-inline-link">
+                  <Link href="/dashboard/cms/contacts" className="crm-cms-inline-link">
                     ข้อมูลติดต่อ
                   </Link>
                 </p>
