@@ -575,7 +575,7 @@ const en = {
   sticky: "Send your team training brief",
 } as const;
 
-export type HotelTrainingMarketingCopy = typeof th;
+export type HotelTrainingMarketingCopy = typeof th | typeof en;
 
 export function hotelTrainingMarketingCopy(locale: Locale): HotelTrainingMarketingCopy {
   return locale === "th" ? th : en;

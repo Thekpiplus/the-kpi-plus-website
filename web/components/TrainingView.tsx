@@ -79,7 +79,7 @@ export async function TrainingView({
               <div className="ht-mkt-stats" aria-label={thai ? "ตัวเลขสำคัญ" : "Key figures"}>
                 {t.stats.map((stat) => (
                   <div key={stat.value + stat.label} className="ht-mkt-stat">
-                    <b className={stat.latin ? "kpi-latin" : "kpi-latin"}>{stat.value}</b>
+                    <b className="kpi-latin">{stat.value}</b>
                     <span>{stat.label}</span>
                   </div>
                 ))}
