@@ -441,15 +441,16 @@ async function DashboardHome({
     </Link>
   ) : null;
 
-  const secondaryAction = canCms ? (
-    <Link href="/dashboard/cms/insights/new" className="kpi-dash-a-btn is-light">
-      + สร้างเนื้อหาใหม่
-    </Link>
-  ) : canLeads ? (
+  // Secondary CTA should match the hero's primary job — not jump to CMS create while sales work is open.
+  const secondaryAction = canLeads ? (
     <NewLeadOpenButton className="kpi-dash-a-btn is-light">+ คีย์ลีดใหม่</NewLeadOpenButton>
   ) : canPartners ? (
     <Link href="/dashboard/partners/new" className="kpi-dash-a-btn is-light">
       + เพิ่มพาร์ตเนอร์
+    </Link>
+  ) : canCms ? (
+    <Link href="/dashboard/cms/insights/new" className="kpi-dash-a-btn is-light">
+      + สร้างเนื้อหาใหม่
     </Link>
   ) : null;
 
