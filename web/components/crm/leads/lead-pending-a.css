@@ -29,8 +29,9 @@
   font-weight: 600;
 }
 
-.kpi-lead-pd-head p {
-  margin: 0;
+.kpi-lead-pd-head p,
+.kpi-lead-pd-head .crm-section-heading-copy p {
+  margin: 0.2rem 0 0;
   color: var(--kpi-a-muted);
   font-size: 0.9375rem;
 }
@@ -172,8 +173,8 @@
 
 .kpi-lead-pd-chart-row {
   display: grid;
-  grid-template-columns: 2rem minmax(5.5rem, 10.5rem) minmax(0, 1fr) minmax(3.75rem, 4.75rem);
-  gap: 0.45rem 0.65rem;
+  grid-template-columns: 2rem 1.5rem minmax(5.5rem, 10.5rem) minmax(0, 1fr) minmax(3.75rem, 5.25rem);
+  gap: 0.45rem 0.55rem;
   align-items: center;
   width: 100%;
   min-height: 2.75rem;
@@ -351,6 +352,17 @@
   background: color-mix(in srgb, var(--pd-fill) 18%, #fff);
   color: color-mix(in srgb, var(--pd-fill) 70%, #16202b);
   flex: 0 0 auto;
+}
+
+.kpi-lead-pd-reason-icon.is-inline {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 0.45rem;
+}
+
+.kpi-lead-pd-reason-icon.is-inline svg {
+  width: 0.85rem;
+  height: 0.85rem;
 }
 
 .kpi-lead-pd-reason-icon svg {

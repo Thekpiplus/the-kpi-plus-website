@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode, SVGProps } from "react";
+import { CrmHeadingIcon } from "@/components/crm/ui/CrmHeading";
 
 export type HeroSummaryCell = {
   label: string;
@@ -44,26 +45,6 @@ function IconSpark(props?: SVGProps<SVGSVGElement>) {
   return (
     <svg {...iconProps({ width: 18, height: 18, ...props })}>
       <path d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2M6.4 6.4l2.3 2.3M15.3 15.3l2.3 2.3M17.6 6.4l-2.3 2.3M8.7 15.3l-2.3 2.3" />
-    </svg>
-  );
-}
-
-function IconInbox(props?: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...iconProps({ width: 18, height: 18, ...props })}>
-      <path d="M4 8.5 6.2 4.8A2 2 0 0 1 7.9 4h8.2a2 2 0 0 1 1.7.8L20 8.5" />
-      <path d="M4 8.5h4.2l1.3 2.2h5l1.3-2.2H20v7.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5Z" />
-    </svg>
-  );
-}
-
-function IconGridMark(props?: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...iconProps({ width: 28, height: 28, strokeWidth: 1.6, ...props })}>
-      <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" />
-      <rect x="13" y="3.5" width="7.5" height="7.5" rx="2" />
-      <rect x="3.5" y="13" width="7.5" height="7.5" rx="2" />
-      <rect x="13" y="13" width="7.5" height="7.5" rx="2" />
     </svg>
   );
 }
@@ -116,10 +97,6 @@ export function HeroPanel({
   return (
     <section className="kpi-dash-a-hero" aria-label="แดชบอร์ดหลัก">
       <div className="kpi-dash-a-hero-main">
-        <span className="kpi-dash-a-hero-mark" aria-hidden="true">
-          <IconGridMark />
-        </span>
-
         <div className="kpi-dash-a-hero-meta">
           <p className="kpi-dash-a-hero-kicker">
             <IconSpark />
@@ -135,9 +112,12 @@ export function HeroPanel({
           </time>
         </div>
 
-        <h1 className="kpi-dash-a-hero-title">
-          {greeting}, {name}
-        </h1>
+        <div className="crm-hero-title-row kpi-dash-a-hero-title-row">
+          <CrmHeadingIcon name="home" tone="brand" size="lg" />
+          <h1 className="kpi-dash-a-hero-title">
+            {greeting}, {name}
+          </h1>
+        </div>
         <p className="kpi-dash-a-hero-lead">ภาพรวมงานวันนี้และคิวที่ต้องจัดการ</p>
         <div className="kpi-dash-a-hero-actions">
           {primaryAction}
@@ -147,9 +127,7 @@ export function HeroPanel({
 
       <aside className="kpi-dash-a-summary" aria-label="งานที่ต้องจัดการ">
         <div className="kpi-dash-a-summary-head">
-          <span className="kpi-dash-a-summary-icon" aria-hidden="true">
-            <IconInbox />
-          </span>
+          <CrmHeadingIcon name="inbox" tone="brand" />
           <p className="kpi-dash-a-summary-label">งานที่ต้องจัดการ</p>
         </div>
         <p className="kpi-dash-a-summary-value">{summaryTotal}</p>

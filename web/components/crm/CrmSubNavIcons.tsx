@@ -330,6 +330,9 @@ export function resolveSubNavIcon(href: string, label: string): CrmSubNavIconNam
   const path = href.split("?")[0].toLowerCase();
   const text = `${label} ${path}`.toLowerCase();
 
+  if (path.includes("/dashboard/work") || text.includes("ต้องติดต่อ") || text.includes("งานวันนี้") || text.includes("วันนี้")) return "list";
+  if (path.includes("/dashboard/pipeline") || text.includes("pipeline") || text.includes("ขั้นขาย")) return "layers";
+  if (path.includes("/dashboard/activities") || text.includes("ปฏิทินงาน") || text.includes("กิจกรรม")) return "calendar";
   if (path === "/dashboard/cms" || text.includes("ภาพรวม") || text.includes("overview")) return "home";
   if (path.includes("/about") || text.includes("เกี่ยวกับ")) return "users";
   if (path.includes("/approach") || text.includes("แนวทาง")) return "layers";

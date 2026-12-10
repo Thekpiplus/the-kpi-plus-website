@@ -4,6 +4,8 @@ export type PipelineDeal = {
   businessName: string;
   source: string;
   sourceLabel: string;
+  ownerId: string | null;
+  ownerName: string;
   estimatedValue: number | null;
   nextActivityAt: string | null;
   updatedAt: string;
@@ -55,11 +57,16 @@ export function riskForDeal(input: {
   if (input.isWon || input.isLost) return "low" as const;
   if (input.nextActivityAt) {
     const due = new Date(input.nextActivityAt).getTime();
-    if (Number.isFinite(due) && due < Date.now()) return "high" as const;
-    return "medium" as const;
+    if (!Number.isFinite(due)) return "medium" as const;
+    const now = Date.now();
+    if (due < now) return "high" as const;
+    if (due < now + 24 * 60 * 60 * 1000) return "medium" as const;
+    return "low" as const;
   }
-  if (input.stageIndex >= 2) return "high" as const;
-  return "medium" as const;
+  // No follow-up: only late stages count as high risk
+  if (input.stageIndex >= 4) return "high" as const;
+  if (input.stageIndex >= 2) return "medium" as const;
+  return "low" as const;
 }
 
 export function formatBaht(value: number | null | undefined) {

@@ -1,0 +1,114 @@
+/* Shared CRM page / section heading icons */
+.crm-heading-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--crm-lime, #a2dc25) 18%, #fff);
+  color: var(--crm-heading, #1a3a02);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--crm-lime, #a2dc25) 30%, transparent);
+}
+
+.crm-heading-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.crm-heading-icon.is-sky {
+  background: color-mix(in srgb, #0ea5e9 14%, #fff);
+  color: #0284c7;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #0ea5e9 28%, transparent);
+}
+
+.crm-heading-icon.is-amber {
+  background: color-mix(in srgb, #f59e0b 14%, #fff);
+  color: #c47a05;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #f59e0b 28%, transparent);
+}
+
+.crm-heading-icon.is-rose {
+  background: color-mix(in srgb, #e11d48 10%, #fff);
+  color: #e11d48;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #e11d48 24%, transparent);
+}
+
+.crm-heading-icon.is-neutral {
+  background: #eef2f0;
+  color: #5b6b7a;
+  box-shadow: inset 0 0 0 1px #e3e8eb;
+}
+
+.crm-heading-icon.is-lg {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 0.85rem;
+}
+
+.crm-heading-icon.is-lg svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.crm-page-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.crm-page-heading-copy {
+  min-width: 0;
+}
+
+.crm-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.crm-section-heading-copy {
+  min-width: 0;
+}
+
+.crm-section-heading-copy > :first-child {
+  margin: 0;
+}
+
+.crm-hero-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.crm-hero-title-row .crm-hero-title {
+  flex: 1;
+  min-width: 0;
+}
+
+html[data-crm-theme="dark"] .crm-heading-icon,
+.crm-shell[data-theme="dark"] .crm-heading-icon {
+  background: color-mix(in srgb, var(--crm-lime, #a2dc25) 22%, transparent);
+  color: var(--crm-lime, #a2dc25);
+}
+
+html[data-crm-theme="dark"] .crm-heading-icon.is-sky,
+.crm-shell[data-theme="dark"] .crm-heading-icon.is-sky {
+  background: color-mix(in srgb, #0ea5e9 20%, transparent);
+  color: #7dd3fc;
+}
+
+html[data-crm-theme="dark"] .crm-heading-icon.is-amber,
+.crm-shell[data-theme="dark"] .crm-heading-icon.is-amber {
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  color: #fbbf24;
+}
+
+html[data-crm-theme="dark"] .crm-heading-icon.is-rose,
+.crm-shell[data-theme="dark"] .crm-heading-icon.is-rose {
+  background: color-mix(in srgb, #e11d48 16%, transparent);
+  color: #fb7185;
+}

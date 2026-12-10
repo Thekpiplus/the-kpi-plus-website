@@ -1,20 +1,23 @@
 import Link from "next/link";
+import type { ReactNode, SVGProps } from "react";
 import { LeadsPageChrome } from "@/components/crm/leads/LeadsPageChrome";
-import { SalesChannelsVisual } from "@/components/crm/leads/SalesChannelsVisual";
 import {
-  SalesTodayBoard,
-  type SalesTodayFilter,
-  type SalesTodayItem,
-} from "@/components/crm/leads/SalesTodayBoard";
+  WorkTodayBoard,
+  type WorkTodayFilter,
+  type WorkTodayItem,
+} from "@/components/crm/leads/WorkTodayBoard";
+import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import { NewLeadOpenButton } from "@/components/crm/ui/NewLeadModal";
+import { formatLeadEventTitle } from "@/lib/crm/dashboard-feed";
 import {
   formatRelativeThai,
   formatThaiDateTime,
-  leadSourceCounts,
   recentLeadEvents,
   todayLists,
 } from "@/lib/crm/queries";
 import { sourceLabel } from "@/lib/crm/sources";
+
+const LISTS_TIMEOUT_MS = 5000;
 
 function formatThaiDateToday(value = new Date()) {
   return new Intl.DateTimeFormat("th-TH", {
@@ -26,9 +29,116 @@ function formatThaiDateToday(value = new Date()) {
   }).format(value);
 }
 
-function parseFilter(value?: string): SalesTodayFilter {
+function parseFilter(value?: string): WorkTodayFilter {
   if (value === "overdue" || value === "today" || value === "first" || value === "new") return value;
   return "all";
+}
+
+function iconProps(props: SVGProps<SVGSVGElement> = {}) {
+  return {
+    width: 18,
+    height: 18,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+    ...props,
+  };
+}
+
+function IconAlert(props?: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconProps(props)}>
+      <circle cx="12" cy="12" r="8.25" />
+      <path d="M12 8v5" />
+      <path d="M12 16.25h.01" />
+    </svg>
+  );
+}
+
+function IconCalendar(props?: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M8 3.5v3.5M16 3.5v3.5M3.5 10h17" />
+    </svg>
+  );
+}
+
+function IconReply(props?: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M8.5 10.5 5 14l3.5 3.5" />
+      <path d="M5 14h8.5a4.5 4.5 0 0 0 4.5-4.5V8" />
+    </svg>
+  );
+}
+
+function IconSpark(props?: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2M6.4 6.4l2.3 2.3M15.3 15.3l2.3 2.3M17.6 6.4l-2.3 2.3M8.7 15.3l-2.3 2.3" />
+    </svg>
+  );
+}
+
+type TodayLists = Awaited<ReturnType<typeof todayLists>>;
+
+function emptyLists(): TodayLists {
+  return {
+    overdue: [],
+    dueToday: [],
+    upcoming: [],
+    firstResponse: [],
+    noNext: [],
+    newLeads: [],
+  };
+}
+
+async function loadTodayLists(): Promise<{ lists: TodayLists; degraded: boolean }> {
+  try {
+    const lists = await Promise.race([
+      todayLists(),
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error("todayLists-timeout")), LISTS_TIMEOUT_MS);
+      }),
+    ]);
+    return { lists, degraded: false };
+  } catch {
+    return { lists: emptyLists(), degraded: true };
+  }
+}
+
+function KpiCard({
+  href,
+  className,
+  label,
+  value,
+  hint,
+  icon,
+}: {
+  href: string;
+  className: string;
+  label: string;
+  value: number;
+  hint: string;
+  icon: ReactNode;
+}) {
+  return (
+    <Link href={href} className={className}>
+      <span className="kpi-leads-stat-top">
+        <span className="kpi-leads-stat-label">{label}</span>
+        <span className="kpi-leads-stat-icon" aria-hidden="true">
+          {icon}
+        </span>
+      </span>
+      <strong className="kpi-leads-stat-value">{value}</strong>
+      <span className="kpi-leads-stat-hint">{hint}</span>
+    </Link>
+  );
 }
 
 export default async function WorkHomePage({
@@ -39,28 +149,16 @@ export default async function WorkHomePage({
   const params = await searchParams;
   const filter = parseFilter(params.filter);
   const q = params.q?.trim() ?? "";
-  const emptyLists = {
-    overdue: [] as Awaited<ReturnType<typeof todayLists>>["overdue"],
-    dueToday: [] as Awaited<ReturnType<typeof todayLists>>["dueToday"],
-    upcoming: [] as Awaited<ReturnType<typeof todayLists>>["upcoming"],
-    firstResponse: [] as Awaited<ReturnType<typeof todayLists>>["firstResponse"],
-    noNext: [] as Awaited<ReturnType<typeof todayLists>>["noNext"],
-    newLeads: [] as Awaited<ReturnType<typeof todayLists>>["newLeads"],
-  };
-  // Prefer today board first; side panels can fail soft without blocking the page.
-  const lists = await Promise.race([
-    todayLists().catch(() => emptyLists),
-    new Promise<typeof emptyLists>((resolve) => setTimeout(() => resolve(emptyLists), 5000)),
-  ]);
-  const [events, sourceRows] = await Promise.all([
+
+  const [{ lists, degraded }, events] = await Promise.all([
+    loadTodayLists(),
     recentLeadEvents(8).catch(() => [] as Awaited<ReturnType<typeof recentLeadEvents>>),
-    leadSourceCounts(6).catch(() => [] as Awaited<ReturnType<typeof leadSourceCounts>>),
   ]);
 
   const seen = new Set<string>();
-  const items: SalesTodayItem[] = [];
+  const items: WorkTodayItem[] = [];
 
-  function pushItem(item: SalesTodayItem) {
+  function pushItem(item: WorkTodayItem) {
     if (seen.has(item.leadId)) return;
     seen.add(item.leadId);
     items.push(item);
@@ -134,17 +232,23 @@ export default async function WorkHomePage({
     new: items.filter((item) => item.status === "new").length,
   };
 
-  const channels = sourceRows.map((row) => ({
-    source: row.source,
-    label: sourceLabel(row.source),
-    count: row.count,
-  }));
-
   const todayLabel = formatThaiDateToday();
-  const notice =
-    params.saved === "1" ? "บันทึกผลการติดตามแล้ว — รายการจะอัปเดตตามคิวงาน" : null;
+  const notices: ReactNode[] = [];
+  if (params.saved === "1") {
+    notices.push("บันทึกผลการติดตามแล้ว — รายการจะอัปเดตตามคิวงาน");
+  }
+  if (degraded) {
+    notices.push(
+      <span key="degraded">
+        โหลดคิวงานไม่ทันเวลา — แสดงรายการว่างชั่วคราว{" "}
+        <Link href="/dashboard/work" className="kpi-leads-inline-link">
+          ลองโหลดใหม่
+        </Link>
+      </span>,
+    );
+  }
 
-  function kpiHref(next: SalesTodayFilter) {
+  function kpiHref(next: WorkTodayFilter) {
     const query = new URLSearchParams();
     if (next !== "all") query.set("filter", next);
     if (q) query.set("q", q);
@@ -152,11 +256,22 @@ export default async function WorkHomePage({
     return value ? `/dashboard/work?${value}` : "/dashboard/work";
   }
 
+  // Side panel shows only a short snapshot; the board remains the full new-lead queue.
+  const newestLeads = lists.newLeads.slice(0, 4);
+
   return (
     <LeadsPageChrome
       title="ต้องติดต่อวันนี้"
       description={`${todayLabel} · คิวติดตามตามความเร่งด่วน`}
-      notice={notice}
+      notice={
+        notices.length
+          ? notices.map((item, index) => (
+              <p key={index} className={index > 0 ? "kpi-leads-notice-extra" : undefined}>
+                {item}
+              </p>
+            ))
+          : null
+      }
       actions={
         <>
           <NewLeadOpenButton className="kpi-leads-btn-primary">เพิ่มลีดใหม่</NewLeadOpenButton>
@@ -167,76 +282,73 @@ export default async function WorkHomePage({
       }
     >
       <section className="kpi-leads-kpi" aria-label="สรุปงานวันนี้">
-        <Link
+        <KpiCard
           href={kpiHref("overdue")}
           className={`kpi-leads-stat is-overdue${counts.overdue > 0 ? " has-value" : ""}${
             filter === "overdue" ? " is-selected" : ""
           }`}
-        >
-          <span className="kpi-leads-stat-label">เกินกำหนด</span>
-          <strong className="kpi-leads-stat-value">{counts.overdue}</strong>
-          <span className="kpi-leads-stat-hint">ต้องติดตามก่อน</span>
-        </Link>
-        <Link
+          label="เกินกำหนด"
+          value={counts.overdue}
+          hint="ต้องติดตามก่อน"
+          icon={<IconAlert />}
+        />
+        <KpiCard
           href={kpiHref("today")}
           className={`kpi-leads-stat is-today${filter === "today" ? " is-selected" : ""}`}
-        >
-          <span className="kpi-leads-stat-label">ถึงกำหนดวันนี้</span>
-          <strong className="kpi-leads-stat-value">{counts.today}</strong>
-          <span className="kpi-leads-stat-hint">คิววันนี้</span>
-        </Link>
-        <Link
+          label="ถึงกำหนดวันนี้"
+          value={counts.today}
+          hint="คิววันนี้"
+          icon={<IconCalendar />}
+        />
+        <KpiCard
           href={kpiHref("first")}
           className={`kpi-leads-stat is-waiting${filter === "first" ? " is-selected" : ""}`}
-        >
-          <span className="kpi-leads-stat-label">รอตอบกลับ</span>
-          <strong className="kpi-leads-stat-value">{counts.first}</strong>
-          <span className="kpi-leads-stat-hint">ตอบครั้งแรก</span>
-        </Link>
-        <Link
+          label="รอตอบกลับ"
+          value={counts.first}
+          hint="ตอบครั้งแรก"
+          icon={<IconReply />}
+        />
+        <KpiCard
           href={kpiHref("new")}
           className={`kpi-leads-stat is-new${filter === "new" ? " is-selected" : ""}`}
-        >
-          <span className="kpi-leads-stat-label">ลีดใหม่</span>
-          <strong className="kpi-leads-stat-value">{counts.new}</strong>
-          <span className="kpi-leads-stat-hint">ขั้นเริ่มต้น</span>
-        </Link>
+          label="ลีดใหม่"
+          value={counts.new}
+          hint="ขั้นเริ่มต้น"
+          icon={<IconSpark />}
+        />
       </section>
 
       <div className="kpi-leads-layout">
         <div className="kpi-leads-main-stack">
-          <section className="kpi-leads-panel kpi-leads-channels-panel">
-            <header className="kpi-leads-panel-head">
-              <h2>ช่องทางที่ลีดเข้ามา</h2>
-              <p>โดนัทสัดส่วน + กราฟแท่งจากลีดที่ใช้งานอยู่ · คลิกแท่งเพื่อเปิดช่องทางนั้น</p>
-            </header>
-            {channels.length === 0 ? (
-              <div className="kpi-leads-empty">
-                <h3>ยังไม่มีข้อมูลช่องทาง</h3>
-                <p>เมื่อมีลีดใน Pipeline จะแสดงสัดส่วนที่นี่</p>
-              </div>
-            ) : (
-              <SalesChannelsVisual channels={channels} />
-            )}
-          </section>
-
-          <SalesTodayBoard items={items} filter={filter} q={q} counts={counts} />
+          <WorkTodayBoard items={items} filter={filter} q={q} counts={counts} />
         </div>
 
         <aside className="kpi-leads-side-stack" aria-label="ภาพรวมด้านข้าง">
           <section className="kpi-leads-panel">
             <header className="kpi-leads-panel-head">
-              <h2>ลีดใหม่ที่สุด</h2>
-              <p>ลีดในขั้นเริ่มต้น</p>
+              <CrmSectionHeading
+                title="ลีดใหม่ล่าสุด"
+                icon="users"
+                tone="brand"
+                href="/dashboard/work"
+                description={
+                  <>
+                    สแนปช็อตสั้น ·{" "}
+                    <Link href={kpiHref("new")} className="kpi-leads-inline-link">
+                      ดูคิวทั้งหมด
+                    </Link>
+                  </>
+                }
+              />
             </header>
-            {lists.newLeads.length === 0 ? (
+            {newestLeads.length === 0 ? (
               <div className="kpi-leads-empty">
                 <h3>ยังไม่มีลีดใหม่</h3>
                 <p>ลีดที่เข้าขั้นเริ่มต้นจะแสดงที่นี่</p>
               </div>
             ) : (
               <ul className="kpi-leads-side-list">
-                {lists.newLeads.slice(0, 6).map((lead) => (
+                {newestLeads.map((lead) => (
                   <li key={lead.id} className="kpi-leads-side-item">
                     <span className="kpi-leads-side-dot" aria-hidden="true" />
                     <div>
@@ -256,8 +368,13 @@ export default async function WorkHomePage({
 
           <section className="kpi-leads-panel">
             <header className="kpi-leads-panel-head">
-              <h2>กิจกรรมล่าสุด</h2>
-              <p>เหตุการณ์จากลีดในระบบ</p>
+              <CrmSectionHeading
+                title="กิจกรรมล่าสุด"
+                icon="history"
+                tone="sky"
+                href="/dashboard/work"
+                description="เหตุการณ์จากลีดในระบบ"
+              />
             </header>
             {events.length === 0 ? (
               <div className="kpi-leads-empty">
@@ -271,7 +388,7 @@ export default async function WorkHomePage({
                     <span className="kpi-leads-side-dot" aria-hidden="true" />
                     <div>
                       <Link href={`/dashboard/leads/${event.lead.id}`}>
-                        <strong>{event.detail || event.type}</strong>
+                        <strong>{formatLeadEventTitle(event)}</strong>
                       </Link>
                       <em>
                         {event.lead.contactName}
@@ -283,6 +400,24 @@ export default async function WorkHomePage({
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="kpi-leads-panel">
+            <header className="kpi-leads-panel-head">
+              <CrmSectionHeading
+                title="ช่องทางที่ลีดเข้ามา"
+                icon="megaphone"
+                tone="amber"
+                href="/dashboard/leads?view=channel"
+                description="วิเคราะห์สัดส่วนอยู่ที่หน้ารายการลีด"
+              />
+            </header>
+            <p className="kpi-leads-side-blurb">
+              หน้านี้โฟกัสคิวติดต่อวันนี้ — เปิดมุมมองช่องทางเมื่อต้องการเจาะพอร์ตโฟลิโอ
+            </p>
+            <Link href="/dashboard/leads?view=channel" className="kpi-leads-btn-secondary kpi-leads-side-cta">
+              เปิดแยกตามช่องทาง →
+            </Link>
           </section>
         </aside>
       </div>

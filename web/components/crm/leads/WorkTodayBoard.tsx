@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import { PendingSubmitButton } from "@/components/crm/ui/PendingSubmitButton";
 import { completeActivity } from "@/lib/crm/actions";
 
-export type SalesTodayFilter = "all" | "overdue" | "today" | "first" | "new";
+export type WorkTodayFilter = "all" | "overdue" | "today" | "first" | "new";
 
-export type SalesTodayItem = {
+export type WorkTodayItem = {
   key: string;
   activityId?: string;
   leadId: string;
@@ -20,6 +21,11 @@ export type SalesTodayItem = {
   status: "overdue" | "today" | "first" | "new";
   title?: string;
 };
+
+/** @deprecated Use WorkTodayFilter */
+export type SalesTodayFilter = WorkTodayFilter;
+/** @deprecated Use WorkTodayItem */
+export type SalesTodayItem = WorkTodayItem;
 
 type SavedDraft = {
   outcome: string;
@@ -37,39 +43,39 @@ const OUTCOMES = [
   "ไม่สนใจ",
 ] as const;
 
-const STATUS_LABEL: Record<SalesTodayItem["status"], string> = {
+const STATUS_LABEL: Record<WorkTodayItem["status"], string> = {
   overdue: "เกินกำหนด",
   today: "วันนี้",
   first: "รอตอบ",
   new: "ลีดใหม่",
 };
 
-const GROUP_ORDER: SalesTodayItem["status"][] = ["overdue", "today", "first", "new"];
+const GROUP_ORDER: WorkTodayItem["status"][] = ["overdue", "today", "first", "new"];
 
-const GROUP_TITLE: Record<SalesTodayItem["status"], string> = {
+const GROUP_TITLE: Record<WorkTodayItem["status"], string> = {
   overdue: "เกินกำหนด",
   today: "ถึงกำหนดวันนี้",
   first: "รอตอบกลับ",
   new: "ลีดใหม่",
 };
 
-function chipLabel(item: SalesTodayItem) {
+function chipLabel(item: WorkTodayItem) {
   if (item.status === "overdue" || item.status === "today") {
     return item.dueLabel || STATUS_LABEL[item.status];
   }
   return STATUS_LABEL[item.status];
 }
 
-export function SalesTodayBoard({
+export function WorkTodayBoard({
   items,
   filter,
   q,
   counts,
 }: {
-  items: SalesTodayItem[];
-  filter: SalesTodayFilter;
+  items: WorkTodayItem[];
+  filter: WorkTodayFilter;
   q: string;
-  counts: Record<SalesTodayFilter, number>;
+  counts: Record<WorkTodayFilter, number>;
 }) {
   const [query, setQuery] = useState(q);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -95,7 +101,7 @@ export function SalesTodayBoard({
     })).filter((group) => group.items.length > 0);
   }, [filtered]);
 
-  function hrefFor(next: SalesTodayFilter) {
+  function hrefFor(next: WorkTodayFilter) {
     const params = new URLSearchParams();
     if (next !== "all") params.set("filter", next);
     if (query.trim()) params.set("q", query.trim());
@@ -103,7 +109,7 @@ export function SalesTodayBoard({
     return value ? `/dashboard/work?${value}` : "/dashboard/work";
   }
 
-  function onSubmit(item: SalesTodayItem, formData: FormData) {
+  function onSubmit(item: WorkTodayItem, formData: FormData) {
     const outcome = String(formData.get("outcome") ?? "").trim();
     const nextDueAt = String(formData.get("nextDueAt") ?? "").trim();
     const nextDate = String(formData.get("nextDate") ?? "").trim();
@@ -163,7 +169,7 @@ export function SalesTodayBoard({
     });
   }
 
-  const chips: { id: SalesTodayFilter; label: string }[] = [
+  const chips: { id: WorkTodayFilter; label: string }[] = [
     { id: "all", label: "ทั้งหมด" },
     { id: "overdue", label: "เกินกำหนด" },
     { id: "today", label: "ถึงกำหนดวันนี้" },
@@ -174,8 +180,13 @@ export function SalesTodayBoard({
   return (
     <section className="kpi-leads-panel" aria-labelledby="kpi-leads-today-heading">
       <header className="kpi-leads-panel-head">
-        <h2 id="kpi-leads-today-heading">รายการที่ต้องติดต่อ</h2>
-        <p>เรียงตามความเร่งด่วน — หนึ่งลีดต่อหนึ่งแถว</p>
+        <CrmSectionHeading
+          title="รายการที่ต้องติดต่อ"
+          description="เรียงตามความเร่งด่วน — หนึ่งลีดต่อหนึ่งแถว"
+          icon="list"
+          href="/dashboard/work"
+          titleId="kpi-leads-today-heading"
+        />
       </header>
 
       {boardNotice ? (
@@ -241,7 +252,7 @@ export function SalesTodayBoard({
               return (
                 <article
                   key={item.key}
-                  className={`kpi-leads-row${savedState ? " is-saved" : ""}`}
+                  className={`kpi-leads-row is-${item.status}${savedState ? " is-saved" : ""}`}
                 >
                   <div className="kpi-leads-row-main">
                     <div className="kpi-leads-avatar" aria-hidden="true">
@@ -373,3 +384,6 @@ export function SalesTodayBoard({
     </section>
   );
 }
+
+/** @deprecated Use WorkTodayBoard */
+export const SalesTodayBoard = WorkTodayBoard;

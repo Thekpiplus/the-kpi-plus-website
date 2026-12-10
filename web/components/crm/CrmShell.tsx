@@ -9,7 +9,7 @@ import { cmsRailLinks, cmsSubNavItems, isCmsPath } from "@/lib/cms/nav";
 import { CrmCommandPalette, type CommandPaletteItem } from "@/components/crm/CrmCommandPalette";
 import { CrmThemeToggle } from "@/components/crm/CrmThemeToggle";
 import { CrmSubNav, type CrmSubNavItem } from "@/components/crm/CrmSubNav";
-import { NewLeadModalProvider } from "@/components/crm/ui/NewLeadModal";
+import { NewLeadModalProvider, NewLeadOpenButton } from "@/components/crm/ui/NewLeadModal";
 import { NewPartnerModalProvider } from "@/components/crm/ui/NewPartnerModal";
 import { ProfileMenu } from "@/components/crm/ui/ProfileMenu";
 
@@ -18,13 +18,10 @@ type NavKey = "home" | AdminModule | "settings";
 type ContextLink = CrmSubNavItem;
 
 const leadLinks: ContextLink[] = [
-  { href: "/dashboard/work", label: "วันนี้" },
-  { href: "/dashboard/pipeline", label: "Pipeline" },
-  { href: "/dashboard/leads", label: "ลีดทั้งหมด" },
-  { href: "/dashboard/leads?view=pending", label: "งานค้าง" },
-  { href: "/dashboard/leads?view=channel", label: "แยกตามช่องทาง" },
-  { href: "/dashboard/leads?origin=manual", label: "คีย์เอง" },
-  { href: "/dashboard/activities", label: "กิจกรรม" },
+  { href: "/dashboard/work", label: "งานวันนี้", icon: "list" },
+  { href: "/dashboard/pipeline", label: "ขั้นขาย", icon: "layers" },
+  { href: "/dashboard/leads", label: "ลีดทั้งหมด", icon: "inbox" },
+  { href: "/dashboard/activities", label: "กิจกรรม", icon: "calendar" },
 ];
 
 const partnerLinks: ContextLink[] = [
@@ -298,7 +295,7 @@ const cmsLinks: ContextLink[] = cmsSubNavItems();
 
 /** Shorter module titles for the context subnav (sidebar keeps full NAV_LABEL). */
 const SUBNAV_MODULE_LABEL: Record<Exclude<Workspace, "home">, string> = {
-  leads: "Lead Management",
+  leads: "ลีด",
   partners: "Partner Management",
   reservations: "Reservations",
   b2b: "B2B Sales",
@@ -1158,7 +1155,13 @@ export function CrmShell({
             items={contextLinks}
             pathname={pathname}
             search={search}
-            showModuleLabel={workspace !== "users"}
+            showModuleLabel={workspace !== "users" && workspace !== "leads"}
+            variant={workspace === "leads" ? "segmented" : "default"}
+            trailing={
+              workspace === "leads" ? (
+                <NewLeadOpenButton className="crm-subnav-cta">+ คีย์ลีด</NewLeadOpenButton>
+              ) : null
+            }
           />
         ) : null}
 

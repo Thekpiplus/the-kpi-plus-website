@@ -55,6 +55,8 @@ export default async function PartnerAccountingPage() {
         title="คิวงานพาร์ตเนอร์"
         description="ตรวจอนุมัติพาร์ตเนอร์ ตรวจค่าคอมมิชชัน และติดตามรอบจ่ายในมุมเดียว"
         label="ภาพรวมพาร์ตเนอร์"
+        icon="handshake"
+        iconHref="/dashboard/partners"
         actions={
           <>
             <Link href="/dashboard/partners/list" className="crm-hero-btn crm-hero-btn-secondary">

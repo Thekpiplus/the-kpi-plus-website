@@ -420,8 +420,9 @@ export function formatRelativeThai(value: Date | string | null | undefined) {
 }
 
 export async function pipelineData() {
+  const db = prisma();
   const active = archiveWhere(await leadIdsByArchive("active"));
-  return prisma().stage.findMany({
+  const stages = await db.stage.findMany({
     orderBy: { sortOrder: "asc" },
     include: {
       leads: {
@@ -431,4 +432,28 @@ export async function pipelineData() {
       },
     },
   });
+
+  const ownerIds = [
+    ...new Set(
+      stages
+        .flatMap((stage) => stage.leads.map((lead) => lead.ownerId))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+  const owners =
+    ownerIds.length > 0
+      ? await db.user.findMany({
+          where: { id: { in: ownerIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+  const ownerNameById = new Map(owners.map((owner) => [owner.id, owner.name]));
+
+  return stages.map((stage) => ({
+    ...stage,
+    leads: stage.leads.map((lead) => ({
+      ...lead,
+      ownerName: lead.ownerId ? ownerNameById.get(lead.ownerId) ?? "" : "",
+    })),
+  }));
 }

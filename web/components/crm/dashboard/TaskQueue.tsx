@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import type { DashTask } from "./types";
 
 const PRIORITY_LABEL = {
@@ -21,22 +22,26 @@ export function TaskQueue({
   emptyAction?: ReactNode;
 }) {
   const badgeCount = totalCount ?? tasks.length;
+  const description =
+    totalCount != null && totalCount > tasks.length
+      ? `เรียงตามความเร่งด่วนจากคิวงานจริงในระบบ · แสดง ${tasks.length} จาก ${totalCount}`
+      : "เรียงตามความเร่งด่วนจากคิวงานจริงในระบบ";
 
   return (
     <section id="dash-tasks" className="kpi-dash-a-panel" aria-label="งานที่ต้องดำเนินการ">
       <div className="kpi-dash-a-section-head">
-        <div>
-          <h2>
-            งานที่ต้องดำเนินการ
-            {badgeCount > 0 ? <span className="kpi-dash-a-count">{badgeCount}</span> : null}
-          </h2>
-          <p>
-            เรียงตามความเร่งด่วนจากคิวงานจริงในระบบ
-            {totalCount != null && totalCount > tasks.length
-              ? ` · แสดง ${tasks.length} จาก ${totalCount}`
-              : null}
-          </p>
-        </div>
+        <CrmSectionHeading
+          title={
+            <>
+              งานที่ต้องดำเนินการ
+              {badgeCount > 0 ? <span className="kpi-dash-a-count">{badgeCount}</span> : null}
+            </>
+          }
+          description={description}
+          icon="list"
+          tone="brand"
+          href="/dashboard/work"
+        />
         {headerAction}
       </div>
 

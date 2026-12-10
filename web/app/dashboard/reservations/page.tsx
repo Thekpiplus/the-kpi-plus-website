@@ -29,6 +29,8 @@ export default async function ReservationOperationsPage({
         title="คิวงานจอง"
         description="Inquiry, Booking, Modification, Cancellation และ Confirmation — ข้อมูลแขกถูกปกปิดจนกว่าผู้มีสิทธิ์จะเปิดดู"
         label="ภาพรวมงานจอง"
+        icon="calendar"
+        iconHref="/dashboard/reservations"
       />
       <ReservationQueue
         items={items}

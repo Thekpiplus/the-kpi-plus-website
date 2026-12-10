@@ -2413,6 +2413,99 @@ html[data-crm-theme="dark"] .crm-shell .crm-auth-logo,
   padding-top: 0.4rem;
 }
 
+.crm-app-sub.is-segmented {
+  padding-top: 0.55rem;
+  padding-bottom: 0.7rem;
+  background: var(--crm-surface);
+}
+
+.crm-app-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+  min-width: 0;
+}
+
+.crm-app-sub-trailing {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.crm-subnav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid color-mix(in srgb, #a2dc25 55%, transparent);
+  border-radius: 999px;
+  background: #a2dc25;
+  color: #1a3a02;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(11, 31, 51, 0.06);
+}
+
+.crm-subnav-cta:hover {
+  background: #8ac016;
+  border-color: #8ac016;
+}
+
+.crm-app-sub-links.is-segmented {
+  flex: 1 1 auto;
+  gap: 0.2rem;
+  padding: 0.22rem;
+  border: 1px solid var(--crm-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--crm-surface-2) 88%, #eef2f0);
+  overflow-x: auto;
+}
+
+.crm-app-sub-links.is-segmented .crm-subnav-link {
+  border-radius: 11px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.crm-app-sub-links.is-segmented .crm-subnav-link:hover {
+  background: color-mix(in srgb, var(--crm-lime) 14%, var(--crm-surface));
+}
+
+.crm-app-sub-links.is-segmented .crm-subnav-link[aria-current="page"],
+.crm-app-sub-links.is-segmented .crm-subnav-link.is-current {
+  background: #fff;
+  border-color: color-mix(in srgb, var(--crm-lime) 40%, var(--crm-border));
+  box-shadow: 0 1px 3px rgba(11, 31, 51, 0.08);
+  color: #1a3a02;
+}
+
+.crm-app-sub-links.is-segmented .crm-subnav-link {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: max-content;
+}
+
+@media (max-width: 720px) {
+  .crm-app-sub.has-trailing .crm-app-sub-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .crm-app-sub-trailing {
+    margin-left: 0;
+  }
+
+  .crm-app-sub-trailing .crm-subnav-cta {
+    width: 100%;
+  }
+}
+
 .crm-app-sub-context {
   display: flex;
   flex-wrap: wrap;
@@ -3920,6 +4013,26 @@ html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub,
     linear-gradient(180deg, color-mix(in srgb, var(--crm-lime) 10%, var(--crm-surface)) 0%, var(--crm-surface) 60%);
 }
 
+html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub.is-segmented,
+.crm-shell[data-theme="dark"].crm-shell-app .crm-app-sub.is-segmented {
+  background: var(--crm-surface);
+}
+
+html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub-links.is-segmented,
+.crm-shell[data-theme="dark"].crm-shell-app .crm-app-sub-links.is-segmented {
+  background: color-mix(in srgb, var(--crm-surface-2) 92%, rgba(162, 220, 37, 0.08));
+  border-color: var(--crm-border);
+}
+
+html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub-links.is-segmented .crm-subnav-link[aria-current="page"],
+html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub-links.is-segmented .crm-subnav-link.is-current,
+.crm-shell[data-theme="dark"].crm-shell-app .crm-app-sub-links.is-segmented .crm-subnav-link[aria-current="page"],
+.crm-shell[data-theme="dark"].crm-shell-app .crm-app-sub-links.is-segmented .crm-subnav-link.is-current {
+  background: color-mix(in srgb, var(--crm-surface) 88%, #fff);
+  color: var(--crm-heading);
+  border-color: color-mix(in srgb, var(--crm-lime) 45%, var(--crm-border));
+}
+
 html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub-children-panel,
 .crm-shell[data-theme="dark"].crm-shell-app .crm-app-sub-children-panel {
   background: color-mix(in srgb, var(--crm-surface-2) 85%, rgba(162, 220, 37, 0.12));
@@ -4114,6 +4227,18 @@ html[data-crm-theme="dark"] .crm-shell-app .crm-app-search,
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+.crm-page-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.crm-page-title-row .crm-page-title {
+  flex: 1;
+  min-width: 0;
 }
 
 .crm-page-title {

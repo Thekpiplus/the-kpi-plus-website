@@ -115,6 +115,8 @@ export default async function SettingsPage() {
         title="ตั้งค่าระบบ"
         description="จัดหมวดการตั้งค่าที่มีในระบบ — แก้ไขได้เฉพาะส่วนที่ API รองรับจริง"
         label="ตั้งค่าระบบ"
+        icon="settings"
+        iconHref="/dashboard/settings"
         actions={
           manageUsers ? (
             <Link href="/dashboard/users" className="crm-hero-btn crm-hero-btn-primary">

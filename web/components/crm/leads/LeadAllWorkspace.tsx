@@ -23,7 +23,20 @@ import {
   type LeadAllStageOption,
   type LeadAllStatFilter,
 } from "@/components/crm/leads/lead-all-types";
+import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import "./lead-all-a.css";
+
+function phoneHref(phone: string) {
+  const digits = phone.replace(/[^\d+]/g, "");
+  return digits ? `tel:${digits}` : "";
+}
+
+const STAT_FILTER_LABEL: Record<Exclude<LeadAllStatFilter, "all">, string> = {
+  overdue: "เกินกำหนด",
+  dueToday: "ถึงกำหนดวันนี้",
+  awaiting: "รอตอบกลับ",
+  new: "ลีดใหม่",
+};
 
 function hrefLeads(next: {
   q?: string;
@@ -274,14 +287,21 @@ export function LeadAllWorkspace({
     setOwnerId("");
     setSort("urgent");
     setStat("all");
+    if (pendingView) {
+      router.push("/dashboard/leads?view=pending");
+      return;
+    }
+    if (channelView) {
+      router.push(leaveChannelHref);
+      return;
+    }
+    if (lockedOrigin) {
+      router.push("/dashboard/leads");
+      return;
+    }
     router.push(
       hrefLeads({
-        origin: channelView || pendingView ? undefined : lockedOrigin ? initialOrigin || undefined : undefined,
-        archive: pendingView ? "active" : archive,
-        view: pendingView ? "pending" : channelView ? "channel" : "",
-        source: channelView ? lockedSource || undefined : undefined,
-        scope: pendingView ? pendingScope : undefined,
-        reason: pendingView ? pendingReason || undefined : undefined,
+        archive: "active",
       }),
     );
   }
@@ -480,11 +500,12 @@ export function LeadAllWorkspace({
 
   const hasExtraFilters = Boolean(
     query.trim() ||
-      (!lockedOrigin && !channelView && !pendingView && origin) ||
       stageId ||
       ownerId ||
       sort !== "urgent" ||
-      (!pendingView && stat !== "all"),
+      (!pendingView && stat !== "all") ||
+      (pendingView && (pendingReason || pendingScope !== "all")) ||
+      Boolean(lockedSource),
   );
 
   const emptyBecauseSearch = Boolean(query.trim() || stat !== "all" || stageId || ownerId);
@@ -739,7 +760,7 @@ export function LeadAllWorkspace({
               { id: "overdue" as const, label: "เกินกำหนด", value: kpi.overdue, hint: "นัดติดต่อค้าง", tone: "rose" },
               { id: "dueToday" as const, label: "ถึงกำหนดวันนี้", value: kpi.dueToday, hint: "ต้องติดตามวันนี้", tone: "amber" },
               { id: "awaiting" as const, label: "รอตอบกลับ", value: kpi.awaiting, hint: "ยังไม่มีนัดถัดไป", tone: "sky" },
-              { id: "new" as const, label: "ลีดใหม่", value: kpi.new, hint: "ขั้นแรกของ Pipeline", tone: "lime" },
+              { id: "new" as const, label: "ลีดใหม่", value: kpi.new, hint: "ขั้นแรกของขั้นขาย", tone: "lime" },
             ] as const
           ).map((item) => {
             const active = stat === item.id;
@@ -764,10 +785,14 @@ export function LeadAllWorkspace({
 
       <section className="kpi-lead-all-panel" aria-labelledby="kpi-lead-all-list-heading">
         <div className="kpi-lead-all-panel-head">
-          <div>
-            <h2 id="kpi-lead-all-list-heading">{listHeading}</h2>
-            <p>ค้นหาและกรองทันที · ไม่ต้องกดปุ่มกรอง</p>
-          </div>
+          <CrmSectionHeading
+            title={listHeading}
+            titleId="kpi-lead-all-list-heading"
+            description="ค้นหาและกรองทันที · ไม่ต้องกดปุ่มกรอง"
+            icon="inbox"
+            tone="brand"
+            href="/dashboard/leads"
+          />
           <label className="kpi-lead-all-search">
             <span className="sr-only">ค้นหาลีด</span>
             <input
@@ -799,68 +824,9 @@ export function LeadAllWorkspace({
               </button>
             ))}
           </div>
-        ) : (
-          <div className="kpi-lead-all-chips" role="group" aria-label="ตัวกรองงานค้าง">
-            {pendingScopeLabel ? (
-              <span className="kpi-lead-all-source-pill">
-                <em>ขอบเขต:</em> {pendingScopeLabel}
-              </span>
-            ) : null}
-            {pendingReason && pendingReasonLabel && clearReasonHref ? (
-              <Link
-                href={clearReasonHref}
-                className="kpi-lead-all-chip is-active"
-                aria-label="ยกเลิกการกรองสาเหตุ"
-              >
-                สาเหตุ: {pendingReasonLabel} ×
-              </Link>
-            ) : null}
-          </div>
-        )}
+        ) : null}
 
         <div className="kpi-lead-all-filters">
-          {pendingView ? (
-            <div className="kpi-lead-all-field">
-              ขอบเขตช่องทาง
-              <span className="kpi-lead-all-source-pill">
-                <em>ขอบเขต:</em> {pendingScopeLabel || "ทุกช่องทาง"}
-              </span>
-            </div>
-          ) : channelView || lockedSource ? (
-            <div className="kpi-lead-all-field">
-              แหล่งที่มา
-              {lockedSource ? (
-                <span className="kpi-lead-all-source-pill">
-                  <em>แหล่งที่มา:</em> {lockedSourceLabel || lockedSource}
-                </span>
-              ) : (
-                <span className="kpi-lead-all-source-pill">
-                  <em>แหล่งที่มา:</em> ทุกช่องทาง
-                </span>
-              )}
-            </div>
-          ) : !lockedOrigin ? (
-            <label className="kpi-lead-all-field">
-              แหล่งที่มา
-              <select
-                value={origin}
-                onChange={(event) =>
-                  pushState({ origin: event.target.value as "" | "web" | "manual" })
-                }
-              >
-                <option value="">ทั้งหมด</option>
-                <option value="web">จากเว็บไซต์</option>
-                <option value="manual">คีย์เอง / แหล่งอื่น</option>
-              </select>
-            </label>
-          ) : (
-            <div className="kpi-lead-all-field">
-              แหล่งที่มา
-              <span className="kpi-lead-all-source-pill">
-                <em>แหล่งที่มา:</em> {origin === "web" ? "จากเว็บไซต์" : "คีย์เอง / แหล่งอื่น"}
-              </span>
-            </div>
-          )}
           <label className="kpi-lead-all-field">
             ลำดับขั้น
             <select value={stageId} onChange={(event) => pushState({ stageId: event.target.value })}>
@@ -896,13 +862,111 @@ export function LeadAllWorkspace({
           </label>
         </div>
 
+        {(() => {
+          const chips: { key: string; label: string; clear: () => void }[] = [];
+          if (query.trim()) {
+            chips.push({
+              key: "q",
+              label: `ค้นหา: ${query.trim()}`,
+              clear: () => {
+                setQuery("");
+                pushState({ q: "" });
+              },
+            });
+          }
+          if (!pendingView && archive !== "active") {
+            chips.push({
+              key: "archive",
+              label: archive === "archived" ? "สถานะ: เก็บแล้ว" : "สถานะ: ทุกสถานะเก็บ",
+              clear: () => pushState({ archive: "active" }),
+            });
+          }
+          if (!pendingView && stat !== "all") {
+            chips.push({
+              key: "stat",
+              label: `สถานะ: ${STAT_FILTER_LABEL[stat]}`,
+              clear: () => pushState({ stat: "all" }),
+            });
+          }
+          if (stageId) {
+            const stageName = stages.find((item) => item.id === stageId)?.nameTh ?? "ขั้นที่เลือก";
+            chips.push({
+              key: "stage",
+              label: `ขั้น: ${stageName}`,
+              clear: () => pushState({ stageId: "" }),
+            });
+          }
+          if (ownerId) {
+            const ownerName = owners.find((item) => item.id === ownerId)?.name ?? "ผู้ดูแล";
+            chips.push({
+              key: "owner",
+              label: `ผู้ดูแล: ${ownerName}`,
+              clear: () => pushState({ ownerId: "" }),
+            });
+          }
+          if (pendingView && pendingScopeLabel && pendingScope !== "all") {
+            chips.push({
+              key: "scope",
+              label: `ขอบเขต: ${pendingScopeLabel}`,
+              clear: () => {
+                const next = new URLSearchParams();
+                next.set("view", "pending");
+                if (pendingReason) next.set("reason", pendingReason);
+                if (query.trim()) next.set("q", query.trim());
+                if (stageId) next.set("stageId", stageId);
+                if (ownerId) next.set("ownerId", ownerId);
+                if (sort !== "urgent") next.set("sort", sort);
+                router.push(`/dashboard/leads?${next.toString()}`);
+              },
+            });
+          }
+          if (pendingView && pendingReason && pendingReasonLabel && clearReasonHref) {
+            chips.push({
+              key: "reason",
+              label: `สาเหตุ: ${pendingReasonLabel}`,
+              clear: () => router.push(clearReasonHref),
+            });
+          }
+          if (lockedSource && lockedSourceLabel) {
+            chips.push({
+              key: "source",
+              label: `ช่องทาง: ${lockedSourceLabel}`,
+              clear: () => router.push(leaveChannelHref),
+            });
+          }
+          if (lockedOrigin && origin === "manual") {
+            chips.push({
+              key: "manual",
+              label: "มุมมอง: คีย์เอง",
+              clear: () => router.push("/dashboard/leads"),
+            });
+          }
+          if (chips.length === 0) return null;
+          return (
+            <div className="kpi-lead-all-active-filters" role="region" aria-label="ตัวกรองที่ใช้อยู่">
+              <span className="kpi-lead-all-active-filters-label">กำลังกรอง</span>
+              <ul className="kpi-lead-all-active-filter-chips">
+                {chips.map((chip) => (
+                  <li key={chip.key}>
+                    <button type="button" className="kpi-lead-all-active-filter-chip" onClick={chip.clear}>
+                      <span>{chip.label}</span>
+                      <span aria-hidden="true">×</span>
+                      <span className="sr-only">ลบตัวกรองนี้</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="kpi-lead-all-active-filters-clear" onClick={clearFilters}>
+                ล้างทั้งหมด
+              </button>
+              <span className="kpi-lead-all-active-filters-count">{filtered.length} รายการ</span>
+            </div>
+          );
+        })()}
+
         <div className="kpi-lead-all-meta-row">
           <p className="kpi-lead-all-meta" aria-live="polite">
             แสดง {filtered.length} จาก {scopedLeads.length} รายการ
-            {stat !== "all"
-              ? ` · กรอง${stat === "overdue" ? "เกินกำหนด" : stat === "dueToday" ? "ถึงกำหนดวันนี้" : stat === "awaiting" ? "รอตอบกลับ" : "ลีดใหม่"}`
-              : ""}
-            {lockedSourceLabel ? ` · ${lockedSourceLabel}` : ""}
           </p>
           <div className="kpi-lead-all-inline-btns">
             {lockedSource ? (
@@ -1089,6 +1153,11 @@ export function LeadAllWorkspace({
                             <div className="kpi-lead-all-name">
                               <Link href={`/dashboard/leads/${lead.id}`}>{lead.contactName}</Link>
                               <span>{lead.businessName || "—"}</span>
+                              {lead.phone ? (
+                                <a className="kpi-lead-all-phone" href={phoneHref(lead.phone)}>
+                                  {lead.phone}
+                                </a>
+                              ) : null}
                               <span className="kpi-lead-all-sub">
                                 {lockedSource
                                   ? `${lead.services.length ? lead.services.slice(0, 2).join(", ") : lead.businessType || "ยังไม่ระบุขอบเขต"} · ${formatLeadWhen(lead.lastContactAt)}`

@@ -65,9 +65,9 @@ export async function SolutionsOpsWorkspace({
   const eyebrow = "Hotel Solutions Service Directory";
   const header =
     section === "overview" && !currentDepartment ? (
-      <OverviewHero variant="compact" eyebrow={eyebrow} title={title} description={description} label={title} />
+      <OverviewHero variant="compact" eyebrow={eyebrow} title={title} description={description} label={title} iconHref="/dashboard" />
     ) : (
-      <PageHeader eyebrow={eyebrow} title={title} description={description} />
+      <PageHeader eyebrow={eyebrow} title={title} description={description} iconHref="/dashboard" />
     );
   const wrap = (body: React.ReactNode) => (
     <div className="b2b-page sol-ops-page">

@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { channelFill } from "@/components/crm/leads/lead-channel-types";
 
-export type SalesChannelRow = {
+export type LeadChannelRow = {
   source: string;
   label: string;
   count: number;
 };
 
-export function SalesChannelsVisual({ channels }: { channels: SalesChannelRow[] }) {
+/** @deprecated Use LeadChannelRow */
+export type SalesChannelRow = LeadChannelRow;
+
+export function LeadChannelsVisual({ channels }: { channels: LeadChannelRow[] }) {
   const total = channels.reduce((sum, item) => sum + item.count, 0);
   const dealTotal = Math.max(1, total);
   const chartMax = Math.max(1, ...channels.map((item) => item.count));
@@ -92,3 +95,6 @@ export function SalesChannelsVisual({ channels }: { channels: SalesChannelRow[] 
     </div>
   );
 }
+
+/** @deprecated Use LeadChannelsVisual */
+export const SalesChannelsVisual = LeadChannelsVisual;

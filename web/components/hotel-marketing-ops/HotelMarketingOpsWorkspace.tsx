@@ -98,7 +98,7 @@ export async function HotelMarketingOpsWorkspace({
     const access = await hotelMarketingOpsAccessFor(user);
     return (
       <div className="b2b-page hmo-ops-page">
-        <PageHeader eyebrow={eyebrow} title={title} description={DESCRIPTIONS[section]} />
+        <PageHeader eyebrow={eyebrow} title={title} description={DESCRIPTIONS[section]} iconHref="/dashboard" />
         <HotelMarketingOpsSettingsPanel rows={rows} staff={staff} canManage={access.canManageSettings} settings={settings} />
       </div>
     );
@@ -108,7 +108,7 @@ export async function HotelMarketingOpsWorkspace({
     const { entries, settings } = await listHmoAudit(user);
     return (
       <div className="b2b-page hmo-ops-page hmo-ops">
-        <PageHeader eyebrow={eyebrow} title={title} description={DESCRIPTIONS[section]} />
+        <PageHeader eyebrow={eyebrow} title={title} description={DESCRIPTIONS[section]} iconHref="/dashboard" />
         <div className="crm-pipe-table-wrap b2b-table-wrap">
           {entries.length === 0 ? (
             <p className="crm-pipe-table-empty">ยังไม่มีประวัติ / No audit entries yet — entries are written when records are created, updated, approved, or archived.</p>
@@ -153,9 +153,9 @@ export async function HotelMarketingOpsWorkspace({
 
   const sectionChrome =
     section === "overview" && !department ? (
-      <OverviewHero variant="compact" eyebrow={eyebrow} title={title} description={description} label={title} />
+      <OverviewHero variant="compact" eyebrow={eyebrow} title={title} description={description} label={title} iconHref="/dashboard" />
     ) : (
-      <PageHeader eyebrow={eyebrow} title={title} description={description} />
+      <PageHeader eyebrow={eyebrow} title={title} description={description} iconHref="/dashboard" />
     );
 
   return (

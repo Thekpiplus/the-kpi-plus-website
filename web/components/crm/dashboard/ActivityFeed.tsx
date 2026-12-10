@@ -1,17 +1,23 @@
 import Link from "next/link";
+import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import type { DashActivity } from "./types";
 
 export function ActivityFeed({ items }: { items: DashActivity[] }) {
   return (
     <section id="dash-activity" className="kpi-dash-a-panel" aria-label="กิจกรรมสำคัญล่าสุด">
       <div className="kpi-dash-a-section-head">
-        <div>
-          <h2>
-            กิจกรรมสำคัญล่าสุด
-            {items.length > 0 ? <span className="kpi-dash-a-count">{items.length}</span> : null}
-          </h2>
-          <p>อัปเดตล่าสุดจากลีดและโมดูลที่เกี่ยวข้อง</p>
-        </div>
+        <CrmSectionHeading
+          title={
+            <>
+              กิจกรรมสำคัญล่าสุด
+              {items.length > 0 ? <span className="kpi-dash-a-count">{items.length}</span> : null}
+            </>
+          }
+          description="อัปเดตล่าสุดจากลีดและโมดูลที่เกี่ยวข้อง"
+          icon="history"
+          tone="sky"
+          href="/dashboard/activities"
+        />
       </div>
       {items.length ? (
         <ul className="kpi-dash-a-activity">

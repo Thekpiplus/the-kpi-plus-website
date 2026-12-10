@@ -26,7 +26,7 @@ import {
   PENDING_REASON_META,
   PENDING_SCOPE_META,
 } from "@/components/crm/leads/lead-pending-types";
-import { NewLeadOpenButton } from "@/components/crm/ui/NewLeadModal";
+import { resolveLeadsViewTab } from "@/components/crm/leads/LeadsViewTabs";
 import { leadArchiveCounts } from "@/lib/crm/archive";
 import { leadOrigin, sourceLabel, type LeadOrigin } from "@/lib/crm/sources";
 import { pipelineData, searchLeads, staffDirectory } from "@/lib/crm/queries";
@@ -322,13 +322,15 @@ export default async function LeadsPage({
       title={pageTitle}
       description={pageDescription}
       meta={pageMeta}
+      viewTab={resolveLeadsViewTab({
+        pendingView,
+        channelView,
+        origin: originParam,
+      })}
       actions={
-        <>
-          <NewLeadOpenButton className="kpi-leads-btn-primary">เพิ่มลีดใหม่</NewLeadOpenButton>
-          <Link href="/dashboard/pipeline" className="kpi-leads-btn-secondary">
-            ดู Pipeline
-          </Link>
-        </>
+        <Link href="/dashboard/pipeline" className="kpi-leads-btn-secondary">
+          ดูขั้นขาย
+        </Link>
       }
     >
       {pendingView ? (

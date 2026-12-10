@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { formatLeadValue } from "@/components/crm/leads/lead-all-types";
 import type {
   PendingReason,
@@ -8,6 +7,7 @@ import type {
   PendingScope,
   PendingScopeStat,
 } from "@/components/crm/leads/lead-pending-types";
+import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import "./lead-pending-a.css";
 
 function ReasonIcon({ tone }: { tone: PendingReasonStat["tone"] }) {
@@ -65,34 +65,18 @@ export function LeadPendingRail({
   onReason: (next: PendingReason | "") => void;
 }) {
   const pendingTotal = scopes.find((item) => item.id === scope)?.count ?? 0;
-  const tagTotal = reasons.reduce((sum, item) => sum + item.count, 0);
   const chartMax = Math.max(1, ...reasons.map((item) => item.count));
-
-  const donutStyle = useMemo(() => {
-    if (tagTotal <= 0) {
-      return { background: "conic-gradient(#eef1ee 0 100%)" };
-    }
-    let cursor = 0;
-    const parts: string[] = [];
-    for (const item of reasons) {
-      if (item.count <= 0) continue;
-      const start = cursor;
-      const end = cursor + (item.count / tagTotal) * 100;
-      parts.push(`${item.fill} ${start}% ${end}%`);
-      cursor = end;
-    }
-    if (cursor < 100) parts.push(`#eef1ee ${cursor}% 100%`);
-    return { background: `conic-gradient(${parts.join(", ")})` };
-  }, [reasons, tagTotal]);
 
   return (
     <section className="kpi-lead-pd" aria-label="แยกตามสาเหตุที่ยังปิดไม่ได้">
       <div className="kpi-lead-pd-head">
-        <h2>แยกตามสาเหตุที่ยังปิดไม่ได้</h2>
-        <p>
-          กราฟเปรียบเทียบสาเหตุจากงานค้าง {pendingTotal} รายการ · แต่ละสีแยกชัด · คลิกเพื่อกรอง
-          (หนึ่งลีดอาจอยู่ในหลายสาเหตุ)
-        </p>
+        <CrmSectionHeading
+          title="แยกตามสาเหตุที่ยังปิดไม่ได้"
+          description={`แท่งและการ์ดจากงานค้าง ${pendingTotal} รายการ · คลิกเพื่อกรอง · หนึ่งลีดอาจอยู่ในหลายสาเหตุ`}
+          icon="check"
+          tone="brand"
+          href="/dashboard/leads?view=pending"
+        />
       </div>
 
       <div className="kpi-lead-pd-scopes" role="group" aria-label="ขอบเขตช่องทาง">
@@ -109,128 +93,44 @@ export function LeadPendingRail({
         ))}
       </div>
 
-      <div className="kpi-lead-pd-visual">
-        <div className="kpi-lead-pd-donut-wrap">
-          <div
-            className="kpi-lead-pd-donut"
-            style={donutStyle}
-            role="img"
-            aria-label={`สัดส่วนการติดป้ายสาเหตุจากงานค้าง ${pendingTotal} รายการ (นับซ้อนได้)`}
-          >
-            <div className="kpi-lead-pd-donut-hole">
-              <strong className="num">{pendingTotal}</strong>
-              <span>งานค้าง</span>
-            </div>
-          </div>
-          <ul className="kpi-lead-pd-legend">
-            {reasons.map((item) => (
-              <li key={item.id} style={{ ["--pd-fill" as string]: item.fill }}>
-                <i aria-hidden="true" />
-                <span>{item.label}</span>
-                <em className="num">{item.share}%</em>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="kpi-lead-pd-chart" role="list" aria-label="กราฟแท่งจำนวนลีดตามสาเหตุ">
-          {reasons.map((item, index) => {
-            const active = reason === item.id;
-            const barWidth =
-              item.count > 0 ? Math.max(8, Math.round((item.count / chartMax) * 100)) : 0;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="listitem"
-                className={`kpi-lead-pd-chart-row${active ? " is-active" : ""}${item.count === 0 ? " is-empty" : ""}`}
-                style={{ ["--pd-fill" as string]: item.fill }}
-                title={`${item.label}: ${item.count} รายการ (${item.share}% ของงานค้าง) · ${formatLeadValue(item.value)}`}
-                aria-label={`${item.label} ${item.count} รายการ คิดเป็น ${item.share} เปอร์เซ็นต์ของงานค้าง มูลค่า ${formatLeadValue(item.value)}`}
-                aria-pressed={active}
-                onClick={() => onReason(active ? "" : item.id)}
-              >
-                <span className="kpi-lead-pd-chart-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="kpi-lead-pd-chart-label">{item.label}</span>
-                <span className="kpi-lead-pd-chart-track" aria-hidden="true">
-                  <span className="kpi-lead-pd-chart-bar" style={{ width: `${barWidth}%` }} />
-                </span>
-                <span className="kpi-lead-pd-chart-meta" aria-hidden="true">
-                  <strong className="num">{item.count}</strong>
-                  <em className="num">{item.share}%</em>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="kpi-lead-pd-scroll">
-        <div className="kpi-lead-pd-reasons" role="list">
-          {reasons.map((item) => {
-            const active = reason === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="listitem"
-                className={`kpi-lead-pd-reason is-${item.tone}${active ? " is-active" : ""}`}
-                style={{ ["--pd-fill" as string]: item.fill }}
-                aria-pressed={active}
-                onClick={() => onReason(active ? "" : item.id)}
-              >
-                <div className="kpi-lead-pd-reason-top">
-                  <span className="kpi-lead-pd-reason-icon">
-                    <ReasonIcon tone={item.tone} />
-                  </span>
-                </div>
-                <p className="kpi-lead-pd-reason-label">{item.label}</p>
-                <strong className="kpi-lead-pd-reason-value num">{item.count}</strong>
-                <p className="kpi-lead-pd-reason-meta">
-                  มูลค่ารวม <strong className="num">{formatLeadValue(item.value)}</strong>
-                  <br />
-                  คิดเป็น {item.share}% ของงานค้าง
-                </p>
-                <div className="kpi-lead-pd-reason-spark" aria-hidden="true">
-                  <i
-                    style={{
-                      width: `${item.count > 0 ? Math.max(8, Math.round((item.count / chartMax) * 100)) : 0}%`,
-                    }}
-                  />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="kpi-lead-pd-chips" role="list" aria-label="สาเหตุแบบชิป">
-        {reasons.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="listitem"
-            className={`kpi-lead-pd-chip${reason === item.id ? " is-active" : ""}`}
-            style={{ ["--pd-fill" as string]: item.fill }}
-            aria-label={`${item.label} ${item.count} รายการ คิดเป็น ${item.share} เปอร์เซ็นต์ของงานค้าง`}
-            aria-pressed={reason === item.id}
-            onClick={() => onReason(reason === item.id ? "" : item.id)}
-          >
-            <i aria-hidden="true" />
-            {item.label}{" "}
-            <strong className="num" aria-hidden="true">
-              {item.count}
-              <em>{item.share}%</em>
-            </strong>
-          </button>
-        ))}
+      <div className="kpi-lead-pd-chart" role="list" aria-label="กราฟแท่งจำนวนลีดตามสาเหตุ">
+        {reasons.map((item, index) => {
+          const active = reason === item.id;
+          const barWidth =
+            item.count > 0 ? Math.max(8, Math.round((item.count / chartMax) * 100)) : 0;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="listitem"
+              className={`kpi-lead-pd-chart-row${active ? " is-active" : ""}${item.count === 0 ? " is-empty" : ""}`}
+              style={{ ["--pd-fill" as string]: item.fill }}
+              title={`${item.label}: ${item.count} รายการ (${item.share}% ของงานค้าง) · ${formatLeadValue(item.value)}`}
+              aria-label={`${item.label} ${item.count} รายการ คิดเป็น ${item.share} เปอร์เซ็นต์ของงานค้าง มูลค่า ${formatLeadValue(item.value)}`}
+              aria-pressed={active}
+              onClick={() => onReason(active ? "" : item.id)}
+            >
+              <span className="kpi-lead-pd-chart-index" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="kpi-lead-pd-reason-icon is-inline" aria-hidden="true">
+                <ReasonIcon tone={item.tone} />
+              </span>
+              <span className="kpi-lead-pd-chart-label">{item.label}</span>
+              <span className="kpi-lead-pd-chart-track" aria-hidden="true">
+                <span className="kpi-lead-pd-chart-bar" style={{ width: `${barWidth}%` }} />
+              </span>
+              <span className="kpi-lead-pd-chart-meta">
+                <strong className="num">{item.count}</strong>
+                <em className="num">{item.share}% · {formatLeadValue(item.value)}</em>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <p className="kpi-lead-pd-footnote">
-        หมายเหตุ: โดนัทแสดงน้ำหนักการติดป้ายสาเหตุ (นับซ้อนได้) · % บนแท่ง/การ์ดเทียบกับจำนวนงานค้างจริง ·
-        ตัวเลขรวมกันจึงอาจเกิน 100%
+        % เทียบกับจำนวนงานค้าง · หนึ่งลีดอาจอยู่ในหลายสาเหตุ จึงรวมกันเกิน 100% ได้
       </p>
     </section>
   );

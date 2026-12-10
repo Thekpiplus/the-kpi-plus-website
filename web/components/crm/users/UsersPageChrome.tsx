@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CrmPageHeading } from "@/components/crm/ui/CrmHeading";
 import "./users-a.css";
 
 export function UsersPageChrome({
@@ -22,10 +23,14 @@ export function UsersPageChrome({
           <span>ผู้ใช้งาน</span>
         </nav>
         <div className="kpi-users-hero-row">
-          <div>
-            <h1 className="kpi-users-title">{title}</h1>
-            <p className="kpi-users-desc">{description}</p>
-          </div>
+          <CrmPageHeading
+            title={title}
+            description={description}
+            icon="users"
+            href="/dashboard/users"
+            titleClassName="kpi-users-title"
+            descriptionClassName="kpi-users-desc"
+          />
           {actions ? <div className="kpi-users-hero-actions">{actions}</div> : null}
         </div>
       </header>

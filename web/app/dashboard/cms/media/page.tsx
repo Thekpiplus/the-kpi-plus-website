@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MediaThumbnailGrid } from "@/components/cms/MediaThumbnailGrid";
 import { UploadMediaButton } from "@/components/cms/UploadMediaModal";
+import { CrmPageHeading } from "@/components/crm/ui/CrmHeading";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
 import { listMedia } from "@/lib/cms/queries";
 
@@ -96,13 +97,18 @@ export default async function CmsMediaPage({
       <header className="crm-cms-overview-head">
         <div>
           <p className="crm-cms-overview-kicker">Content Management</p>
-          <h1 className="crm-cms-overview-title">คลังสื่อ</h1>
-          <p className="crm-cms-overview-desc">
-            อัปโหลด ดูตัวอย่าง และคัดลอกพาธไฟล์สำหรับใช้ในหน้าเว็บ — รวม {media.length} ไฟล์
-            {imageCount > 0 || documentCount > 0
-              ? ` · รูป ${imageCount}${documentCount > 0 ? ` · เอกสาร ${documentCount}` : ""}`
-              : ""}
-          </p>
+          <CrmPageHeading
+            title="คลังสื่อ"
+            description={`อัปโหลด ดูตัวอย่าง และคัดลอกพาธไฟล์สำหรับใช้ในหน้าเว็บ — รวม ${media.length} ไฟล์${
+              imageCount > 0 || documentCount > 0
+                ? ` · รูป ${imageCount}${documentCount > 0 ? ` · เอกสาร ${documentCount}` : ""}`
+                : ""
+            }`}
+            icon="media"
+            href="/dashboard/cms/media"
+            titleClassName="crm-cms-overview-title"
+            descriptionClassName="crm-cms-overview-desc"
+          />
         </div>
         <div className="crm-cms-overview-head-actions">
           <UploadMediaButton autoOpen={params.new === "1"} />

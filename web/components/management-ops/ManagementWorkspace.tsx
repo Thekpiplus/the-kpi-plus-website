@@ -33,9 +33,9 @@ function ManagementSectionChrome({ section }: { section: MgmtSection }) {
   const title = MGMT_SECTION_LABEL[section];
   const description = DESCRIPTIONS[section];
   if (section === "overview") {
-    return <OverviewHero variant="compact" eyebrow={eyebrow} title={title} description={description} label={title} />;
+    return <OverviewHero variant="compact" eyebrow={eyebrow} title={title} description={description} label={title} iconHref="/dashboard" />;
   }
-  return <PageHeader eyebrow={eyebrow} title={title} description={description} />;
+  return <PageHeader eyebrow={eyebrow} title={title} description={description} iconHref="/dashboard" />;
 }
 
 export async function ManagementWorkspace({

@@ -72,6 +72,8 @@ export default async function PipelinePage({
         businessName: lead.businessName || "",
         source: lead.source,
         sourceLabel: sourceLabel(lead.source),
+        ownerId: lead.ownerId ?? null,
+        ownerName: lead.ownerName?.trim() || "ยังไม่มอบหมาย",
         estimatedValue: lead.estimatedValue,
         nextActivityAt: nextIso,
         updatedAt: updatedIso,
@@ -100,7 +102,7 @@ export default async function PipelinePage({
   return (
     <LeadsPageChrome
       heroVariant="pipeline"
-      title="Pipeline"
+      title="ขั้นขาย"
       description="ติดตามดีลตามขั้นขาย ย้ายขั้น และปิดการขายได้ในหน้าเดียว"
       meta={`${openDeals.length} ดีลเปิด · มูลค่ารวม ${formatBaht(openValue)} · ${riskCount} ดีลเสี่ยง`}
       notice={notice}

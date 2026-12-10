@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CmsPageOnlineToggle } from "@/components/crm/ui/CmsPageOnlineToggle";
 import { CmsPageRowActions } from "@/components/crm/ui/CmsPageRowActions";
+import { CrmPageHeading } from "@/components/crm/ui/CrmHeading";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
 import { SitePageDeleteButton } from "@/components/crm/ui/SitePageDeleteButton";
 import { formatCmsDateCompact, loadWebsitePageRows, statusLabel } from "@/lib/cms/page-rows";
@@ -54,8 +55,14 @@ export default async function CmsWebsitePagesPage({
       <header className="crm-cms-overview-head">
         <div>
           <p className="crm-cms-overview-kicker">Content Management</p>
-          <h1 className="crm-cms-overview-title">หน้าเว็บไซต์</h1>
-          <p className="crm-cms-overview-desc">ค้นหา แก้ไข และควบคุมการแสดงผลหน้าเว็บจาก CMS</p>
+          <CrmPageHeading
+            title="หน้าเว็บไซต์"
+            description="ค้นหา แก้ไข และควบคุมการแสดงผลหน้าเว็บจาก CMS"
+            icon="pages"
+            href="/dashboard/cms/pages"
+            titleClassName="crm-cms-overview-title"
+            descriptionClassName="crm-cms-overview-desc"
+          />
         </div>
         <div className="crm-cms-overview-head-actions">
           <Link href="/dashboard/cms/pages/new" className="kpi-button">

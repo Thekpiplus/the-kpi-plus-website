@@ -101,11 +101,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
 }
 
-.kpi-lead-all-panel-head > div:first-child {
+.kpi-lead-all-panel-head .crm-section-heading {
   flex: 1 1 12rem;
   min-width: 0;
 }
@@ -116,10 +116,94 @@
   font-weight: 600;
 }
 
-.kpi-lead-all-panel-head p {
+.kpi-lead-all-panel-head p,
+.kpi-lead-all-panel-head .crm-section-heading-copy p {
   margin: 0.25rem 0 0;
   color: var(--kpi-a-muted);
   font-size: 0.9375rem;
+}
+
+.kpi-lead-all-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--kpi-a-border);
+  border-radius: 14px;
+  background: var(--kpi-a-subtle);
+}
+
+.kpi-lead-all-active-filters-label {
+  color: var(--kpi-a-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.kpi-lead-all-active-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi-lead-all-active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 18rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--kpi-a-brand) 35%, var(--kpi-a-border));
+  border-radius: 999px;
+  background: #fff;
+  color: var(--kpi-a-brand-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kpi-lead-all-active-filter-chip span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpi-lead-all-active-filter-chip:hover {
+  background: var(--kpi-a-brand-soft);
+}
+
+.kpi-lead-all-active-filters-clear {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--kpi-a-rose);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.kpi-lead-all-active-filters-count {
+  color: var(--kpi-a-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-lead-all-phone {
+  color: var(--kpi-a-sky);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.kpi-lead-all-phone:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .kpi-lead-all-search {

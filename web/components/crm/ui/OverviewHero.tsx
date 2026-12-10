@@ -1,4 +1,10 @@
 import type { ReactNode } from "react";
+import {
+  CrmHeadingIcon,
+  resolveHeadingIcon,
+  type CrmHeadingIconName,
+  type CrmHeadingTone,
+} from "@/components/crm/ui/CrmHeading";
 
 export type OverviewHeroVariant = "dashboard" | "welcome" | "compact";
 
@@ -12,6 +18,9 @@ type OverviewHeroProps = {
   aside?: ReactNode;
   /** Accessible name for the hero region */
   label?: string;
+  icon?: CrmHeadingIconName;
+  iconTone?: CrmHeadingTone;
+  iconHref?: string;
 };
 
 /**
@@ -27,11 +36,16 @@ export function OverviewHero({
   actions,
   aside,
   label,
+  icon,
+  iconTone = "brand",
+  iconHref = "/dashboard",
 }: OverviewHeroProps) {
   const classes = ["crm-hero", `crm-hero-${variant}`];
   if (aside) classes.push("has-aside");
   /** Welcome without metrics card: park actions on the right to fill empty space. */
   const actionsEnd = variant === "welcome" && !aside && Boolean(actions);
+  const titleText = typeof title === "string" ? title : label || "";
+  const iconName = icon || resolveHeadingIcon(`${eyebrow ?? ""} ${titleText}`.trim(), iconHref);
 
   return (
     <section className={classes.join(" ")} aria-label={label}>
@@ -42,7 +56,10 @@ export function OverviewHero({
             {badge}
           </div>
         ) : null}
-        <h1 className="crm-hero-title">{title}</h1>
+        <div className="crm-hero-title-row">
+          <CrmHeadingIcon name={iconName} tone={iconTone} size="lg" />
+          <h1 className="crm-hero-title">{title}</h1>
+        </div>
         {description ? <p className="crm-hero-lead">{description}</p> : null}
         {actions && !actionsEnd ? <div className="crm-hero-actions">{actions}</div> : null}
       </div>

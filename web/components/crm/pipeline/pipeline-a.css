@@ -148,10 +148,106 @@
   font-weight: 700;
 }
 
-.kpi-pipe-section-head p {
+.kpi-pipe-section-head p,
+.kpi-pipe-section-head .crm-section-heading-copy p {
   margin: 0.25rem 0 0;
   color: var(--kpi-a-muted);
   font-size: 0.9375rem;
+}
+
+.kpi-pipe-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--kpi-a-border);
+  border-radius: 14px;
+  background: var(--kpi-a-subtle);
+}
+
+.kpi-pipe-filters-label {
+  color: var(--kpi-a-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.kpi-pipe-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi-pipe-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 18rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--kpi-a-brand) 35%, var(--kpi-a-border));
+  border-radius: 999px;
+  background: #fff;
+  color: var(--kpi-a-brand-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kpi-pipe-filter-chip span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpi-pipe-filter-chip:hover {
+  background: var(--kpi-a-brand-soft);
+}
+
+.kpi-pipe-filters-clear {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--kpi-a-rose);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.kpi-pipe-filters-count {
+  color: var(--kpi-a-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-pipe-board-hint {
+  margin: 0;
+  color: var(--kpi-a-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.kpi-pipe-col.is-drop-target {
+  outline: 2px solid color-mix(in srgb, var(--kpi-a-brand) 70%, #fff);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--kpi-a-brand) 8%, #fff);
+}
+
+.kpi-pipe-card.is-dragging {
+  opacity: 0.55;
+}
+
+.kpi-pipe-lost-box.is-pending {
+  outline: 2px solid color-mix(in srgb, var(--kpi-a-rose) 55%, #fff);
+  outline-offset: 2px;
+  background: var(--kpi-a-rose-soft);
 }
 
 .kpi-pipe-flow .num {
@@ -593,11 +689,15 @@
 }
 
 .kpi-pipe-table col.is-contact {
-  width: 22%;
+  width: 18%;
 }
 
 .kpi-pipe-table col.is-stage {
-  width: 14%;
+  width: 12%;
+}
+
+.kpi-pipe-table col.is-owner {
+  width: 12%;
 }
 
 .kpi-pipe-table col.is-num {
@@ -605,15 +705,21 @@
 }
 
 .kpi-pipe-table col.is-chance {
-  width: 15%;
+  width: 12%;
 }
 
 .kpi-pipe-table col.is-when {
-  width: 23%;
+  width: 18%;
 }
 
 .kpi-pipe-table col.is-actions {
-  width: 15%;
+  width: 12%;
+}
+
+.kpi-pipe-table th.is-owner,
+.kpi-pipe-table td.is-owner {
+  color: var(--kpi-a-muted);
+  font-size: 0.9375rem;
 }
 
 .kpi-pipe-table th.is-contact,

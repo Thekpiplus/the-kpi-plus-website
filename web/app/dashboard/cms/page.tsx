@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CrmPageHeading } from "@/components/crm/ui/CrmHeading";
 import { documentPath } from "@/lib/cms/body";
 import { cmsOverview, countTrashedDocuments, listDocuments, listRecentDocuments } from "@/lib/cms/queries";
 import { formatCmsDate } from "@/lib/cms/page-rows";
@@ -60,10 +61,14 @@ export default async function CmsOverviewPage() {
       <header className="crm-cms-overview-head">
         <div>
           <p className="crm-cms-overview-kicker">Content Management</p>
-          <h1 className="crm-cms-overview-title">ภาพรวมเนื้อหาเว็บไซต์</h1>
-          <p className="crm-cms-overview-desc">
-            สรุปสถานะเนื้อหาจากข้อมูลจริง และทางลัดไปแก้ไขหรือสร้างรายการใหม่
-          </p>
+          <CrmPageHeading
+            title="ภาพรวมเนื้อหาเว็บไซต์"
+            description="สรุปสถานะเนื้อหาจากข้อมูลจริง และทางลัดไปแก้ไขหรือสร้างรายการใหม่"
+            icon="home"
+            href="/dashboard/cms"
+            titleClassName="crm-cms-overview-title"
+            descriptionClassName="crm-cms-overview-desc"
+          />
         </div>
         <div className="crm-cms-overview-head-actions">
           <Link href="/dashboard/cms/pages/new" className="kpi-button">

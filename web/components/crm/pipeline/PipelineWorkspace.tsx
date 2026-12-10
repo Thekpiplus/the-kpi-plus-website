@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useMemo, useState, useTransition } from "react";
+import { Fragment, useMemo, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { changeLeadStage } from "@/lib/crm/actions";
+import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import {
   formatBaht,
   type PipelineBoardView,
@@ -67,6 +68,13 @@ function stageFill(stage: { sortOrder: number; isWon: boolean; isLost: boolean }
   return STAGE_FILL[stageToneClass(stage)] ?? "#94A3B8";
 }
 
+const STAT_LABEL: Record<PipelineStatFilter, string> = {
+  all: "ลีดทั้งหมด",
+  contacting: "กำลังติดต่อ",
+  won: "ปิดได้",
+  valued: "มีมูลค่า",
+};
+
 export function PipelineWorkspace({
   deals: initialDeals,
   stages,
@@ -94,6 +102,9 @@ export function PipelineWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [lostReason, setLostReason] = useState("");
+  const [pendingLostStageId, setPendingLostStageId] = useState<string | null>(null);
+  const [dragDealId, setDragDealId] = useState<string | null>(null);
+  const [dropStageId, setDropStageId] = useState<string | null>(null);
 
   const totals = useMemo(() => {
     const open = initialDeals.filter((d) => !d.isWon && !d.isLost);
@@ -153,7 +164,8 @@ export function PipelineWorkspace({
         return false;
       }
       if (!needle) return true;
-      const hay = `${deal.contactName} ${deal.businessName} ${deal.sourceLabel} ${deal.id}`.toLowerCase();
+      const hay =
+        `${deal.contactName} ${deal.businessName} ${deal.sourceLabel} ${deal.ownerName} ${deal.id}`.toLowerCase();
       return hay.includes(needle);
     });
 
@@ -174,6 +186,10 @@ export function PipelineWorkspace({
     return rows;
   }, [initialDeals, initialRisk, initialSort, initialStageId, initialStat, query]);
 
+  const activeStageName = initialStageId
+    ? stages.find((stage) => stage.id === initialStageId)?.nameTh
+    : null;
+
   function pushState(patch: Partial<{
     view: PipelineBoardView;
     q: string;
@@ -187,13 +203,56 @@ export function PipelineWorkspace({
     router.push(
       hrefPipeline({
         view: patch.view ?? view,
-        q: patch.q ?? query,
+        q: patch.q !== undefined ? patch.q : query,
         stageId: nextStageId || undefined,
         sort: patch.sort ?? initialSort,
         risk: patch.risk ?? initialRisk,
         stat: patch.stat ?? initialStat,
       }),
     );
+  }
+
+  function clearAllFilters() {
+    setQuery("");
+    router.push(
+      hrefPipeline({
+        view,
+        sort: initialSort,
+      }),
+    );
+  }
+
+  const filterChips: { key: string; label: string; clear: () => void }[] = [];
+  if (initialStat !== "all") {
+    filterChips.push({
+      key: "stat",
+      label: `สถิติ: ${STAT_LABEL[initialStat]}`,
+      clear: () => pushState({ stat: "all" }),
+    });
+  }
+  if (initialStageId && activeStageName) {
+    filterChips.push({
+      key: "stage",
+      label: `ขั้น: ${activeStageName}`,
+      clear: () => pushState({ stageId: "" }),
+    });
+  }
+  if (initialRisk) {
+    filterChips.push({
+      key: "risk",
+      label: "เฉพาะดีลเสี่ยง",
+      clear: () => pushState({ risk: false }),
+    });
+  }
+  if (query.trim()) {
+    filterChips.push({
+      key: "q",
+      label: `ค้นหา: ${query.trim()}`,
+      clear: () => {
+        setQuery("");
+        pushState({ q: "" });
+      },
+    });
   }
 
   function nextStageFor(deal: PipelineDeal) {
@@ -216,6 +275,9 @@ export function PipelineWorkspace({
     const stage = stages.find((s) => s.id === stageId);
     if (!stage) return;
     if (stage.isLost && !reason.trim()) {
+      setPendingLostStageId(stageId);
+      setBoardSelected(deal.id);
+      setOpenId(deal.id);
       setError("กรอกเหตุผลสั้น ๆ ก่อนทำเครื่องหมายไม่สำเร็จ");
       return;
     }
@@ -241,6 +303,7 @@ export function PipelineWorkspace({
         setOpenId(null);
         setBoardSelected(null);
         setLostReason("");
+        setPendingLostStageId(null);
         router.refresh();
       } catch {
         setError("ย้ายขั้นไม่สำเร็จ ลองใหม่อีกครั้ง");
@@ -248,13 +311,56 @@ export function PipelineWorkspace({
     });
   }
 
+  function onCardDragStart(event: DragEvent<HTMLElement>, deal: PipelineDeal) {
+    if (deal.isWon || deal.isLost) {
+      event.preventDefault();
+      return;
+    }
+    event.dataTransfer.setData("text/plain", deal.id);
+    event.dataTransfer.effectAllowed = "move";
+    setDragDealId(deal.id);
+  }
+
+  function onCardDragEnd() {
+    setDragDealId(null);
+    setDropStageId(null);
+  }
+
+  function onColumnDragOver(event: DragEvent<HTMLElement>, stageId: string) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    if (dropStageId !== stageId) setDropStageId(stageId);
+  }
+
+  function onColumnDrop(event: DragEvent<HTMLElement>, stage: PipelineStageOption) {
+    event.preventDefault();
+    const dealId = event.dataTransfer.getData("text/plain") || dragDealId;
+    setDragDealId(null);
+    setDropStageId(null);
+    if (!dealId) return;
+    const deal = initialDeals.find((row) => row.id === dealId);
+    if (!deal || deal.stageId === stage.id) return;
+    if (stage.isLost) {
+      setBoardSelected(deal.id);
+      setOpenId(deal.id);
+      setPendingLostStageId(stage.id);
+      setError("วางที่ขั้นไม่สำเร็จแล้ว — กรอกเหตุผลด้านล่างแล้วกดยืนยัน");
+      return;
+    }
+    moveDeal(deal, stage.id);
+  }
+
   const detailDeal =
-    filtered.find((d) => d.id === (view === "kanban" ? boardSelected : openId)) ?? null;
+    filtered.find((d) => d.id === (view === "kanban" ? boardSelected : openId)) ??
+    initialDeals.find((d) => d.id === (view === "kanban" ? boardSelected : openId)) ??
+    null;
 
   function DetailPanel({ deal }: { deal: PipelineDeal }) {
     const next = nextStageFor(deal);
     const won = wonStage();
     const lost = lostStage();
+    const lostTargetId = pendingLostStageId || lost?.id || "";
+
     return (
       <div className="kpi-pipe-detail" role="region" aria-label={`รายละเอียด ${deal.contactName}`}>
         <header className="kpi-pipe-detail-head">
@@ -270,6 +376,9 @@ export function PipelineWorkspace({
             onClick={() => {
               setOpenId(null);
               setBoardSelected(null);
+              setPendingLostStageId(null);
+              setLostReason("");
+              setError(null);
             }}
           >
             ปิดรายละเอียด
@@ -284,6 +393,10 @@ export function PipelineWorkspace({
           <div>
             <dt>โอกาสปิด</dt>
             <dd>{deal.chance}%</dd>
+          </div>
+          <div>
+            <dt>ผู้ดูแล</dt>
+            <dd>{deal.ownerName}</dd>
           </div>
           <div>
             <dt>ติดต่อครั้งถัดไป</dt>
@@ -306,7 +419,13 @@ export function PipelineWorkspace({
           </li>
           <li>
             <strong>ความเสี่ยง</strong>
-            <span>{deal.risk === "high" ? "สูง — เลยกำหนดหรือรอติดต่อ" : deal.risk === "medium" ? "ปานกลาง" : "ต่ำ"}</span>
+            <span>
+              {deal.risk === "high"
+                ? "สูง — เลยกำหนดหรือรอติดต่อในขั้นท้าย"
+                : deal.risk === "medium"
+                  ? "ปานกลาง"
+                  : "ต่ำ"}
+            </span>
           </li>
         </ol>
 
@@ -316,16 +435,18 @@ export function PipelineWorkspace({
               ย้ายไปขั้น
               <select
                 className="kpi-pipe-select"
-                defaultValue={deal.stageId}
+                value={deal.stageId}
                 disabled={pending}
                 onChange={(event) => {
                   const value = event.target.value;
                   if (value === deal.stageId) return;
                   const target = stages.find((s) => s.id === value);
                   if (target?.isLost) {
+                    setPendingLostStageId(value);
                     setError("กรอกเหตุผลด้านล่างแล้วกด «ไม่สำเร็จ»");
                     return;
                   }
+                  setPendingLostStageId(null);
                   moveDeal(deal, value);
                 }}
               >
@@ -360,7 +481,7 @@ export function PipelineWorkspace({
             ) : null}
 
             {lost ? (
-              <div className="kpi-pipe-lost-box">
+              <div className={`kpi-pipe-lost-box${pendingLostStageId ? " is-pending" : ""}`}>
                 <label className="kpi-pipe-field">
                   เหตุผลไม่สำเร็จ
                   <input
@@ -373,7 +494,7 @@ export function PipelineWorkspace({
                   type="button"
                   className="kpi-pipe-btn-rose"
                   disabled={pending}
-                  onClick={() => moveDeal(deal, lost.id, lostReason)}
+                  onClick={() => moveDeal(deal, lostTargetId || lost.id, lostReason)}
                 >
                   ไม่สำเร็จ
                 </button>
@@ -443,8 +564,13 @@ export function PipelineWorkspace({
 
       <section className="kpi-pipe-flow" aria-label="การไหลของดีล">
         <header className="kpi-pipe-section-head">
-          <h2>การไหลของดีล</h2>
-          <p>โดนัทสัดส่วน + กราฟแท่งตามขั้น — คลิกเพื่อกรอง · แต่ละขั้นมีสีเฉพาะ</p>
+          <CrmSectionHeading
+            title="การไหลของดีล"
+            description="โดนัทสัดส่วน + กราฟแท่งตามขั้น — คลิกเพื่อกรอง · แต่ละขั้นมีสีเฉพาะ"
+            icon="layers"
+            tone="brand"
+            href="/dashboard/pipeline"
+          />
         </header>
 
         <div className="kpi-pipe-visual">
@@ -529,7 +655,7 @@ export function PipelineWorkspace({
             onKeyDown={(event) => {
               if (event.key === "Enter") pushState({ q: query });
             }}
-            placeholder="ค้นหาชื่อ โรงแรม รหัส หรือแหล่งที่มา"
+            placeholder="ค้นหาชื่อ โรงแรม ผู้ดูแล รหัส หรือแหล่งที่มา"
           />
           <button type="button" className="kpi-leads-btn-secondary" onClick={() => pushState({ q: query })}>
             ค้นหา
@@ -597,12 +723,38 @@ export function PipelineWorkspace({
         </div>
       </section>
 
+      {filterChips.length > 0 ? (
+        <div className="kpi-pipe-filters" role="region" aria-label="ตัวกรองที่ใช้อยู่">
+          <span className="kpi-pipe-filters-label">กำลังกรอง</span>
+          <ul className="kpi-pipe-filter-chips">
+            {filterChips.map((chip) => (
+              <li key={chip.key}>
+                <button type="button" className="kpi-pipe-filter-chip" onClick={chip.clear}>
+                  <span>{chip.label}</span>
+                  <span aria-hidden="true">×</span>
+                  <span className="sr-only">ลบตัวกรองนี้</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="kpi-pipe-filters-clear" onClick={clearAllFilters}>
+            ล้างทั้งหมด
+          </button>
+          <span className="kpi-pipe-filters-count">{filtered.length} รายการ</span>
+        </div>
+      ) : null}
+
       {view === "table" ? (
         <section className="kpi-pipe-table-panel" aria-label="ตารางดีล">
           {filtered.length === 0 ? (
             <div className="kpi-pipe-empty">
               <h3>ไม่พบดีลตามเงื่อนไข</h3>
               <p>ลองล้างตัวกรอง หรือเพิ่มลีดใหม่</p>
+              {filterChips.length > 0 ? (
+                <button type="button" className="kpi-leads-btn-secondary" onClick={clearAllFilters}>
+                  ล้างตัวกรอง
+                </button>
+              ) : null}
             </div>
           ) : (
             <div className="kpi-pipe-table-wrap">
@@ -611,6 +763,7 @@ export function PipelineWorkspace({
                 <colgroup>
                   <col className="is-contact" />
                   <col className="is-stage" />
+                  <col className="is-owner" />
                   <col className="is-num" />
                   <col className="is-chance" />
                   <col className="is-when" />
@@ -623,6 +776,9 @@ export function PipelineWorkspace({
                     </th>
                     <th scope="col" className="is-stage">
                       ขั้นตอนนี้
+                    </th>
+                    <th scope="col" className="is-owner">
+                      ผู้ดูแล
                     </th>
                     <th scope="col" className="is-num">
                       มูลค่า
@@ -651,6 +807,9 @@ export function PipelineWorkspace({
                           <td data-label="ขั้นตอนนี้" className="is-stage">
                             <span className="kpi-pipe-stage-pill">{deal.stageName}</span>
                           </td>
+                          <td data-label="ผู้ดูแล" className="is-owner">
+                            {deal.ownerName}
+                          </td>
                           <td data-label="มูลค่า" className="is-num">
                             {formatBaht(deal.estimatedValue)}
                           </td>
@@ -666,7 +825,10 @@ export function PipelineWorkspace({
                               type="button"
                               className={`kpi-pipe-manage-btn${open ? " is-open" : ""}`}
                               aria-expanded={open}
-                              onClick={() => setOpenId(open ? null : deal.id)}
+                              onClick={() => {
+                                setPendingLostStageId(null);
+                                setOpenId(open ? null : deal.id);
+                              }}
                             >
                               {open ? "ปิด" : "จัดการ"}
                             </button>
@@ -674,7 +836,7 @@ export function PipelineWorkspace({
                         </tr>
                         {open ? (
                           <tr className="kpi-pipe-detail-row">
-                            <td colSpan={6}>
+                            <td colSpan={7}>
                               <DetailPanel deal={deal} />
                             </td>
                           </tr>
@@ -689,11 +851,21 @@ export function PipelineWorkspace({
         </section>
       ) : (
         <section className="kpi-pipe-board-panel" aria-label="บอร์ด Pipeline">
+          <p className="kpi-pipe-board-hint">ลากการ์ดไปยังคอลัมน์ขั้นอื่นเพื่อย้ายขั้น · ขั้นไม่สำเร็จต้องกรอกเหตุผล</p>
           <div className="kpi-pipe-board">
             {stages.map((stage) => {
               const cards = filtered.filter((d) => d.stageId === stage.id);
               return (
-                <section key={stage.id} className="kpi-pipe-col" aria-label={stage.nameTh}>
+                <section
+                  key={stage.id}
+                  className={`kpi-pipe-col${dropStageId === stage.id ? " is-drop-target" : ""}`}
+                  aria-label={stage.nameTh}
+                  onDragOver={(event) => onColumnDragOver(event, stage.id)}
+                  onDragLeave={() => {
+                    if (dropStageId === stage.id) setDropStageId(null);
+                  }}
+                  onDrop={(event) => onColumnDrop(event, stage)}
+                >
                   <header className="kpi-pipe-col-head">
                     <h3>{stage.nameTh}</h3>
                     <strong>{cards.length}</strong>
@@ -705,10 +877,14 @@ export function PipelineWorkspace({
                       cards.map((deal) => {
                         const next = nextStageFor(deal);
                         const selected = boardSelected === deal.id;
+                        const dragging = dragDealId === deal.id;
                         return (
                           <article
                             key={deal.id}
-                            className={`kpi-pipe-card${selected ? " is-selected" : ""}${deal.risk === "high" ? " is-risk" : ""}`}
+                            className={`kpi-pipe-card${selected ? " is-selected" : ""}${deal.risk === "high" ? " is-risk" : ""}${dragging ? " is-dragging" : ""}`}
+                            draggable={!deal.isWon && !deal.isLost}
+                            onDragStart={(event) => onCardDragStart(event, deal)}
+                            onDragEnd={onCardDragEnd}
                           >
                             <button
                               type="button"
@@ -720,6 +896,7 @@ export function PipelineWorkspace({
                               <span>
                                 {formatBaht(deal.estimatedValue)} · โอกาส {deal.chance}%
                               </span>
+                              <span>ดูแลโดย {deal.ownerName}</span>
                               <span>นัด {formatWhen(deal.nextActivityAt)}</span>
                             </button>
                             <div className="kpi-pipe-card-actions">

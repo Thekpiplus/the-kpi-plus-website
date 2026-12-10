@@ -74,23 +74,6 @@
     padding: 1rem 1.05rem 1.1rem;
   }
 
-  .kpi-dash-a-hero-mark {
-    right: 0.85rem;
-    top: 0.85rem;
-    width: 2.65rem;
-    height: 2.65rem;
-    border-radius: 0.85rem;
-  }
-
-  .kpi-dash-a-hero-mark svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  .kpi-dash-a-hero-meta {
-    padding-right: 3rem;
-  }
-
   .kpi-dash-a-hero-date {
     max-width: 100%;
   }
@@ -174,23 +157,6 @@
   pointer-events: none;
 }
 
-.kpi-dash-a-hero-mark {
-  position: absolute;
-  right: 1.1rem;
-  top: 1.1rem;
-  z-index: 0;
-  display: grid;
-  place-items: center;
-  width: 3.15rem;
-  height: 3.15rem;
-  border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.28);
-  color: var(--kpi-a-brand-ink);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(6px);
-  pointer-events: none;
-}
-
 .kpi-dash-a-hero-meta {
   position: relative;
   z-index: 1;
@@ -198,7 +164,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  padding-right: 3.5rem;
+}
+
+.kpi-dash-a-hero-title-row {
+  position: relative;
+  z-index: 1;
+  align-items: center;
 }
 
 .kpi-dash-a-hero-kicker {
@@ -347,17 +318,6 @@
   gap: 0.55rem;
 }
 
-.kpi-dash-a-summary-icon {
-  display: grid;
-  place-items: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--kpi-a-brand) 22%, #fff);
-  color: var(--kpi-a-brand-ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kpi-a-brand) 35%, transparent);
-}
-
 .kpi-dash-a-summary-label {
   margin: 0;
   color: var(--kpi-a-muted);
@@ -450,13 +410,6 @@
 
 .kpi-dash-a-summary-cell.is-sky .kpi-dash-a-summary-cell-value {
   color: #0284c7;
-}
-
-html[data-crm-theme="dark"] .kpi-dash-a-summary-icon,
-.crm-shell[data-theme="dark"] .kpi-dash-a-summary-icon {
-  background: color-mix(in srgb, var(--kpi-a-brand) 28%, transparent);
-  color: var(--kpi-a-brand);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kpi-a-brand) 40%, transparent);
 }
 
 html[data-crm-theme="dark"] .kpi-dash-a-summary-cell,
@@ -726,9 +679,14 @@ html[data-crm-theme="dark"] .kpi-dash-a-kpi-card.is-neutral,
 .kpi-dash-a-section-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.kpi-dash-a-section-head .crm-section-heading {
+  flex: 1;
+  min-width: min(100%, 16rem);
 }
 
 .kpi-dash-a-section-head h2 {
@@ -909,11 +867,6 @@ html[data-crm-theme="dark"] .kpi-dash-a-task.is-low,
 
   .kpi-dash-a-task-aside .kpi-dash-a-btn {
     justify-self: end;
-  }
-
-  .kpi-dash-a-hero-mark {
-    width: 2.35rem;
-    height: 2.35rem;
   }
 
   .kpi-dash-a-hero-date {
