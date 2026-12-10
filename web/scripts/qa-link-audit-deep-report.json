@@ -1,0 +1,58 @@
+{
+  "base": "https://thekpiplus.com",
+  "checkedAt": "2026-12-08T04:45:55.941Z",
+  "summary": {
+    "routes": 177,
+    "pageFails": 0,
+    "linkFails": 3,
+    "doubleLocale": 6,
+    "missingAnchors": 0,
+    "externalFails": 2
+  },
+  "pageFails": [],
+  "linkFails": [
+    {
+      "from": "/en/solutions",
+      "href": "https://thekpiplus.com/en/en",
+      "status": 404,
+      "sample": "/en/en#audit"
+    },
+    {
+      "from": "/ru/solutions",
+      "href": "https://thekpiplus.com/ru/ru",
+      "status": 404,
+      "sample": "/ru/ru#audit"
+    },
+    {
+      "from": "/zh/solutions",
+      "href": "https://thekpiplus.com/zh/zh",
+      "status": 404,
+      "sample": "/zh/zh#audit"
+    }
+  ],
+  "doubleLocale": [
+    {
+      "from": "/en/solutions",
+      "href": "/en/en#audit"
+    },
+    {
+      "from": "/ru/solutions",
+      "href": "/ru/ru#audit"
+    },
+    {
+      "from": "/zh/solutions",
+      "href": "/zh/zh#audit"
+    }
+  ],
+  "missingAnchors": [],
+  "externalFails": [
+    {
+      "href": "https://fonts.gstatic.com",
+      "status": 404
+    },
+    {
+      "href": "https://fonts.googleapis.com",
+      "status": 404
+    }
+  ]
+}

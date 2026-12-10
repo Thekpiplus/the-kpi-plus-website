@@ -1,0 +1,23 @@
+{
+  "base": "https://thekpiplus.com",
+  "checkedAt": "2026-12-08T04:36:37.393Z",
+  "manifestRoutes": 177,
+  "manifestFailures": [],
+  "brokenLinks": [
+    {
+      "type": "internal-link",
+      "from": "/en/solutions",
+      "href": "https://thekpiplus.com/en/en#audit",
+      "status": 404
+    }
+  ],
+  "missingAnchors": [],
+  "redirects": [],
+  "soft": [],
+  "summary": {
+    "manifestFail": 0,
+    "broken": 1,
+    "missingAnchors": 0,
+    "redirectsNoted": 0
+  }
+}
