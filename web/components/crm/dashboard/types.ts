@@ -10,6 +10,7 @@ export type DashKpi = {
 };
 
 export type DashTask = {
+  id: string;
   title: string;
   meta: string;
   priority: "urgent" | "medium" | "low";
@@ -17,7 +18,9 @@ export type DashTask = {
 };
 
 export type DashActivity = {
+  id: string;
   title: string;
   meta: string;
-  tone: "leads" | "partners" | "reservations" | "b2b" | "users" | "cms";
+  tone: "leads" | "partners" | "reservations" | "b2b" | "users" | "cms" | "training" | "solutions";
+  href?: string;
 };

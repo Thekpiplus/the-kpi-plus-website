@@ -10,22 +10,32 @@ const PRIORITY_LABEL = {
 
 export function TaskQueue({
   tasks,
+  totalCount,
   headerAction,
   emptyAction,
 }: {
   tasks: DashTask[];
+  /** Full open-task count (may be higher than tasks.length when truncated). */
+  totalCount?: number;
   headerAction?: ReactNode;
   emptyAction?: ReactNode;
 }) {
+  const badgeCount = totalCount ?? tasks.length;
+
   return (
-    <section className="kpi-dash-a-panel" aria-label="งานที่ต้องดำเนินการ">
+    <section id="dash-tasks" className="kpi-dash-a-panel" aria-label="งานที่ต้องดำเนินการ">
       <div className="kpi-dash-a-section-head">
         <div>
           <h2>
             งานที่ต้องดำเนินการ
-            {tasks.length > 0 ? <span className="kpi-dash-a-count">{tasks.length}</span> : null}
+            {badgeCount > 0 ? <span className="kpi-dash-a-count">{badgeCount}</span> : null}
           </h2>
-          <p>เรียงตามความเร่งด่วนจากคิวงานจริงในระบบ</p>
+          <p>
+            เรียงตามความเร่งด่วนจากคิวงานจริงในระบบ
+            {totalCount != null && totalCount > tasks.length
+              ? ` · แสดง ${tasks.length} จาก ${totalCount}`
+              : null}
+          </p>
         </div>
         {headerAction}
       </div>
@@ -33,8 +43,7 @@ export function TaskQueue({
       {tasks.length ? (
         <ul className="kpi-dash-a-tasks">
           {tasks.map((task) => (
-            <li key={`${task.href}-${task.title}`} className="kpi-dash-a-task">
-              <span className={`kpi-dash-a-task-mark is-${task.priority}`} aria-hidden="true" />
+            <li key={task.id} className={`kpi-dash-a-task is-${task.priority}`}>
               <span>
                 <strong>{task.title}</strong>
                 <em>{task.meta}</em>

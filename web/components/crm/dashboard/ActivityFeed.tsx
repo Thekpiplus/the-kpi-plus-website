@@ -1,25 +1,42 @@
+import Link from "next/link";
 import type { DashActivity } from "./types";
 
 export function ActivityFeed({ items }: { items: DashActivity[] }) {
   return (
-    <section className="kpi-dash-a-panel" aria-label="กิจกรรมสำคัญล่าสุด">
+    <section id="dash-activity" className="kpi-dash-a-panel" aria-label="กิจกรรมสำคัญล่าสุด">
       <div className="kpi-dash-a-section-head">
         <div>
-          <h2>กิจกรรมสำคัญล่าสุด</h2>
-          <p>สรุปสถานะจากข้อมูลที่มีตอนนี้ — ไม่ใช่รายการที่ต้องทำทันที</p>
+          <h2>
+            กิจกรรมสำคัญล่าสุด
+            {items.length > 0 ? <span className="kpi-dash-a-count">{items.length}</span> : null}
+          </h2>
+          <p>อัปเดตล่าสุดจากลีดและโมดูลที่เกี่ยวข้อง</p>
         </div>
       </div>
       {items.length ? (
         <ul className="kpi-dash-a-activity">
-          {items.slice(0, 4).map((item) => (
-            <li key={item.title} className={`is-${item.tone}`}>
-              <span className="kpi-dash-a-activity-dot" aria-hidden="true" />
-              <div>
-                <p className="kpi-dash-a-activity-title">{item.title}</p>
-                <p className="kpi-dash-a-activity-meta">{item.meta}</p>
-              </div>
-            </li>
-          ))}
+          {items.map((item) => {
+            const body = (
+              <>
+                <span className="kpi-dash-a-activity-dot" aria-hidden="true" />
+                <div>
+                  <p className="kpi-dash-a-activity-title">{item.title}</p>
+                  <p className="kpi-dash-a-activity-meta">{item.meta}</p>
+                </div>
+              </>
+            );
+            return (
+              <li key={item.id} className={`is-${item.tone}`}>
+                {item.href ? (
+                  <Link href={item.href} className="kpi-dash-a-activity-link">
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="kpi-dash-a-activity-static">{body}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className="kpi-dash-a-empty">
