@@ -23,6 +23,50 @@ function parseServicesFromForm(formData: FormData) {
   return next;
 }
 
+function parseTagsFromForm(formData: FormData) {
+  const seen = new Set<string>();
+  const next: string[] = [];
+  const push = (raw: string) => {
+    for (const part of raw.split(/[,，]/)) {
+      const value = part.trim().replace(/\s+/g, " ");
+      if (!value) continue;
+      const key = value.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      next.push(value);
+    }
+  };
+  for (const entry of formData.getAll("tags")) push(String(entry ?? ""));
+  push(String(formData.get("tagsText") ?? ""));
+  return next;
+}
+
+const LEAD_PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
+
+function parseLeadPriority(formData: FormData) {
+  const value = String(formData.get("priority") ?? "normal").trim().toLowerCase();
+  return LEAD_PRIORITIES.has(value) ? value : "normal";
+}
+
+function parseOptionalInt(formData: FormData, key: string) {
+  const raw = String(formData.get(key) ?? "").trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n);
+}
+
+function leadQualificationFromForm(formData: FormData) {
+  return {
+    tags: JSON.stringify(parseTagsFromForm(formData)),
+    priority: parseLeadPriority(formData),
+    roomCount: parseOptionalInt(formData, "roomCount"),
+    roomKeys: parseOptionalInt(formData, "roomKeys"),
+    decisionMaker: String(formData.get("decisionMaker") ?? "").trim(),
+    needs: String(formData.get("needs") ?? "").trim(),
+  };
+}
+
 export async function moveLeadStage(leadId: string, stageId: string, reason = "") {
   const user = await requireUser();
   const db = prisma();
@@ -87,16 +131,37 @@ export async function createManualLead(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const phone = String(formData.get("phone") ?? "").trim();
   const phoneNormalized = normalizePhone(phone);
+  const businessName = String(formData.get("businessName") ?? "").trim();
   const force = formData.get("confirmDuplicate") === "1";
+  const qualification = leadQualificationFromForm(formData);
 
+  const businessNameNormalized = businessName.replace(/\s+/g, " ").trim().toLowerCase();
   const duplicateWhere = [
     email ? { email } : undefined,
     phoneNormalized ? { phoneNormalized } : undefined,
-  ].filter(Boolean) as { email?: string; phoneNormalized?: string }[];
-  const duplicate =
+    businessNameNormalized && phoneNormalized
+      ? { AND: [{ businessName: { equals: businessName } }, { phoneNormalized }] }
+      : undefined,
+  ].filter(Boolean) as object[];
+  let duplicate =
     duplicateWhere.length > 0
-      ? await db.lead.findFirst({ where: { OR: duplicateWhere } })
+      ? await db.lead.findFirst({
+          where: { archivedAt: null, OR: duplicateWhere },
+          orderBy: { updatedAt: "desc" },
+        })
       : null;
+  // Soft hotel+phone match when casing/spacing differs (MySQL equals may still miss).
+  if (!duplicate && businessNameNormalized && phoneNormalized) {
+    const phonePeers = await db.lead.findMany({
+      where: { archivedAt: null, phoneNormalized },
+      orderBy: { updatedAt: "desc" },
+      take: 25,
+    });
+    duplicate =
+      phonePeers.find(
+        (item) => item.businessName.replace(/\s+/g, " ").trim().toLowerCase() === businessNameNormalized,
+      ) ?? null;
+  }
   if (duplicate && !force) {
     return { ok: false as const, error: "duplicate", duplicateId: duplicate.id };
   }
@@ -111,7 +176,7 @@ export async function createManualLead(formData: FormData) {
       stageId: stage.id,
       ownerId,
       contactName,
-      businessName: String(formData.get("businessName") ?? "").trim(),
+      businessName,
       businessType: String(formData.get("businessType") ?? "").trim(),
       phone,
       phoneNormalized,
@@ -119,6 +184,7 @@ export async function createManualLead(formData: FormData) {
       location: String(formData.get("location") ?? "").trim(),
       website: String(formData.get("website") ?? "").trim(),
       services: JSON.stringify(services),
+      ...qualification,
       source: String(formData.get("source") ?? "manual"),
       formName: "manual",
       message: String(formData.get("notes") ?? ""),
@@ -187,6 +253,7 @@ export async function updateLead(formData: FormData) {
   const leadId = String(formData.get("leadId") ?? "");
   if (!leadId) return;
   const phone = String(formData.get("phone") ?? "").trim();
+  const qualification = leadQualificationFromForm(formData);
   await prisma().lead.update({
     where: { id: leadId },
     data: {
@@ -199,6 +266,7 @@ export async function updateLead(formData: FormData) {
       location: String(formData.get("location") ?? "").trim(),
       website: String(formData.get("website") ?? "").trim(),
       services: JSON.stringify(parseServicesFromForm(formData)),
+      ...qualification,
       ownerId: String(formData.get("ownerId") ?? "") || null,
       estimatedValue: formData.get("estimatedValue") ? Number(formData.get("estimatedValue")) : null,
       decisionDate: formData.get("decisionDate") ? new Date(String(formData.get("decisionDate"))) : null,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LeadsPageChrome } from "@/components/crm/leads/LeadsPageChrome";
 import { PipelineWorkspace } from "@/components/crm/pipeline/PipelineWorkspace";
+import { roomRollup } from "@/components/crm/leads/lead-all-types";
 import {
   chanceForStage,
   formatBaht,
@@ -75,6 +76,7 @@ export default async function PipelinePage({
         ownerId: lead.ownerId ?? null,
         ownerName: lead.ownerName?.trim() || "ยังไม่มอบหมาย",
         estimatedValue: lead.estimatedValue,
+        roomCount: lead.roomCount ?? null,
         nextActivityAt: nextIso,
         updatedAt: updatedIso,
         stageId: stage.id,
@@ -96,6 +98,11 @@ export default async function PipelinePage({
   const openDeals = deals.filter((deal) => !deal.isWon && !deal.isLost);
   const openValue = openDeals.reduce((sum, deal) => sum + (deal.estimatedValue ?? 0), 0);
   const riskCount = openDeals.filter((deal) => deal.risk === "high").length;
+  const openRooms = roomRollup(openDeals);
+  const roomMeta =
+    openRooms.counted > 0
+      ? ` · ห้องรวม ${openRooms.sum.toLocaleString("th-TH")} (เฉลี่ย ${openRooms.avg.toLocaleString("th-TH")})`
+      : "";
   const notice =
     params.saved === "1" ? "บันทึกการย้ายขั้นแล้ว — รายการจะอัปเดตตามขั้นใหม่" : null;
 
@@ -104,7 +111,7 @@ export default async function PipelinePage({
       heroVariant="pipeline"
       title="ขั้นขาย"
       description="ติดตามดีลตามขั้นขาย ย้ายขั้น และปิดการขายได้ในหน้าเดียว"
-      meta={`${openDeals.length} ดีลเปิด · มูลค่ารวม ${formatBaht(openValue)} · ${riskCount} ดีลเสี่ยง`}
+      meta={`${openDeals.length} ดีลเปิด · มูลค่ารวม ${formatBaht(openValue)} · ${riskCount} ดีลเสี่ยง${roomMeta}`}
       notice={notice}
       actions={
         <>

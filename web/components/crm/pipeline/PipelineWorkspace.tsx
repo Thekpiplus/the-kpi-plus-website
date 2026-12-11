@@ -117,6 +117,9 @@ export function PipelineWorkspace({
     const won = initialDeals.filter((d) => d.isWon);
     const value = open.reduce((sum, d) => sum + (d.estimatedValue ?? 0), 0);
     const risk = open.filter((d) => d.risk === "high").length;
+    const withRooms = open.filter((d) => d.roomCount != null && d.roomCount > 0);
+    const roomsSum = withRooms.reduce((sum, d) => sum + (d.roomCount ?? 0), 0);
+    const roomsAvg = withRooms.length ? Math.round(roomsSum / withRooms.length) : 0;
     return {
       all: initialDeals.length,
       contacting: contacting.length,
@@ -124,6 +127,9 @@ export function PipelineWorkspace({
       value,
       risk,
       open: open.length,
+      roomsSum,
+      roomsAvg,
+      roomsCounted: withRooms.length,
     };
   }, [initialDeals]);
 
@@ -563,7 +569,10 @@ export function PipelineWorkspace({
               id: "valued" as const,
               label: "มูลค่ารวม",
               value: formatBaht(totals.value),
-              hint: "ดีลเปิดที่มีมูลค่า",
+              hint:
+                totals.roomsCounted > 0
+                  ? `ห้องรวม ${totals.roomsSum.toLocaleString("th-TH")} · เฉลี่ย ${totals.roomsAvg.toLocaleString("th-TH")}`
+                  : "ดีลเปิดที่มีมูลค่า",
               tone: "violet",
               icon: "chart" as CrmHeadingIconName,
               iconTone: "violet" as CrmHeadingTone,

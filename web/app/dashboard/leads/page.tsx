@@ -2,7 +2,10 @@ import { LeadsPageChrome } from "@/components/crm/leads/LeadsPageChrome";
 import { LeadAllWorkspace } from "@/components/crm/leads/LeadAllWorkspace";
 import {
   deriveLeadStatus,
+  parseLeadTags,
+  roomRollup,
   type LeadAllArchiveView,
+  type LeadAllPriorityFilter,
   type LeadAllRow,
   type LeadAllSort,
   type LeadAllStatFilter,
@@ -56,6 +59,8 @@ export default async function LeadsPage({
     view?: string;
     sort?: string;
     stat?: string;
+    priority?: string;
+    tag?: string;
     source?: string;
     scope?: string;
     reason?: string;
@@ -64,6 +69,14 @@ export default async function LeadsPage({
   const params = await searchParams;
   const originParam: LeadOrigin | "" =
     params.origin === "web" || params.origin === "manual" ? params.origin : "";
+  const priorityParam: LeadAllPriorityFilter =
+    params.priority === "low" ||
+    params.priority === "normal" ||
+    params.priority === "high" ||
+    params.priority === "urgent"
+      ? params.priority
+      : "all";
+  const tagParam = (params.tag ?? "").trim();
 
   const pendingView = params.view === "pending";
   // Channel view: ?view=channel&source=… · legacy ?origin=web maps here (not when pending)
@@ -99,17 +112,24 @@ export default async function LeadsPage({
         ? params.stat
         : "all";
 
+  const searchFilters = {
+    q: params.q,
+    archive,
+    priority: priorityParam,
+    tag: tagParam || undefined,
+  } as const;
+
   const [leads, allForChannels, stagesRaw, owners, counts] = await Promise.all([
-    searchLeads({ archive }),
+    searchLeads(searchFilters),
     channelView
       ? archive === "all"
         ? Promise.resolve(null)
-        : searchLeads({ archive: "all" })
+        : searchLeads({ ...searchFilters, archive: "all" })
       : pendingView
         ? Promise.resolve(null)
         : archive === "active"
           ? Promise.resolve(null)
-          : searchLeads({ archive: "active" }),
+          : searchLeads({ ...searchFilters, archive: "active" }),
     pipelineData(),
     staffDirectory(),
     leadArchiveCounts(),
@@ -162,6 +182,12 @@ export default async function LeadsPage({
       ownerId: lead.ownerId,
       ownerName: lead.ownerId ? ownersById[lead.ownerId] ?? null : null,
       estimatedValue: lead.estimatedValue,
+      roomCount: lead.roomCount ?? null,
+      roomKeys: lead.roomKeys ?? null,
+      priority: lead.priority || "normal",
+      tags: parseLeadTags(lead.tags),
+      decisionMaker: lead.decisionMaker || "",
+      needs: lead.needs || "",
       message: lead.message,
       formName: lead.formName,
       lastContactAt,
@@ -216,6 +242,11 @@ export default async function LeadsPage({
     awaiting: kpiBase.filter((l) => l.status === "awaiting").length,
     new: kpiBase.filter((l) => l.status === "new").length,
   };
+  const rooms = roomRollup(kpiBase);
+  const roomMeta =
+    rooms.counted > 0
+      ? ` · ห้องรวม ${rooms.sum.toLocaleString("th-TH")} (เฉลี่ย ${rooms.avg.toLocaleString("th-TH")})`
+      : "";
 
   const todayLabel = new Intl.DateTimeFormat("th-TH", {
     weekday: "long",
@@ -233,7 +264,7 @@ export default async function LeadsPage({
   let pageTitle = "ลีดทั้งหมด";
   let pageDescription =
     "ค้นหา กรอง มอบหมาย และปรับขั้นจากตารางเดียว · มูลค่า 0 = ยังไม่ประเมิน";
-  let pageMeta = `${todayLabel} · ใช้งานอยู่ ${counts.active} รายการ`;
+  let pageMeta = `${todayLabel} · ใช้งานอยู่ ${counts.active} รายการ${roomMeta}`;
 
   if (pendingView) {
     const scopedPending = filterPendingLeads(rows, pendingScope, "").length;
@@ -247,11 +278,11 @@ export default async function LeadsPage({
       ? `รายการจากช่องทาง ${lockedLabel} — กรอง มอบหมาย และปรับขั้นได้จากตาราง`
       : "ดูสัดส่วนลีดตามช่องทางที่ได้มา แล้วเจาะลงรายการในช่องทางที่เลือก";
     const channelCount = lockedSource ? tableCounts.active : channelActiveTotal;
-    pageMeta = `${todayLabel} · ${channelCount} รายการ${lockedSource ? `จาก${/^[A-Za-z]/.test(lockedLabel) ? ` ${lockedLabel}` : lockedLabel}` : "จากทุกช่องทาง"} · ${counts.active} รายการรวมทั้งระบบ`;
+    pageMeta = `${todayLabel} · ${channelCount} รายการ${lockedSource ? `จาก${/^[A-Za-z]/.test(lockedLabel) ? ` ${lockedLabel}` : lockedLabel}` : "จากทุกช่องทาง"} · ${counts.active} รายการรวมทั้งระบบ${roomMeta}`;
   } else if (originParam === "manual") {
     pageTitle = "ลีดที่คีย์เอง";
     pageDescription = "รายการที่คีย์เองหรือจากแหล่งอื่น — ค้นหา มอบหมาย และปรับขั้นได้จากตาราง";
-    pageMeta = `${todayLabel} · ใช้งานอยู่ ${counts.active} รายการ`;
+    pageMeta = `${todayLabel} · ใช้งานอยู่ ${counts.active} รายการ${roomMeta}`;
   }
 
   if (archive === "archived" && !channelView && !pendingView) {
@@ -289,9 +320,12 @@ export default async function LeadsPage({
       origin={channelView || pendingView ? "" : originParam}
       stageId={params.stageId ?? ""}
       ownerId={params.ownerId ?? ""}
+      priority={priorityParam}
+      tag={tagParam}
       archive={archive}
       sort={sort}
       stat={stat}
+      roomSummary={rooms}
       lockedOrigin={!channelView && !pendingView && Boolean(originParam)}
       channelView={channelView}
       lockedSource={sourceInvalid ? "" : lockedSource}

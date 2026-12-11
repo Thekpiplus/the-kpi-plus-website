@@ -16,9 +16,12 @@ import {
   formatLeadDueLabel,
   formatLeadValue,
   formatLeadWhen,
+  LEAD_PRIORITY_LABEL,
+  leadPriorityLabel,
   stageToneClass,
   type LeadAllArchiveView,
   type LeadAllOwnerOption,
+  type LeadAllPriorityFilter,
   type LeadAllRow,
   type LeadAllSort,
   type LeadAllStageOption,
@@ -59,6 +62,8 @@ function hrefLeads(next: {
   origin?: string;
   stageId?: string;
   ownerId?: string;
+  priority?: LeadAllPriorityFilter;
+  tag?: string;
   archive?: LeadAllArchiveView;
   sort?: LeadAllSort;
   stat?: LeadAllStatFilter;
@@ -81,6 +86,8 @@ function hrefLeads(next: {
   if (next.q?.trim()) params.set("q", next.q.trim());
   if (next.stageId) params.set("stageId", next.stageId);
   if (next.ownerId) params.set("ownerId", next.ownerId);
+  if (next.priority && next.priority !== "all") params.set("priority", next.priority);
+  if (next.tag?.trim()) params.set("tag", next.tag.trim());
   if (next.view !== "pending" && next.archive && next.archive !== "active") {
     params.set("archive", next.archive);
   }
@@ -122,9 +129,12 @@ export function LeadAllWorkspace({
   origin: initialOrigin,
   stageId: initialStageId,
   ownerId: initialOwnerId,
+  priority: initialPriority = "all",
+  tag: initialTag = "",
   archive,
   sort: initialSort,
   stat: initialStat,
+  roomSummary,
   lockedOrigin = false,
   channelView = false,
   lockedSource = "",
@@ -147,6 +157,9 @@ export function LeadAllWorkspace({
   q: string;
   origin: "" | "web" | "manual";
   stageId: string;
+  priority?: LeadAllPriorityFilter;
+  tag?: string;
+  roomSummary?: { sum: number; avg: number; counted: number };
   ownerId: string;
   archive: LeadAllArchiveView;
   sort: LeadAllSort;
@@ -173,6 +186,8 @@ export function LeadAllWorkspace({
   const [origin, setOrigin] = useState(initialOrigin);
   const [stageId, setStageId] = useState(initialStageId);
   const [ownerId, setOwnerId] = useState(initialOwnerId);
+  const [priority, setPriority] = useState<LeadAllPriorityFilter>(initialPriority);
+  const [tag, setTag] = useState(initialTag);
   const [sort, setSort] = useState(initialSort);
   const [stat, setStat] = useState(initialStat);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -190,10 +205,23 @@ export function LeadAllWorkspace({
     setOrigin(initialOrigin);
     setStageId(initialStageId);
     setOwnerId(initialOwnerId);
+    setPriority(initialPriority);
+    setTag(initialTag);
     setSort(initialSort);
     setStat(initialStat);
     setSelected([]);
-  }, [initialQ, initialOrigin, initialStageId, initialOwnerId, initialSort, initialStat, archive, lockedSource]);
+  }, [
+    initialQ,
+    initialOrigin,
+    initialStageId,
+    initialOwnerId,
+    initialPriority,
+    initialTag,
+    initialSort,
+    initialStat,
+    archive,
+    lockedSource,
+  ]);
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -212,6 +240,7 @@ export function LeadAllWorkspace({
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const tagNeedle = tag.trim().toLowerCase();
     let rows = scopedLeads.filter((lead) => {
       if (!channelView && !lockedSource) {
         if (origin === "web" && lead.origin !== "web") return false;
@@ -219,6 +248,8 @@ export function LeadAllWorkspace({
       }
       if (stageId && lead.stageId !== stageId) return false;
       if (ownerId && lead.ownerId !== ownerId) return false;
+      if (priority !== "all" && (lead.priority || "normal") !== priority) return false;
+      if (tagNeedle && !lead.tags.some((item) => item.toLowerCase().includes(tagNeedle))) return false;
       if (stat !== "all") {
         if (stat === "overdue" && lead.status !== "overdue") return false;
         if (stat === "dueToday" && lead.status !== "dueToday") return false;
@@ -226,7 +257,8 @@ export function LeadAllWorkspace({
         if (stat === "new" && lead.status !== "new") return false;
       }
       if (!needle) return true;
-      const hay = `${lead.contactName} ${lead.businessName} ${lead.phone} ${lead.email} ${lead.sourceLabel} ${lead.services.join(" ")} ${lead.id}`.toLowerCase();
+      const hay =
+        `${lead.contactName} ${lead.businessName} ${lead.phone} ${lead.email} ${lead.sourceLabel} ${lead.services.join(" ")} ${lead.tags.join(" ")} ${lead.decisionMaker} ${lead.needs} ${lead.priority} ${lead.id}`.toLowerCase();
       return hay.includes(needle);
     });
 
@@ -250,7 +282,7 @@ export function LeadAllWorkspace({
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
     return rows;
-  }, [channelView, lockedSource, origin, ownerId, query, scopedLeads, sort, stageId, stat]);
+  }, [channelView, lockedSource, origin, ownerId, priority, query, scopedLeads, sort, stageId, stat, tag]);
 
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const allVisibleSelected =
@@ -261,6 +293,8 @@ export function LeadAllWorkspace({
     origin: "" | "web" | "manual";
     stageId: string;
     ownerId: string;
+    priority: LeadAllPriorityFilter;
+    tag: string;
     archive: LeadAllArchiveView;
     sort: LeadAllSort;
     stat: LeadAllStatFilter;
@@ -270,6 +304,8 @@ export function LeadAllWorkspace({
       origin: lockedOrigin || channelView ? initialOrigin : (patch.origin ?? origin),
       stageId: patch.stageId ?? stageId,
       ownerId: patch.ownerId ?? ownerId,
+      priority: patch.priority ?? priority,
+      tag: patch.tag ?? tag,
       archive: patch.archive ?? archive,
       sort: patch.sort ?? sort,
       stat: patch.stat ?? stat,
@@ -277,6 +313,8 @@ export function LeadAllWorkspace({
     if (patch.origin !== undefined && !channelView && !lockedOrigin) setOrigin(next.origin);
     if (patch.stageId !== undefined) setStageId(next.stageId);
     if (patch.ownerId !== undefined) setOwnerId(next.ownerId);
+    if (patch.priority !== undefined) setPriority(next.priority);
+    if (patch.tag !== undefined) setTag(next.tag);
     if (patch.sort !== undefined) setSort(next.sort);
     if (patch.stat !== undefined) setStat(next.stat);
     router.push(
@@ -285,6 +323,8 @@ export function LeadAllWorkspace({
         origin: channelView || pendingView ? undefined : next.origin || undefined,
         stageId: next.stageId || undefined,
         ownerId: next.ownerId || undefined,
+        priority: next.priority,
+        tag: next.tag || undefined,
         archive: pendingView ? "active" : next.archive,
         sort: next.sort,
         stat: pendingView ? "all" : next.stat,
@@ -301,6 +341,8 @@ export function LeadAllWorkspace({
     setOrigin(lockedOrigin || channelView || pendingView ? initialOrigin : "");
     setStageId("");
     setOwnerId("");
+    setPriority("all");
+    setTag("");
     setSort("urgent");
     setStat("all");
     if (pendingView) {
@@ -434,6 +476,12 @@ export function LeadAllWorkspace({
     formData.set("website", lead.website);
     formData.set("ownerId", lead.ownerId ?? "");
     formData.set("message", lead.message);
+    formData.set("priority", lead.priority || "normal");
+    formData.set("tagsText", lead.tags.join(", "));
+    formData.set("decisionMaker", lead.decisionMaker || "");
+    formData.set("needs", lead.needs || "");
+    if (lead.roomCount != null) formData.set("roomCount", String(lead.roomCount));
+    if (lead.roomKeys != null) formData.set("roomKeys", String(lead.roomKeys));
     for (const service of lead.services) {
       formData.append("services", service);
     }
@@ -518,13 +566,22 @@ export function LeadAllWorkspace({
     query.trim() ||
       stageId ||
       ownerId ||
+      priority !== "all" ||
+      tag.trim() ||
       sort !== "urgent" ||
       (!pendingView && stat !== "all") ||
       (pendingView && (pendingReason || pendingScope !== "all")) ||
       Boolean(lockedSource),
   );
 
-  const emptyBecauseSearch = Boolean(query.trim() || stat !== "all" || stageId || ownerId);
+  const emptyBecauseSearch = Boolean(
+    query.trim() ||
+      stat !== "all" ||
+      stageId ||
+      ownerId ||
+      priority !== "all" ||
+      tag.trim(),
+  );
 
   function renderInline(lead: LeadAllRow) {
     const next = nextStageFor(lead);
@@ -550,6 +607,24 @@ export function LeadAllWorkspace({
               <dt>ขอบเขตงาน</dt>
               <dd>{lead.services.length ? lead.services.join(", ") : lead.businessType || "—"}</dd>
             </div>
+            <div>
+              <dt>ความเร่งด่วน</dt>
+              <dd>{leadPriorityLabel(lead.priority)}</dd>
+            </div>
+            <div>
+              <dt>จำนวนห้อง</dt>
+              <dd>
+                {lead.roomCount != null && lead.roomCount > 0
+                  ? `${lead.roomCount}${lead.roomKeys != null ? ` · ${lead.roomKeys} กุญแจ` : ""}`
+                  : "—"}
+              </dd>
+            </div>
+            {lead.tags.length ? (
+              <div>
+                <dt>แท็ก</dt>
+                <dd>{lead.tags.join(", ")}</dd>
+              </div>
+            ) : null}
           </dl>
 
           <div className="kpi-lead-all-inline-actions">
@@ -903,6 +978,40 @@ export function LeadAllWorkspace({
               </select>
             </label>
             <label className="kpi-lead-all-field">
+              ความเร่งด่วน
+              <select
+                value={priority}
+                onChange={(event) =>
+                  pushState({ priority: event.target.value as LeadAllPriorityFilter })
+                }
+              >
+                <option value="all">ทุกระดับ</option>
+                <option value="urgent">{LEAD_PRIORITY_LABEL.urgent}</option>
+                <option value="high">{LEAD_PRIORITY_LABEL.high}</option>
+                <option value="normal">{LEAD_PRIORITY_LABEL.normal}</option>
+                <option value="low">{LEAD_PRIORITY_LABEL.low}</option>
+              </select>
+            </label>
+            <label className="kpi-lead-all-field">
+              แท็ก
+              <input
+                value={tag}
+                onChange={(event) => setTag(event.target.value)}
+                onBlur={() => {
+                  if (tag.trim() === initialTag.trim()) return;
+                  pushState({ tag });
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    pushState({ tag });
+                  }
+                }}
+                placeholder="เช่น boutique"
+                autoComplete="off"
+              />
+            </label>
+            <label className="kpi-lead-all-field">
               เรียงลำดับ
               <select
                 value={sort}
@@ -915,6 +1024,16 @@ export function LeadAllWorkspace({
             </label>
           </div>
         </div>
+
+        {roomSummary && roomSummary.counted > 0 ? (
+          <p className="kpi-lead-all-room-rollup" aria-label="สรุปจำนวนห้อง">
+            ห้องรวมในลีดเปิด{" "}
+            <strong>{roomSummary.sum.toLocaleString("th-TH")}</strong>
+            {" · "}
+            เฉลี่ย <strong>{roomSummary.avg.toLocaleString("th-TH")}</strong> จาก{" "}
+            {roomSummary.counted.toLocaleString("th-TH")} รายการที่มีข้อมูลห้อง
+          </p>
+        ) : null}
 
         {(() => {
           const chips: { key: string; label: string; clear: () => void }[] = [];
@@ -956,6 +1075,23 @@ export function LeadAllWorkspace({
               key: "owner",
               label: `ผู้ดูแล: ${ownerName}`,
               clear: () => pushState({ ownerId: "" }),
+            });
+          }
+          if (priority !== "all") {
+            chips.push({
+              key: "priority",
+              label: `ความเร่งด่วน: ${leadPriorityLabel(priority)}`,
+              clear: () => pushState({ priority: "all" }),
+            });
+          }
+          if (tag.trim()) {
+            chips.push({
+              key: "tag",
+              label: `แท็ก: ${tag.trim()}`,
+              clear: () => {
+                setTag("");
+                pushState({ tag: "" });
+              },
             });
           }
           if (pendingView && pendingScopeLabel && pendingScope !== "all") {
@@ -1214,6 +1350,21 @@ export function LeadAllWorkspace({
                                   {lead.phone}
                                 </a>
                               ) : null}
+                              <span className="kpi-lead-all-qual-chips">
+                                {lead.priority && lead.priority !== "normal" ? (
+                                  <span className={`kpi-lead-all-qual-chip is-priority-${lead.priority}`}>
+                                    {leadPriorityLabel(lead.priority)}
+                                  </span>
+                                ) : null}
+                                {lead.roomCount != null && lead.roomCount > 0 ? (
+                                  <span className="kpi-lead-all-qual-chip is-rooms">{lead.roomCount} ห้อง</span>
+                                ) : null}
+                                {lead.tags.slice(0, 2).map((item) => (
+                                  <span key={item} className="kpi-lead-all-qual-chip is-tag">
+                                    {item}
+                                  </span>
+                                ))}
+                              </span>
                               <span className="kpi-lead-all-sub">{leadSubMeta(lead, Boolean(lockedSource))}</span>
                             </div>
                           </td>
@@ -1321,6 +1472,21 @@ export function LeadAllWorkspace({
                             {lead.phone}
                           </a>
                         ) : null}
+                        <span className="kpi-lead-all-qual-chips">
+                          {lead.priority && lead.priority !== "normal" ? (
+                            <span className={`kpi-lead-all-qual-chip is-priority-${lead.priority}`}>
+                              {leadPriorityLabel(lead.priority)}
+                            </span>
+                          ) : null}
+                          {lead.roomCount != null && lead.roomCount > 0 ? (
+                            <span className="kpi-lead-all-qual-chip is-rooms">{lead.roomCount} ห้อง</span>
+                          ) : null}
+                          {lead.tags.slice(0, 2).map((item) => (
+                            <span key={item} className="kpi-lead-all-qual-chip is-tag">
+                              {item}
+                            </span>
+                          ))}
+                        </span>
                         <span className="kpi-lead-all-sub">{leadSubMeta(lead, Boolean(lockedSource))}</span>
                       </div>
                       <div className="kpi-lead-all-row-actions">

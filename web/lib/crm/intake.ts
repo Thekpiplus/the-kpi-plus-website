@@ -51,6 +51,11 @@ export async function intakeWebsiteLead(input: WebsiteLeadInput) {
   const newStage = await db.stage.findFirst({ where: { sortOrder: 1 } });
   if (!newStage) throw new Error("missing_stages");
 
+  const roomsRaw = input.raw.rooms ?? input.raw.roomCount ?? input.raw.room_keys;
+  const roomsParsed = Number(roomsRaw);
+  const roomCount =
+    Number.isFinite(roomsParsed) && roomsParsed > 0 ? Math.round(roomsParsed) : null;
+
   const lead = await db.lead.create({
     data: {
       stageId: newStage.id,
@@ -63,6 +68,8 @@ export async function intakeWebsiteLead(input: WebsiteLeadInput) {
       location: input.location ?? "",
       website: input.website ?? "",
       services: JSON.stringify(service ? [service] : []),
+      roomCount,
+      roomKeys: roomCount,
       source: "website_form",
       formName: input.form,
       pageUrl: input.pageUrl ?? "",

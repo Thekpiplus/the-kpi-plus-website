@@ -283,8 +283,12 @@ export async function searchLeads(filters: {
   stageId?: string;
   ownerId?: string;
   archive?: LeadArchiveView;
+  priority?: string;
+  tag?: string;
 }) {
   const q = filters.q?.trim();
+  const priority = filters.priority?.trim().toLowerCase();
+  const tag = filters.tag?.trim();
   const ids = await leadIdsByArchive(filters.archive ?? "active");
   const leads = await prisma().lead.findMany({
     where: {
@@ -292,6 +296,8 @@ export async function searchLeads(filters: {
       source: filters.origin === "web" ? "website_form" : filters.origin === "manual" ? { not: "website_form" } : undefined,
       stageId: filters.stageId || undefined,
       ownerId: filters.ownerId || undefined,
+      priority: priority && priority !== "all" ? priority : undefined,
+      tags: tag ? { contains: tag } : undefined,
       OR: q
         ? [
             { contactName: { contains: q } },
@@ -301,6 +307,9 @@ export async function searchLeads(filters: {
             { location: { contains: q } },
             { message: { contains: q } },
             { formName: { contains: q } },
+            { decisionMaker: { contains: q } },
+            { needs: { contains: q } },
+            { tags: { contains: q } },
           ]
         : undefined,
     },

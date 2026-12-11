@@ -38,6 +38,12 @@ export type LeadAllRow = {
   ownerId: string | null;
   ownerName: string | null;
   estimatedValue: number | null;
+  roomCount: number | null;
+  roomKeys: number | null;
+  priority: string;
+  tags: string[];
+  decisionMaker: string;
+  needs: string;
   message: string;
   formName: string;
   lastContactAt: string | null;
@@ -49,6 +55,36 @@ export type LeadAllRow = {
   outcome: string;
   status: LeadAllStatFilter | "ok";
 };
+
+export type LeadAllPriorityFilter = "all" | "low" | "normal" | "high" | "urgent";
+
+export const LEAD_PRIORITY_LABEL: Record<Exclude<LeadAllPriorityFilter, "all">, string> = {
+  low: "ต่ำ",
+  normal: "ปกติ",
+  high: "สูง",
+  urgent: "เร่งด่วน",
+};
+
+export function leadPriorityLabel(priority: string | null | undefined) {
+  const key = (priority || "normal").toLowerCase();
+  return LEAD_PRIORITY_LABEL[key as Exclude<LeadAllPriorityFilter, "all">] ?? "ปกติ";
+}
+
+export function parseLeadTags(raw: string | null | undefined): string[] {
+  try {
+    const parsed = JSON.parse(raw || "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.map(String).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function roomRollup(rows: { roomCount: number | null | undefined }[]) {
+  const withRooms = rows.filter((row) => row.roomCount != null && row.roomCount > 0);
+  const sum = withRooms.reduce((total, row) => total + (row.roomCount ?? 0), 0);
+  const avg = withRooms.length ? Math.round(sum / withRooms.length) : 0;
+  return { sum, avg, counted: withRooms.length };
+}
 
 export function formatLeadValue(value: number | null | undefined) {
   if (value == null || Number.isNaN(value) || value <= 0) return "ยังไม่ประเมิน";

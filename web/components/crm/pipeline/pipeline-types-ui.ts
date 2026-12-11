@@ -7,6 +7,7 @@ export type PipelineDeal = {
   ownerId: string | null;
   ownerName: string;
   estimatedValue: number | null;
+  roomCount: number | null;
   nextActivityAt: string | null;
   updatedAt: string;
   stageId: string;

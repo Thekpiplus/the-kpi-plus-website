@@ -210,8 +210,55 @@ export function NewLeadModalProvider({
                   />
                 </label>
                 <label className="kpi-leads-create-field">
-                  <span>มูลค่าโดยประมาณ</span>
+                  <span>งบประมาณ / มูลค่าโดยประมาณ</span>
                   <input className="kpi-leads-create-input" name="estimatedValue" type="number" min="0" />
+                </label>
+                <label className="kpi-leads-create-field">
+                  <span>จำนวนห้อง</span>
+                  <input className="kpi-leads-create-input" name="roomCount" type="number" min="0" />
+                </label>
+                <label className="kpi-leads-create-field">
+                  <span>จำนวนกุญแจห้อง</span>
+                  <input className="kpi-leads-create-input" name="roomKeys" type="number" min="0" />
+                </label>
+                <label className="kpi-leads-create-field">
+                  <span>ผู้มีอำนาจตัดสินใจ</span>
+                  <input className="kpi-leads-create-input" name="decisionMaker" />
+                </label>
+                <label className="kpi-leads-create-field">
+                  <span>วันคาดว่าจะตัดสินใจ</span>
+                  <input className="kpi-leads-create-input" name="decisionDate" type="date" />
+                </label>
+                <label className="kpi-leads-create-field">
+                  <span>ความเร่งด่วน</span>
+                  <CrmSelect
+                    name="priority"
+                    aria-label="ความเร่งด่วน"
+                    defaultValue="normal"
+                    options={[
+                      { value: "low", label: "ต่ำ" },
+                      { value: "normal", label: "ปกติ" },
+                      { value: "high", label: "สูง" },
+                      { value: "urgent", label: "เร่งด่วน" },
+                    ]}
+                  />
+                </label>
+                <label className="kpi-leads-create-field kpi-leads-create-field-span">
+                  <span>แท็ก / หมวด (คั่นด้วยจุลภาค)</span>
+                  <input
+                    className="kpi-leads-create-input"
+                    name="tagsText"
+                    placeholder="เช่น boutique, ภูเก็ต, website, high-priority"
+                  />
+                </label>
+                <label className="kpi-leads-create-field kpi-leads-create-field-span">
+                  <span>ความต้องการ / ปัญหาที่ต้องแก้</span>
+                  <textarea
+                    className="kpi-leads-create-input is-textarea"
+                    name="needs"
+                    rows={2}
+                    placeholder="ต้องการอะไรจากเรา เป้าหมายหลักของโรงแรม"
+                  />
                 </label>
               </div>
 

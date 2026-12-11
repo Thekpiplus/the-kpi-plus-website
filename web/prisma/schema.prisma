@@ -107,6 +107,12 @@ model Lead {
   location         String     @default("")
   website          String     @default("")
   services         String     @default("[]")
+  tags             String     @default("[]")
+  priority         String     @default("normal")
+  roomCount        Int?
+  roomKeys         Int?
+  decisionMaker    String     @default("")
+  needs            String     @default("")
   source           String
   formName         String     @default("")
   pageUrl          String     @default("")
