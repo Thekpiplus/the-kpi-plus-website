@@ -16,6 +16,7 @@ export type ActivityCard = {
   detail: string;
   contactName: string;
   businessName: string;
+  phone: string;
   ownerName: string;
   valueLabel: string;
   dueAt: string | null;
@@ -68,8 +69,31 @@ export function formatThaiDateLong(value = new Date()) {
   }).format(value);
 }
 
-export function formatDueLabel(dueAt: Date | null) {
+function bangkokDayDiff(from: Date, to = new Date()) {
+  const a = Date.parse(bangkokYmd(from));
+  const b = Date.parse(bangkokYmd(to));
+  return Math.round((b - a) / 86_400_000);
+}
+
+/** Prefer relative urgency for overdue/today; absolute otherwise. */
+export function formatDueLabel(
+  dueAt: Date | null,
+  bucket?: ActivityCard["dueBucket"],
+  now = new Date(),
+) {
   if (!dueAt) return "ไม่มีกำหนด";
+  if (bucket === "overdue") {
+    const days = Math.max(1, bangkokDayDiff(dueAt, now));
+    return `เกิน ${days} วัน`;
+  }
+  if (bucket === "today") {
+    const time = new Intl.DateTimeFormat("th-TH", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: BANGKOK,
+    }).format(dueAt);
+    return `วันนี้ ${time}`;
+  }
   return new Intl.DateTimeFormat("th-TH", {
     day: "numeric",
     month: "short",
@@ -218,7 +242,8 @@ export function filterActivityCards(
     }
     if (opts.kind !== "all" && item.kind !== opts.kind) return false;
     if (!needle) return true;
-    const hay = `${item.title} ${item.detail} ${item.contactName} ${item.businessName} ${item.kindLabel}`.toLowerCase();
+    const hay =
+      `${item.title} ${item.detail} ${item.contactName} ${item.businessName} ${item.phone} ${item.kindLabel}`.toLowerCase();
     return hay.includes(needle);
   });
 }

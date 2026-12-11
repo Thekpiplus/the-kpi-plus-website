@@ -12,6 +12,7 @@ import {
   saveB2bMaterial,
   saveB2bTerm,
 } from "@/lib/b2b-ops/actions";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { formatB2bDate } from "@/lib/b2b-ops/format";
 import {
   B2B_DEPARTMENTS,
@@ -524,20 +525,20 @@ export function B2bReportsView({
     <div className="b2b-page">
       <div className="b2b-kpis">
         <div className="b2b-kpi">
+          <CrmStatCardTop label="พาร์ตเนอร์ทั้งหมด" icon="handshake" tone="sky" labelClassName="b2b-kpi-label" />
           <strong>{stats.partners.length}</strong>
-          <span>พาร์ตเนอร์ทั้งหมด</span>
         </div>
         <div className="b2b-kpi">
+          <CrmStatCardTop label="Active Partner" icon="check" tone="brand" labelClassName="b2b-kpi-label" />
           <strong>{stats.partners.filter((item) => item.status === "active").length}</strong>
-          <span>Active Partner</span>
         </div>
         <div className="b2b-kpi">
+          <CrmStatCardTop label="กิจกรรมครบกำหนด" icon="calendar" tone="rose" labelClassName="b2b-kpi-label" />
           <strong>{openDue}</strong>
-          <span>กิจกรรมครบกำหนด</span>
         </div>
         <div className="b2b-kpi">
+          <CrmStatCardTop label="เรทรออนุมัติ" icon="inbox" tone="amber" labelClassName="b2b-kpi-label" />
           <strong>{pendingRates}</strong>
-          <span>เรทรออนุมัติ</span>
         </div>
       </div>
       <section className="b2b-panel">

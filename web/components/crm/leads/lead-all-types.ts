@@ -80,6 +80,45 @@ export function formatLeadDay(iso: string | null | undefined) {
   }).format(new Date(iso));
 }
 
+function bangkokCalendarDay(isoOrDate: string | Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(typeof isoOrDate === "string" ? new Date(isoOrDate) : isoOrDate);
+}
+
+function bangkokDayDiff(fromIso: string, to = new Date()) {
+  const from = Date.parse(bangkokCalendarDay(fromIso));
+  const until = Date.parse(bangkokCalendarDay(to));
+  return Math.round((until - from) / 86_400_000);
+}
+
+/** Due column: relative urgency first, absolute date only when not urgent. */
+export function formatLeadDueLabel(
+  iso: string | null | undefined,
+  status: LeadAllStatFilter | "ok" = "ok",
+) {
+  if (!iso) {
+    if (status === "awaiting" || status === "new") return "ยังไม่มีนัด";
+    return "—";
+  }
+  if (status === "overdue") {
+    const days = Math.max(1, bangkokDayDiff(iso));
+    return `เกิน ${days} วัน`;
+  }
+  if (status === "dueToday") {
+    const time = new Intl.DateTimeFormat("th-TH", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Bangkok",
+    }).format(new Date(iso));
+    return `วันนี้ ${time}`;
+  }
+  return formatLeadWhen(iso);
+}
+
 export function deriveLeadStatus(input: {
   nextActivityAt: string | null;
   lastContactAt: string | null;

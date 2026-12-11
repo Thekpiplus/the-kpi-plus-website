@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ActivityFollowUpForm } from "@/components/crm/activities/ActivityFollowUpForm";
-import { ActivitiesVisual } from "@/components/crm/activities/ActivitiesVisual";
 import {
   addDays,
   buildActivityMeta,
@@ -21,10 +20,13 @@ import {
   type ActivityKindFilter,
   type ActivityStatusFilter,
 } from "@/components/crm/activities/activity-types";
-import { ACTIVITY_TONES } from "@/components/crm/activities/activity-tones";
 import { completeActivity, scheduleActivity } from "@/lib/crm/actions";
 import { LeadsPageChrome } from "@/components/crm/leads/LeadsPageChrome";
-import { NewLeadOpenButton } from "@/components/crm/ui/NewLeadModal";
+import {
+  CrmStatCardTop,
+  type CrmHeadingIconName,
+  type CrmHeadingTone,
+} from "@/components/crm/ui/CrmHeading";
 import "./activities-a.css";
 
 function dayParts(offset: number, base: Date) {
@@ -44,6 +46,11 @@ function dayParts(offset: number, base: Date) {
   return { weekday, dateLabel };
 }
 
+function phoneHref(phone: string) {
+  const digits = phone.replace(/[^\d+]/g, "");
+  return digits ? `tel:${digits}` : "";
+}
+
 export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -59,6 +66,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
   const status = parseStatus(searchParams.get("status") ?? undefined);
   const day = parseDay(searchParams.get("day") ?? undefined);
   const kind = parseKind(searchParams.get("kind") ?? undefined);
+  const urlQ = searchParams.get("q") ?? "";
 
   const openItems = useMemo(
     () => items.filter((item) => !doneIds.includes(item.id)),
@@ -71,6 +79,23 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
   );
 
   const todayStart = startOfDayBangkok();
+  const kindChips = useMemo(
+    () => meta.byKind.filter((row) => row.count > 0),
+    [meta.byKind],
+  );
+
+  useEffect(() => {
+    setQuery(urlQ);
+  }, [urlQ]);
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => {
+      if (query.trim() === urlQ.trim()) return;
+      pushFilters({ q: query });
+    }, 300);
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- debounce search only
+  }, [query]);
 
   function hrefFor(patch: {
     status?: ActivityStatusFilter;
@@ -198,274 +223,303 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
       hasWork: (meta.perDay[String(offset)]?.count ?? 0) > 0,
     };
   });
+  const weekHasWork = weekSlots.some((slot) => slot.hasWork);
+  const hasFilters = status !== "open" || day !== "all" || kind !== "all" || query.trim();
 
   return (
     <LeadsPageChrome
       heroVariant="activities"
+      compact
       title="กิจกรรมที่ต้องทำ"
-      description="คิวติดตามลีดแบบการ์ด — กรองตามวันและประเภท แล้วบันทึกผลหรือทำเสร็จทีละงาน"
+      description=""
       meta={
         <>
-          {formatThaiDateLong()} · {meta.open} งานที่ต้องทำ · {meta.overdue} งานเกินกำหนด · {meta.today}{" "}
+          {formatThaiDateLong()} · {meta.open} งานที่ต้องทำ · {meta.overdue} เกินกำหนด · {meta.today}{" "}
           วันนี้
         </>
       }
       notice={notice}
-      actions={
-        <>
-          <NewLeadOpenButton className="kpi-leads-btn-primary">เพิ่มลีดใหม่</NewLeadOpenButton>
-          <Link href="/dashboard/pipeline" className="kpi-leads-btn-secondary">
-            ดู Pipeline
-          </Link>
-        </>
-      }
     >
       <div className="kpi-act-a">
-      <section className="kpi-act-stats" aria-label="สรุปสถานะงาน">
-        {(
-          [
-            { id: "open" as const, label: "เปิดอยู่", count: meta.open, hint: "คิวที่ยังไม่ปิด", tone: "open" },
-            {
-              id: "overdue" as const,
-              label: "เกินกำหนด",
-              count: meta.overdue,
-              hint: "ต้องเคลียร์ก่อน",
-              tone: "overdue",
-            },
-            { id: "today" as const, label: "วันนี้", count: meta.today, hint: "ถึงกำหนดวันนี้", tone: "today" },
-            {
-              id: "upcoming" as const,
-              label: "กำลังจะถึง",
-              count: meta.upcoming,
-              hint: `ไม่มีกำหนด ${meta.anytime}`,
-              tone: "upcoming",
-            },
-          ] as const
-        ).map((card) => (
-          <button
-            key={card.id}
-            type="button"
-            className={`kpi-act-stat is-${card.tone}${status === card.id ? " is-active" : ""}`}
-            aria-pressed={status === card.id}
-            onClick={() => pushFilters({ status: card.id, day: "all" })}
-          >
-            <span className="kpi-act-stat-label">{card.label}</span>
-            <strong className="kpi-act-stat-value num">{card.count}</strong>
-            <span className="kpi-act-stat-hint">{card.hint}</span>
-          </button>
-        ))}
-      </section>
-
-      <ActivitiesVisual
-        openTotal={meta.open}
-        statusSlices={[
-          {
-            id: "overdue",
-            label: "เกินกำหนด",
-            count: meta.overdue,
-            fill: ACTIVITY_TONES.overdue,
-          },
-          {
-            id: "today",
-            label: "วันนี้",
-            count: meta.today,
-            fill: ACTIVITY_TONES.today,
-          },
-          {
-            id: "upcoming",
-            label: "กำลังจะถึง",
-            count: meta.upcoming + meta.anytime,
-            fill: ACTIVITY_TONES.upcoming,
-          },
-        ]}
-        kindRows={meta.byKind}
-        activeStatus={status}
-        activeKind={kind}
-        onStatus={(next) => pushFilters({ status: next, day: "all" })}
-        onKind={(next) => pushFilters({ kind: next })}
-      />
-
-      <section className="kpi-act-days" aria-label="แถบเวลา">
-        <div className="kpi-act-days-special" role="group" aria-label="กลุ่มพิเศษ">
-          {specialSlots.map((slot) => (
+        <section className="kpi-act-stats" aria-label="สรุปสถานะงาน — คลิกเพื่อกรอง">
+          {(
+            [
+              {
+                id: "open" as const,
+                label: "เปิดอยู่",
+                count: meta.open,
+                hint: "คิวที่ยังไม่ปิด",
+                tone: "open",
+                icon: "list" as CrmHeadingIconName,
+                iconTone: "sky" as CrmHeadingTone,
+              },
+              {
+                id: "overdue" as const,
+                label: "เกินกำหนด",
+                count: meta.overdue,
+                hint: "ต้องเคลียร์ก่อน",
+                tone: "overdue",
+                icon: "history" as CrmHeadingIconName,
+                iconTone: "rose" as CrmHeadingTone,
+              },
+              {
+                id: "today" as const,
+                label: "วันนี้",
+                count: meta.today,
+                hint: "ถึงกำหนดวันนี้",
+                tone: "today",
+                icon: "calendar" as CrmHeadingIconName,
+                iconTone: "amber" as CrmHeadingTone,
+              },
+              {
+                id: "upcoming" as const,
+                label: "กำลังจะถึง",
+                count: meta.upcoming,
+                hint: `ไม่มีกำหนด ${meta.anytime}`,
+                tone: "upcoming",
+                icon: "spark" as CrmHeadingIconName,
+                iconTone: "violet" as CrmHeadingTone,
+              },
+            ] as const
+          ).map((card) => (
             <button
-              key={slot.id}
+              key={card.id}
               type="button"
-              className={`kpi-act-day is-special${day === slot.id ? " is-active" : ""}${slot.hasWork ? " has-work" : ""}${slot.id === "all" ? " is-all" : ""}`}
-              aria-pressed={day === slot.id}
-              onClick={() =>
-                pushFilters({
-                  day: slot.id,
-                  status: slot.id === "all" ? status : "open",
-                })
-              }
+              className={`kpi-act-stat is-${card.tone}${status === card.id ? " is-active" : ""}`}
+              aria-pressed={status === card.id}
+              onClick={() => pushFilters({ status: card.id, day: "all" })}
             >
-              <span>{slot.label}</span>
-              <strong className="num">{slot.count}</strong>
+              <CrmStatCardTop
+                label={card.label}
+                icon={card.icon}
+                tone={card.iconTone}
+                labelClassName="kpi-act-stat-label"
+              />
+              <strong className="kpi-act-stat-value num">{card.count}</strong>
+              <span className="kpi-act-stat-hint">{card.hint}</span>
             </button>
           ))}
-        </div>
-        <div className="kpi-act-days-week" role="group" aria-label="สัปดาห์นี้">
-          {weekSlots.map((slot) => (
-            <button
-              key={slot.id}
-              type="button"
-              className={`kpi-act-day is-week${day === slot.id ? " is-active" : ""}${slot.hasWork ? " has-work" : ""}${slot.id === "0" ? " is-today-slot" : ""}`}
-              aria-pressed={day === slot.id}
-              onClick={() => pushFilters({ day: slot.id, status: "open" })}
-            >
-              <span className="kpi-act-day-weekday">{slot.weekday}</span>
-              <span className="kpi-act-day-date">{slot.dateLabel}</span>
-              <strong className="num">{slot.count}</strong>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="kpi-act-filters" aria-label="ค้นหางาน">
-        <div className="kpi-act-search-row">
-          <label className="kpi-act-search">
-            <span className="sr-only">ค้นหางาน</span>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") pushFilters({ q: query });
-              }}
-              placeholder="ค้นหาชื่อ โรงแรม หรือประเภทงาน"
-            />
-          </label>
-          <button type="button" className="kpi-leads-btn-secondary" onClick={() => pushFilters({ q: query })}>
-            ค้นหา
-          </button>
-          {status !== "open" || day !== "all" || kind !== "all" || query.trim() ? (
-            <button
-              type="button"
-              className="kpi-leads-btn-secondary"
-              onClick={() => {
-                setQuery("");
-                router.push("/dashboard/activities");
-              }}
-            >
-              ล้างตัวกรอง
-            </button>
-          ) : null}
-        </div>
-        <p className="kpi-act-count">
-          แสดง <strong className="num">{visible.length}</strong> จาก{" "}
-          <strong className="num">{meta.open}</strong> งาน
-          {kind !== "all" ? (
-            <>
-              {" "}
-              · กรองประเภท{" "}
-              <strong style={{ color: kindFill(kind) }}>{KIND_META[kind].label}</strong>
-            </>
-          ) : null}
-        </p>
-      </section>
-
-      {visible.length === 0 ? (
-        <section className="kpi-act-empty" aria-label="ไม่มีงานในตัวกรองนี้">
-          <h2>ไม่มีงานในตัวกรองนี้</h2>
-          <p>ลองเปลี่ยนวัน ประเภท หรือล้างตัวกรองเพื่อดูคิวทั้งหมด</p>
         </section>
-      ) : (
-        <section className="kpi-act-grid" aria-label="รายการงาน">
-          {visible.map((item) => {
-            const formOpen = openFormId === item.id;
-            return (
-              <article
-                key={item.id}
-                className={`kpi-act-card is-${item.dueBucket}${item.isOld ? " is-old" : ""}`}
-                style={{ ["--act-fill" as string]: kindFill(item.kind) }}
+
+        <section className="kpi-act-days" aria-label="แถบเวลา">
+          <div className="kpi-act-days-special" role="group" aria-label="กลุ่มพิเศษ">
+            {specialSlots.map((slot) => (
+              <button
+                key={slot.id}
+                type="button"
+                className={`kpi-act-day is-special${day === slot.id ? " is-active" : ""}${slot.hasWork ? " has-work" : ""}${slot.id === "all" ? " is-all" : ""}`}
+                aria-pressed={day === slot.id}
+                onClick={() =>
+                  pushFilters({
+                    day: slot.id,
+                    status: slot.id === "all" ? status : "open",
+                  })
+                }
               >
-                <div className="kpi-act-card-pills">
-                  <span className="kpi-act-pill is-kind">{item.kindLabel}</span>
-                  <span className={`kpi-act-pill is-due is-${item.dueBucket}`}>{item.dueLabel}</span>
-                  {item.isOld ? <span className="kpi-act-pill is-old">งานเก่า</span> : null}
-                </div>
-                <p className="kpi-act-code">{item.code}</p>
-                <h3 className="kpi-act-title">
-                  <Link href={`/dashboard/leads/${item.leadId}`}>{item.title}</Link>
-                </h3>
-                <p className="kpi-act-detail">{item.detail}</p>
-                <div className="kpi-act-context">
-                  <strong>{item.contactName}</strong>
-                  <span>{item.businessName}</span>
-                  <em>
-                    ผู้ดูแล {item.ownerName} · {item.valueLabel}
-                  </em>
-                </div>
-                <div className="kpi-act-card-footer">
-                  <button
-                    type="button"
-                    className={`kpi-act-record-btn${formOpen ? " is-open" : ""}`}
-                    aria-expanded={formOpen}
-                    disabled={pending}
-                    onClick={() => setOpenFormId(formOpen ? null : item.id)}
-                  >
-                    {formOpen ? "ปิดฟอร์ม" : "บันทึกผล"}
-                  </button>
-                  <button
-                    type="button"
-                    className="kpi-leads-btn-primary"
-                    disabled={pending}
-                    onClick={() => completeQuick(item)}
-                  >
-                    ทำเสร็จ
-                  </button>
-                </div>
-                {formOpen ? (
-                  <ActivityFollowUpForm
-                    defaultTitle={`ติดตาม${KIND_META[item.kind].label}`}
-                    error={errorById[item.id]}
-                    onCancel={() => setOpenFormId(null)}
-                    onSubmit={(formData) => completeWithForm(item, formData)}
-                  />
-                ) : null}
-                {errorById[item.id] && !formOpen ? (
-                  <p className="kpi-act-alert" role="alert">
-                    {errorById[item.id]}
-                  </p>
-                ) : null}
-              </article>
-            );
-          })}
-        </section>
-      )}
-
-      <section className="kpi-act-done">
-        <button
-          type="button"
-          className="kpi-act-done-toggle"
-          aria-expanded={doneOpen}
-          onClick={() => setDoneOpen((prev) => !prev)}
-        >
-          เสร็จแล้ววันนี้ <strong className="num">{doneItems.length}</strong> งาน
-        </button>
-        {doneOpen && doneItems.length > 0 ? (
-          <ul className="kpi-act-done-list">
-            {doneItems.map((item) => (
-              <li key={item.id}>
-                <div>
-                  <strong>{item.title}</strong>
-                  <span>
-                    {item.contactName} · {item.businessName}
-                  </span>
-                </div>
-                <button type="button" className="kpi-leads-btn-secondary" disabled={pending} onClick={() => undoDone(item)}>
-                  ยกเลิก
-                </button>
-              </li>
+                <span>{slot.label}</span>
+                <strong className="num">{slot.count}</strong>
+              </button>
             ))}
-          </ul>
-        ) : null}
-      </section>
+          </div>
+          {weekHasWork ? (
+            <div className="kpi-act-days-week" role="group" aria-label="สัปดาห์นี้">
+              {weekSlots.map((slot) => (
+                <button
+                  key={slot.id}
+                  type="button"
+                  className={`kpi-act-day is-week${day === slot.id ? " is-active" : ""}${slot.hasWork ? " has-work" : ""}${slot.id === "0" ? " is-today-slot" : ""}`}
+                  aria-pressed={day === slot.id}
+                  onClick={() => pushFilters({ day: slot.id, status: "open" })}
+                >
+                  <span className="kpi-act-day-weekday">{slot.weekday}</span>
+                  <span className="kpi-act-day-date">{slot.dateLabel}</span>
+                  <strong className="num">{slot.count}</strong>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="kpi-act-days-week-empty">สัปดาห์นี้ยังไม่มีนัด — โฟกัสงานเกินกำหนดก่อน</p>
+          )}
+        </section>
 
-      <p className="kpi-act-footer">
-        ข้อมูลจากกิจกรรมเปิดจริงในระบบ · ช่อง «ไม่มีกำหนด» ว่างจนกว่า dueAt จะรองรับค่าว่าง ·
-        ยกเลิกจาก «เสร็จแล้ว» จะเปิดนัดใหม่ด้วยกำหนดเดิม
-      </p>
+        {kindChips.length > 0 ? (
+          <section className="kpi-act-kinds" aria-label="ประเภทงาน">
+            <button
+              type="button"
+              className={`kpi-act-kind-chip${kind === "all" ? " is-active" : ""}`}
+              aria-pressed={kind === "all"}
+              onClick={() => pushFilters({ kind: "all" })}
+            >
+              ทุกประเภท
+            </button>
+            {kindChips.map((row) => (
+              <button
+                key={row.id}
+                type="button"
+                className={`kpi-act-kind-chip${kind === row.id ? " is-active" : ""}`}
+                style={{ ["--act-fill" as string]: kindFill(row.id) }}
+                aria-pressed={kind === row.id}
+                onClick={() => pushFilters({ kind: kind === row.id ? "all" : row.id })}
+              >
+                {row.label} <strong className="num">{row.count}</strong>
+              </button>
+            ))}
+          </section>
+        ) : null}
+
+        <section className="kpi-act-filters" aria-label="ค้นหางาน">
+          <div className="kpi-act-search-row">
+            <label className="kpi-act-search">
+              <span className="sr-only">ค้นหางาน</span>
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="ค้นหาชื่อ โรงแรม เบอร์ หรือประเภทงาน"
+                autoComplete="off"
+              />
+            </label>
+            {hasFilters ? (
+              <button
+                type="button"
+                className="kpi-leads-btn-secondary"
+                onClick={() => {
+                  setQuery("");
+                  router.push("/dashboard/activities");
+                }}
+              >
+                ล้างตัวกรอง
+              </button>
+            ) : null}
+          </div>
+          <p className="kpi-act-count">
+            แสดง <strong className="num">{visible.length}</strong> จาก{" "}
+            <strong className="num">{meta.open}</strong> งาน
+            {kind !== "all" ? (
+              <>
+                {" "}
+                · กรองประเภท <strong style={{ color: kindFill(kind) }}>{KIND_META[kind].label}</strong>
+              </>
+            ) : null}
+          </p>
+        </section>
+
+        {visible.length === 0 ? (
+          <section className="kpi-act-empty" aria-label="ไม่มีงานในตัวกรองนี้">
+            <h2>ไม่มีงานในตัวกรองนี้</h2>
+            <p>ลองเปลี่ยนวัน ประเภท หรือล้างตัวกรองเพื่อดูคิวทั้งหมด</p>
+          </section>
+        ) : (
+          <section className="kpi-act-grid" aria-label="รายการงาน">
+            {visible.map((item) => {
+              const formOpen = openFormId === item.id;
+              const callHref = item.phone ? phoneHref(item.phone) : "";
+              const dueUrgent = item.dueBucket === "overdue" || item.dueBucket === "today";
+              return (
+                <article
+                  key={item.id}
+                  className={`kpi-act-card is-${item.dueBucket}${item.isOld ? " is-old" : ""}`}
+                  style={{ ["--act-fill" as string]: kindFill(item.kind) }}
+                >
+                  <div className="kpi-act-card-pills">
+                    <span className="kpi-act-pill is-kind">{item.kindLabel}</span>
+                    <span className={`kpi-act-pill is-due is-${item.dueBucket}`}>{item.dueLabel}</span>
+                  </div>
+
+                  <h3 className="kpi-act-title">
+                    <Link href={`/dashboard/leads/${item.leadId}`}>{item.contactName}</Link>
+                  </h3>
+                  <p className="kpi-act-business">{item.businessName}</p>
+                  {item.phone ? (
+                    <a className="kpi-act-phone" href={callHref}>
+                      {item.phone}
+                    </a>
+                  ) : null}
+                  <p className="kpi-act-task">
+                    {item.title}
+                    {item.detail ? ` · ${item.detail}` : ""}
+                  </p>
+                  <p className="kpi-act-meta-line">
+                    ผู้ดูแล {item.ownerName} · {item.valueLabel}
+                  </p>
+
+                  <div className="kpi-act-card-footer">
+                    {callHref ? (
+                      <a
+                        className={`kpi-act-call-btn${dueUrgent ? " is-priority" : ""}`}
+                        href={callHref}
+                      >
+                        โทร
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      className={`kpi-act-record-btn${formOpen ? " is-open" : ""}`}
+                      aria-expanded={formOpen}
+                      disabled={pending}
+                      onClick={() => setOpenFormId(formOpen ? null : item.id)}
+                    >
+                      {formOpen ? "ปิดฟอร์ม" : "บันทึกผล"}
+                    </button>
+                    <button
+                      type="button"
+                      className="kpi-act-done-btn"
+                      disabled={pending}
+                      onClick={() => completeQuick(item)}
+                    >
+                      ทำเสร็จ
+                    </button>
+                  </div>
+                  {formOpen ? (
+                    <ActivityFollowUpForm
+                      defaultTitle={`ติดตาม${KIND_META[item.kind].label}`}
+                      error={errorById[item.id]}
+                      onCancel={() => setOpenFormId(null)}
+                      onSubmit={(formData) => completeWithForm(item, formData)}
+                    />
+                  ) : null}
+                  {errorById[item.id] && !formOpen ? (
+                    <p className="kpi-act-alert" role="alert">
+                      {errorById[item.id]}
+                    </p>
+                  ) : null}
+                </article>
+              );
+            })}
+          </section>
+        )}
+
+        <section className="kpi-act-done">
+          <button
+            type="button"
+            className="kpi-act-done-toggle"
+            aria-expanded={doneOpen}
+            onClick={() => setDoneOpen((prev) => !prev)}
+          >
+            เสร็จแล้ววันนี้ <strong className="num">{doneItems.length}</strong> งาน
+          </button>
+          {doneOpen && doneItems.length > 0 ? (
+            <ul className="kpi-act-done-list">
+              {doneItems.map((item) => (
+                <li key={item.id}>
+                  <div>
+                    <strong>{item.contactName}</strong>
+                    <span>
+                      {item.title} · {item.businessName}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="kpi-leads-btn-secondary"
+                    disabled={pending}
+                    onClick={() => undoDone(item)}
+                  >
+                    ยกเลิก
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
       </div>
     </LeadsPageChrome>
   );

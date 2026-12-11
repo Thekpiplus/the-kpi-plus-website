@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import {
   UsersCreateOpenButton,
   UsersWorkspace,
@@ -155,12 +156,12 @@ export default async function UsersPage({
           className={`kpi-users-stat${!role && !status && !q ? " is-selected" : ""}`}
           aria-current={!role && !status && !q ? "page" : undefined}
         >
-          <span className="kpi-users-stat-label">ผู้ใช้ทั้งหมด</span>
+          <CrmStatCardTop label="ผู้ใช้ทั้งหมด" icon="users" tone="sky" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value">{counts.total}</strong>
           <span className="kpi-users-stat-hint">บัญชีในระบบ</span>
         </Link>
         <div className="kpi-users-stat is-static" role="group">
-          <span className="kpi-users-stat-label">ทีมภายใน</span>
+          <CrmStatCardTop label="ทีมภายใน" icon="building" tone="brand" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value">{counts.staff}</strong>
           <span className="kpi-users-stat-hint">ไม่รวม Partners</span>
         </div>
@@ -169,7 +170,7 @@ export default async function UsersPage({
           className={`kpi-users-stat is-partners${role === "partner" ? " is-selected" : ""}`}
           aria-current={role === "partner" ? "page" : undefined}
         >
-          <span className="kpi-users-stat-label">Partners</span>
+          <CrmStatCardTop label="Partners" icon="handshake" tone="amber" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value">{counts.partners}</strong>
           <span className="kpi-users-stat-hint">เปิดรายการ Partners</span>
         </Link>
@@ -179,7 +180,7 @@ export default async function UsersPage({
           aria-current={status === "locked" ? "page" : undefined}
           aria-label={`บัญชีที่ถูกล็อก ${counts.locked} รายการ`}
         >
-          <span className="kpi-users-stat-label">ถูกล็อก</span>
+          <CrmStatCardTop label="ถูกล็อก" icon="settings" tone="rose" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value">{counts.locked}</strong>
           <span className="kpi-users-stat-hint">ทั้งระบบ</span>
         </Link>

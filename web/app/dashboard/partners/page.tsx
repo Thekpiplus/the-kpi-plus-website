@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
 import { NewPartnerOpenButton } from "@/components/crm/ui/NewPartnerModal";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { OverviewHero } from "@/components/crm/ui/OverviewHero";
 import { formatThaiDateTime } from "@/lib/crm/queries";
 import { partnerOverview } from "@/lib/partners/queries";
@@ -70,19 +71,19 @@ export default async function PartnerAccountingPage() {
       <section className="crm-partners-bar" aria-label="สรุปพาร์ตเนอร์">
         <div className="crm-partners-metrics">
           <div>
-            <span>พาร์ตเนอร์ทั้งหมด</span>
+            <CrmStatCardTop label="พาร์ตเนอร์ทั้งหมด" icon="handshake" tone="sky" />
             <strong>{data.total}</strong>
           </div>
           <div>
-            <span>ใช้งานอยู่</span>
+            <CrmStatCardTop label="ใช้งานอยู่" icon="check" tone="brand" />
             <strong>{data.active}</strong>
           </div>
           <div>
-            <span>คิวรอทำงาน</span>
+            <CrmStatCardTop label="คิวรอทำงาน" icon="inbox" tone="amber" />
             <strong>{openQueue}</strong>
           </div>
           <div className={data.overdue > 0 ? "is-alert" : "is-value"}>
-            <span>จ่ายเกินกำหนด</span>
+            <CrmStatCardTop label="จ่ายเกินกำหนด" icon="history" tone="rose" />
             <strong>{data.overdue}</strong>
           </div>
         </div>

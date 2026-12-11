@@ -6,7 +6,7 @@ import {
 } from "@/components/crm/CrmSubNavIcons";
 import "./crm-heading.css";
 
-export type CrmHeadingTone = "brand" | "sky" | "amber" | "rose" | "neutral";
+export type CrmHeadingTone = "brand" | "sky" | "amber" | "rose" | "violet" | "neutral";
 export type CrmHeadingIconName = CrmSubNavIconName;
 
 export function CrmHeadingIcon({
@@ -90,5 +90,25 @@ export function CrmSectionHeading({
         {description ? <p>{description}</p> : null}
       </div>
     </div>
+  );
+}
+
+/** Label + icon row for KPI / summary stat cards across CRM modules. */
+export function CrmStatCardTop({
+  label,
+  icon,
+  tone = "brand",
+  labelClassName,
+}: {
+  label: ReactNode;
+  icon: CrmHeadingIconName;
+  tone?: CrmHeadingTone;
+  labelClassName?: string;
+}) {
+  return (
+    <span className="crm-stat-card-top">
+      <span className={labelClassName ?? "crm-stat-card-label"}>{label}</span>
+      <CrmHeadingIcon name={icon} tone={tone} />
+    </span>
   );
 }

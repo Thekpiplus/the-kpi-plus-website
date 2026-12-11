@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { PageHeader } from "@/components/crm/ui/PageHeader";
 import { StatusBadge } from "@/components/crm/ui/StatusBadge";
 import { staffCreatePayoutBatch, staffMarkPayoutPaid } from "@/lib/partners/actions";
@@ -39,15 +40,15 @@ export default async function PayoutsPage() {
       <section className="crm-partners-bar" aria-label="สรุป Payouts">
         <div className="crm-partners-metrics">
           <div>
-            <span>รอบทั้งหมด</span>
+            <CrmStatCardTop label="รอบทั้งหมด" icon="layers" tone="sky" />
             <strong>{payouts.length}</strong>
           </div>
           <div className={ready > 0 ? "is-value" : undefined}>
-            <span>พร้อมจ่าย</span>
+            <CrmStatCardTop label="พร้อมจ่าย" icon="check" tone="brand" />
             <strong>{ready}</strong>
           </div>
           <div>
-            <span>ยกไปเดือนถัดไป</span>
+            <CrmStatCardTop label="ยกไปเดือนถัดไป" icon="calendar" tone="amber" />
             <strong>{carried}</strong>
           </div>
         </div>

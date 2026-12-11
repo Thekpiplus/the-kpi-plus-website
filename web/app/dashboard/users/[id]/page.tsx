@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UsersPageChrome } from "@/components/crm/users/UsersPageChrome";
 import { UserDetailDangerZone } from "@/components/crm/users/UserDetailDangerZone";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { PendingSubmitButton } from "@/components/crm/ui/PendingSubmitButton";
 import { RoleBadge } from "@/components/crm/ui/RoleBadge";
 import { StatusBadge } from "@/components/crm/ui/StatusBadge";
@@ -94,21 +95,21 @@ export default async function UserDetailPage({
 
       <section className="kpi-users-summary" aria-label="สรุปบัญชี">
         <div className="kpi-users-stat is-static" role="group">
-          <span className="kpi-users-stat-label">บทบาท</span>
+          <CrmStatCardTop label="บทบาท" icon="users" tone="violet" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value is-compact">
             <RoleBadge role={user.role} />
           </strong>
           <span className="kpi-users-stat-hint">{ROLE_LABEL[normalized]}</span>
         </div>
         <div className={`kpi-users-stat is-locked is-static${locked ? " has-value" : ""}`} role="group">
-          <span className="kpi-users-stat-label">สถานะบัญชี</span>
+          <CrmStatCardTop label="สถานะบัญชี" icon="settings" tone="rose" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value is-compact">
             {locked ? <StatusBadge label="ถูกล็อก" tone="danger" /> : <StatusBadge label="ใช้งานได้" tone="success" />}
           </strong>
           <span className="kpi-users-stat-hint">{locked ? "ลองรหัสผิดหลายครั้ง" : "พร้อมใช้งาน"}</span>
         </div>
         <div className="kpi-users-stat is-static" role="group">
-          <span className="kpi-users-stat-label">ใช้งานล่าสุด</span>
+          <CrmStatCardTop label="ใช้งานล่าสุด" icon="history" tone="sky" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value is-text">{lastLogin}</strong>
           <span className="kpi-users-stat-hint">
             <Link href={`/dashboard/users/logs?email=${encodeURIComponent(user.email)}`}>ดู Login Log</Link>

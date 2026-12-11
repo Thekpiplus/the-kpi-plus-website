@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LeadsPageChrome } from "@/components/crm/leads/LeadsPageChrome";
 import { LeadAllWorkspace } from "@/components/crm/leads/LeadAllWorkspace";
 import {
@@ -322,16 +321,12 @@ export default async function LeadsPage({
       title={pageTitle}
       description={pageDescription}
       meta={pageMeta}
+      compact
       viewTab={resolveLeadsViewTab({
         pendingView,
         channelView,
         origin: originParam,
       })}
-      actions={
-        <Link href="/dashboard/pipeline" className="kpi-leads-btn-secondary">
-          ดูขั้นขาย
-        </Link>
-      }
     >
       {pendingView ? (
         <LeadPendingClient

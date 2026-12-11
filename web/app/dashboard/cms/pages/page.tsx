@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CmsPageOnlineToggle } from "@/components/crm/ui/CmsPageOnlineToggle";
 import { CmsPageRowActions } from "@/components/crm/ui/CmsPageRowActions";
-import { CrmPageHeading } from "@/components/crm/ui/CrmHeading";
+import { CrmPageHeading, CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
 import { SitePageDeleteButton } from "@/components/crm/ui/SitePageDeleteButton";
 import { formatCmsDateCompact, loadWebsitePageRows, statusLabel } from "@/lib/cms/page-rows";
@@ -83,22 +83,22 @@ export default async function CmsWebsitePagesPage({
       <section className="crm-dash-summary crm-cms-summary" aria-label="สรุปหน้าเว็บ">
         <div className="crm-dash-stats crm-cms-pages-stats" role="list">
           <div className="crm-dash-stat is-cms is-static" role="listitem">
-            <span className="crm-dash-stat-label">ทั้งหมด</span>
+            <CrmStatCardTop label="ทั้งหมด" icon="pages" tone="sky" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{totalCount}</strong>
             <span className="crm-dash-stat-hint">หน้าในระบบ</span>
           </div>
           <Link href="/dashboard/cms/pages?status=published" className="crm-dash-stat is-today" role="listitem">
-            <span className="crm-dash-stat-label">เผยแพร่แล้ว</span>
+            <CrmStatCardTop label="เผยแพร่แล้ว" icon="check" tone="brand" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{publishedCount}</strong>
             <span className="crm-dash-stat-hint">แสดงบนเว็บไซต์</span>
           </Link>
           <Link href="/dashboard/cms/pages?status=draft" className="crm-dash-stat is-partners" role="listitem">
-            <span className="crm-dash-stat-label">ฉบับร่าง</span>
+            <CrmStatCardTop label="ฉบับร่าง" icon="folder" tone="amber" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{draftCount}</strong>
             <span className="crm-dash-stat-hint">ยังไม่เผยแพร่</span>
           </Link>
           <Link href="/dashboard/cms/pages?status=offline" className="crm-dash-stat is-overdue" role="listitem">
-            <span className="crm-dash-stat-label">ปิดใช้งาน</span>
+            <CrmStatCardTop label="ปิดใช้งาน" icon="trash" tone="rose" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{offlineCount}</strong>
             <span className="crm-dash-stat-hint">ไม่แสดงบนเว็บ</span>
           </Link>

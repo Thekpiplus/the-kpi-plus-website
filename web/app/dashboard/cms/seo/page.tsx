@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { PageHeader } from "@/components/crm/ui/PageHeader";
 import { documentPath } from "@/lib/cms/body";
 import { getSetting, listDocuments, listRedirects } from "@/lib/cms/queries";
@@ -41,22 +42,22 @@ export default async function CmsSeoHubPage() {
       <section className="crm-dash-summary crm-cms-summary" aria-label="สรุป SEO">
         <div className="crm-dash-stats" role="list">
           <div className="crm-dash-stat is-cms is-static" role="listitem">
-            <span className="crm-dash-stat-label">หน้าขาด SEO</span>
+            <CrmStatCardTop label="หน้าขาด SEO" icon="pages" tone="rose" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{missingPageSeo.length}</strong>
             <span className="crm-dash-stat-hint">จากทั้งหมด {pages.length}</span>
           </div>
           <div className="crm-dash-stat is-today is-static" role="listitem">
-            <span className="crm-dash-stat-label">บทความขาด SEO</span>
+            <CrmStatCardTop label="บทความขาด SEO" icon="article" tone="amber" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{missingInsightSeo.length}</strong>
             <span className="crm-dash-stat-hint">จากทั้งหมด {insights.length}</span>
           </div>
           <Link href="/dashboard/cms/redirects" className="crm-dash-stat is-partners" role="listitem">
-            <span className="crm-dash-stat-label">Redirect ที่เปิดใช้</span>
+            <CrmStatCardTop label="Redirect ที่เปิดใช้" icon="link" tone="sky" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{activeRedirects}</strong>
             <span className="crm-dash-stat-hint">จาก {redirects.length} รายการ</span>
           </Link>
           <Link href="/dashboard/cms/globals" className="crm-dash-stat is-web" role="listitem">
-            <span className="crm-dash-stat-label">โดเมน canonical</span>
+            <CrmStatCardTop label="โดเมน canonical" icon="map" tone="brand" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value crm-dash-stat-value--text">
               {(globals.canonicalHost || "—").replace(/^https?:\/\//, "").slice(0, 18)}
             </strong>

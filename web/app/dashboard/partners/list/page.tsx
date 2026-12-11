@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
 import { NewPartnerOpenButton } from "@/components/crm/ui/NewPartnerModal";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { PageHeader } from "@/components/crm/ui/PageHeader";
 import { StatusBadge } from "@/components/crm/ui/StatusBadge";
 import { partnerList, partnerOverview, partnerTierLabel, statusLabel } from "@/lib/partners/queries";
@@ -65,22 +66,22 @@ export default async function PartnerListPage({
       <section className="crm-partners-bar" aria-label="สรุปพาร์ตเนอร์">
         <div className="crm-dash-stats" role="list">
           <div className="crm-dash-stat is-users is-static" role="listitem">
-            <span className="crm-dash-stat-label">ทั้งหมด</span>
+            <CrmStatCardTop label="ทั้งหมด" icon="users" tone="sky" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{overview.total}</strong>
             <span className="crm-dash-stat-hint">พาร์ตเนอร์ในระบบ</span>
           </div>
           <div className="crm-dash-stat is-overdue is-static" role="listitem">
-            <span className="crm-dash-stat-label">รออนุมัติ</span>
+            <CrmStatCardTop label="รออนุมัติ" icon="inbox" tone="rose" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{overview.applications}</strong>
             <span className="crm-dash-stat-hint">ต้องตรวจก่อน</span>
           </div>
           <div className="crm-dash-stat is-today is-static" role="listitem">
-            <span className="crm-dash-stat-label">ใช้งานอยู่</span>
+            <CrmStatCardTop label="ใช้งานอยู่" icon="check" tone="brand" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{overview.active}</strong>
             <span className="crm-dash-stat-hint">สถานะ active</span>
           </div>
           <div className="crm-dash-stat is-partners is-static" role="listitem">
-            <span className="crm-dash-stat-label">ผลลัพธ์ที่แสดง</span>
+            <CrmStatCardTop label="ผลลัพธ์ที่แสดง" icon="list" tone="amber" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{partners.length}</strong>
             <span className="crm-dash-stat-hint">ตามตัวกรองปัจจุบัน</span>
           </div>

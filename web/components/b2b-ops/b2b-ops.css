@@ -393,6 +393,8 @@
 }
 
 .b2b-kpi {
+  display: grid;
+  gap: 0.35rem;
   padding: 0.9rem;
   border-radius: 0.9rem;
   background: #eef6d6;
@@ -404,9 +406,11 @@
   font-size: 1.4rem;
 }
 
+.b2b-kpi-label,
 .b2b-kpi span {
   color: #3b3b3b;
   font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .b2b-masked {

@@ -4,7 +4,12 @@ import Link from "next/link";
 import { Fragment, useMemo, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { changeLeadStage } from "@/lib/crm/actions";
-import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
+import {
+  CrmHeadingIcon,
+  CrmSectionHeading,
+  type CrmHeadingIconName,
+  type CrmHeadingTone,
+} from "@/components/crm/ui/CrmHeading";
 import {
   formatBaht,
   type PipelineBoardView,
@@ -527,21 +532,41 @@ export function PipelineWorkspace({
       <section className="kpi-pipe-stats" aria-label="สถิติ Pipeline — คลิกเพื่อกรอง">
         {(
           [
-            { id: "all" as const, label: "ลีดทั้งหมด", value: String(totals.all), hint: "ทุกขั้น", tone: "sky" },
+            {
+              id: "all" as const,
+              label: "ลีดทั้งหมด",
+              value: String(totals.all),
+              hint: "ทุกขั้น",
+              tone: "sky",
+              icon: "inbox" as CrmHeadingIconName,
+              iconTone: "sky" as CrmHeadingTone,
+            },
             {
               id: "contacting" as const,
               label: "กำลังติดต่อ",
               value: String(totals.contacting),
               hint: "ยังไม่ปิด",
               tone: "sun",
+              icon: "users" as CrmHeadingIconName,
+              iconTone: "amber" as CrmHeadingTone,
             },
-            { id: "won" as const, label: "ปิดได้", value: String(totals.won), hint: "ขั้นชนะ", tone: "lime" },
+            {
+              id: "won" as const,
+              label: "ปิดได้",
+              value: String(totals.won),
+              hint: "ขั้นชนะ",
+              tone: "lime",
+              icon: "check" as CrmHeadingIconName,
+              iconTone: "brand" as CrmHeadingTone,
+            },
             {
               id: "valued" as const,
               label: "มูลค่ารวม",
               value: formatBaht(totals.value),
               hint: "ดีลเปิดที่มีมูลค่า",
               tone: "violet",
+              icon: "chart" as CrmHeadingIconName,
+              iconTone: "violet" as CrmHeadingTone,
             },
           ] as const
         ).map((stat) => {
@@ -554,7 +579,10 @@ export function PipelineWorkspace({
               aria-pressed={active}
               onClick={() => pushState({ stat: active ? "all" : stat.id })}
             >
-              <span className="kpi-pipe-stat-label">{stat.label}</span>
+              <span className="kpi-pipe-stat-top">
+                <span className="kpi-pipe-stat-label">{stat.label}</span>
+                <CrmHeadingIcon name={stat.icon} tone={stat.iconTone} />
+              </span>
               <strong className="kpi-pipe-stat-value">{stat.value}</strong>
               <span className="kpi-pipe-stat-hint">{active ? "กำลังกรองรายการด้วยค่านี้" : "คลิกเพื่อกรอง"}</span>
             </button>

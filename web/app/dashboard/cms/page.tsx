@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CrmPageHeading } from "@/components/crm/ui/CrmHeading";
+import { CrmPageHeading, CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { documentPath } from "@/lib/cms/body";
 import { cmsOverview, countTrashedDocuments, listDocuments, listRecentDocuments } from "@/lib/cms/queries";
 import { formatCmsDate } from "@/lib/cms/page-rows";
@@ -83,24 +83,24 @@ export default async function CmsOverviewPage() {
       <section className="crm-dash-summary crm-cms-summary" aria-label="สรุป CMS">
         <div className="crm-dash-stats crm-cms-overview-stats" role="list">
           <Link href="/dashboard/cms/pages" className="crm-dash-stat is-cms" role="listitem">
-            <span className="crm-dash-stat-label">หน้าเว็บไซต์</span>
+            <CrmStatCardTop label="หน้าเว็บไซต์" icon="pages" tone="sky" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{totalPages}</strong>
             <span className="crm-dash-stat-hint">
               CMS {overview.pages} · โค้ด {sitePages}
             </span>
           </Link>
           <Link href="/dashboard/cms/pages?status=draft" className="crm-dash-stat is-partners" role="listitem">
-            <span className="crm-dash-stat-label">ฉบับร่าง</span>
+            <CrmStatCardTop label="ฉบับร่าง" icon="folder" tone="amber" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{overview.drafts}</strong>
             <span className="crm-dash-stat-hint">รอเผยแพร่</span>
           </Link>
           <Link href="/dashboard/cms/insights" className="crm-dash-stat is-today" role="listitem">
-            <span className="crm-dash-stat-label">บทความ / ข่าว</span>
+            <CrmStatCardTop label="บทความ / ข่าว" icon="article" tone="brand" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{overview.insights}</strong>
             <span className="crm-dash-stat-hint">เผยแพร่แล้ว {overview.publishedInsights}</span>
           </Link>
           <Link href="/dashboard/cms/seo" className="crm-dash-stat is-overdue" role="listitem">
-            <span className="crm-dash-stat-label">ต้องตรวจสอบ</span>
+            <CrmStatCardTop label="ต้องตรวจสอบ" icon="search" tone="rose" labelClassName="crm-dash-stat-label" />
             <strong className="crm-dash-stat-value">{needsReview}</strong>
             <span className="crm-dash-stat-hint">
               SEO ไม่ครบ {missingSeo} · ถังขยะ {trashed}

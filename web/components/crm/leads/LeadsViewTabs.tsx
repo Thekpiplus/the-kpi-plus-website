@@ -52,7 +52,14 @@ export function LeadsViewTabs({
       className={`kpi-leads-view-tabs${compact ? " is-compact" : ""}`}
       aria-label="มุมมองรายการลีด"
     >
-      <div className="kpi-leads-view-tabs-track" role="list">
+      <p className="kpi-leads-view-tabs-label" id="kpi-leads-view-tabs-label">
+        เลือกมุมมอง · กดเพื่อสลับรายการ
+      </p>
+      <div
+        className="kpi-leads-view-tabs-track"
+        role="list"
+        aria-labelledby="kpi-leads-view-tabs-label"
+      >
         {TABS.map((tab) => {
           const current = tab.id === active;
           return (
@@ -62,14 +69,17 @@ export function LeadsViewTabs({
               role="listitem"
               className={`kpi-leads-view-tab${current ? " is-current" : ""}`}
               aria-current={current ? "page" : undefined}
-              title={tab.hint}
+              title={`${tab.label}: ${tab.hint}`}
             >
               <span className="kpi-leads-view-tab-icon" aria-hidden="true">
                 <CrmSubNavIcon name={tab.icon} />
               </span>
               <span className="kpi-leads-view-tab-copy">
                 <strong>{tab.label}</strong>
-                {!compact ? <em>{tab.hint}</em> : null}
+                <em>{tab.hint}</em>
+              </span>
+              <span className="kpi-leads-view-tab-cue" aria-hidden="true">
+                {current ? "กำลังดู" : "เปิดดู"}
               </span>
             </Link>
           );

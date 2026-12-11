@@ -2414,9 +2414,22 @@ html[data-crm-theme="dark"] .crm-shell .crm-auth-logo,
 }
 
 .crm-app-sub.is-segmented {
-  padding-top: 0.55rem;
-  padding-bottom: 0.7rem;
-  background: var(--crm-surface);
+  position: relative;
+  z-index: 1;
+  padding: 0.9rem 1.5rem 1.05rem;
+  background: #e4eee3;
+  background-image:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--crm-lime) 22%, #e4eee3) 0%,
+      #e4eee3 48%,
+      color-mix(in srgb, #0ea5e9 8%, #e4eee3) 100%
+    );
+  border-top: 1px solid color-mix(in srgb, var(--crm-lime) 35%, #cfd9cc);
+  border-bottom: 1px solid color-mix(in srgb, var(--crm-lime) 40%, #c5d0c2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 22px rgba(11, 31, 51, 0.06);
 }
 
 .crm-app-sub-row {
@@ -2460,9 +2473,10 @@ html[data-crm-theme="dark"] .crm-shell .crm-auth-logo,
   flex: 1 1 auto;
   gap: 0.2rem;
   padding: 0.22rem;
-  border: 1px solid var(--crm-border);
+  border: 1px solid color-mix(in srgb, var(--crm-lime) 22%, var(--crm-border));
   border-radius: 14px;
-  background: color-mix(in srgb, var(--crm-surface-2) 88%, #eef2f0);
+  background: color-mix(in srgb, #fff 82%, #eef2f0);
+  box-shadow: 0 1px 2px rgba(11, 31, 51, 0.04);
   overflow-x: auto;
 }
 
@@ -4015,13 +4029,25 @@ html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub,
 
 html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub.is-segmented,
 .crm-shell[data-theme="dark"].crm-shell-app .crm-app-sub.is-segmented {
-  background: var(--crm-surface);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--crm-lime) 28%, #132433) 0%,
+      color-mix(in srgb, var(--crm-lime) 14%, #0f1c28) 55%,
+      #0d1924 100%
+    );
+  border-top: 1px solid color-mix(in srgb, var(--crm-lime) 30%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--crm-lime) 38%, var(--crm-border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--crm-lime) 18%, transparent),
+    0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
 html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub-links.is-segmented,
 .crm-shell[data-theme="dark"].crm-shell-app .crm-app-sub-links.is-segmented {
-  background: color-mix(in srgb, var(--crm-surface-2) 92%, rgba(162, 220, 37, 0.08));
-  border-color: var(--crm-border);
+  background: color-mix(in srgb, #0b1f33 70%, rgba(162, 220, 37, 0.12));
+  border-color: color-mix(in srgb, var(--crm-lime) 28%, var(--crm-border));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 html[data-crm-theme="dark"] .crm-shell-app .crm-app-sub-links.is-segmented .crm-subnav-link[aria-current="page"],
@@ -11618,7 +11644,8 @@ html[data-crm-theme="dark"] .crm-sales-toolbar .crm-leads-quick,
   background: var(--crm-border-strong);
 }
 
-.crm-partners-metrics span {
+.crm-partners-metrics span,
+.crm-partners-metrics .crm-stat-card-label {
   color: var(--crm-text-muted);
   font-size: 0.72rem;
   font-weight: 700;

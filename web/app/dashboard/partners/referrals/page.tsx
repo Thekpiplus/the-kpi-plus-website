@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { PageHeader } from "@/components/crm/ui/PageHeader";
 import { StatusBadge } from "@/components/crm/ui/StatusBadge";
 import { formatThaiDateTime } from "@/lib/crm/queries";
@@ -44,11 +45,11 @@ export default async function ReferralReviewPage() {
       <section className="crm-partners-bar" aria-label="สรุป Referral">
         <div className="crm-partners-metrics">
           <div>
-            <span>ในคิว</span>
+            <CrmStatCardTop label="ในคิว" icon="inbox" tone="sky" />
             <strong>{rows.length}</strong>
           </div>
           <div className={pending > 0 ? "is-value" : undefined}>
-            <span>รอตรวจ</span>
+            <CrmStatCardTop label="รอตรวจ" icon="search" tone="amber" />
             <strong>{pending}</strong>
           </div>
         </div>

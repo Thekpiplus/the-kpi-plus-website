@@ -63,13 +63,7 @@ export function LeadsPageChrome({
             <span aria-hidden="true">/</span>
             <span>ลีด</span>
           </nav>
-        ) : (
-          <nav className="kpi-leads-breadcrumb is-compact" aria-label="เส้นทาง">
-            <Link href="/dashboard">การขายและลูกค้า</Link>
-            <span aria-hidden="true">/</span>
-            <span>ลีด</span>
-          </nav>
-        )}
+        ) : null}
         <div className="kpi-leads-hero-row">
           <div className="kpi-leads-hero-copy">
             <div className="kpi-leads-hero-title-row">

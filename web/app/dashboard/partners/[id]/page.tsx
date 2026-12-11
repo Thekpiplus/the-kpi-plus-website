@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { PageHeader } from "@/components/crm/ui/PageHeader";
 import { StatusBadge } from "@/components/crm/ui/StatusBadge";
 import { formatThaiDateTime } from "@/lib/crm/queries";
@@ -46,19 +47,19 @@ export default async function PartnerDetailPage({ params }: { params: Promise<{ 
       <section className="crm-partners-bar" aria-label="สถานะพาร์ตเนอร์">
         <div className="crm-partners-metrics crm-partners-metrics-badges">
           <div>
-            <span>Tier</span>
+            <CrmStatCardTop label="Tier" icon="layers" tone="violet" />
             <strong className="is-text">{partnerTierLabel(partner.tier)}</strong>
           </div>
           <div>
-            <span>สถานะ</span>
+            <CrmStatCardTop label="สถานะ" icon="check" tone="brand" />
             <StatusBadge label={statusLabel(partner.status)} tone={tone(partner.status)} />
           </div>
           <div>
-            <span>KYC</span>
+            <CrmStatCardTop label="KYC" icon="search" tone="sky" />
             <StatusBadge label={statusLabel(partner.kycStatus)} tone={tone(partner.kycStatus)} />
           </div>
           <div>
-            <span>ภาษี</span>
+            <CrmStatCardTop label="ภาษี" icon="building" tone="neutral" />
             <strong className="is-text">{maskTaxId(partner.taxIdLast4)}</strong>
           </div>
         </div>

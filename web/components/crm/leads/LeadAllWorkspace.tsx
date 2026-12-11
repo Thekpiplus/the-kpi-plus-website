@@ -13,6 +13,7 @@ import {
 } from "@/lib/crm/actions";
 import {
   formatLeadDay,
+  formatLeadDueLabel,
   formatLeadValue,
   formatLeadWhen,
   stageToneClass,
@@ -23,12 +24,27 @@ import {
   type LeadAllStageOption,
   type LeadAllStatFilter,
 } from "@/components/crm/leads/lead-all-types";
-import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
+import {
+  CrmSectionHeading,
+  CrmStatCardTop,
+  type CrmHeadingIconName,
+  type CrmHeadingTone,
+} from "@/components/crm/ui/CrmHeading";
 import "./lead-all-a.css";
 
 function phoneHref(phone: string) {
   const digits = phone.replace(/[^\d+]/g, "");
   return digits ? `tel:${digits}` : "";
+}
+
+function leadSubMeta(lead: LeadAllRow, lockedSource: boolean) {
+  const left = lockedSource
+    ? lead.services.length
+      ? lead.services.slice(0, 2).join(", ")
+      : lead.businessType || "ยังไม่ระบุขอบเขต"
+    : lead.sourceLabel;
+  if (!lead.lastContactAt) return left;
+  return `${left} · ${formatLeadWhen(lead.lastContactAt)}`;
 }
 
 const STAT_FILTER_LABEL: Record<Exclude<LeadAllStatFilter, "all">, string> = {
@@ -757,10 +773,42 @@ export function LeadAllWorkspace({
         <section className="kpi-lead-all-stats" aria-label="สถิติลีด — คลิกเพื่อกรอง">
           {(
             [
-              { id: "overdue" as const, label: "เกินกำหนด", value: kpi.overdue, hint: "นัดติดต่อค้าง", tone: "rose" },
-              { id: "dueToday" as const, label: "ถึงกำหนดวันนี้", value: kpi.dueToday, hint: "ต้องติดตามวันนี้", tone: "amber" },
-              { id: "awaiting" as const, label: "รอตอบกลับ", value: kpi.awaiting, hint: "ยังไม่มีนัดถัดไป", tone: "sky" },
-              { id: "new" as const, label: "ลีดใหม่", value: kpi.new, hint: "ขั้นแรกของขั้นขาย", tone: "lime" },
+              {
+                id: "overdue" as const,
+                label: "เกินกำหนด",
+                value: kpi.overdue,
+                hint: "นัดติดต่อค้าง",
+                tone: "rose",
+                icon: "history" as CrmHeadingIconName,
+                iconTone: "rose" as CrmHeadingTone,
+              },
+              {
+                id: "dueToday" as const,
+                label: "ถึงกำหนดวันนี้",
+                value: kpi.dueToday,
+                hint: "ต้องติดตามวันนี้",
+                tone: "amber",
+                icon: "calendar" as CrmHeadingIconName,
+                iconTone: "amber" as CrmHeadingTone,
+              },
+              {
+                id: "awaiting" as const,
+                label: "รอตอบกลับ",
+                value: kpi.awaiting,
+                hint: "ยังไม่มีนัดถัดไป",
+                tone: "sky",
+                icon: "inbox" as CrmHeadingIconName,
+                iconTone: "sky" as CrmHeadingTone,
+              },
+              {
+                id: "new" as const,
+                label: "ลีดใหม่",
+                value: kpi.new,
+                hint: "ขั้นแรกของขั้นขาย",
+                tone: "lime",
+                icon: "spark" as CrmHeadingIconName,
+                iconTone: "brand" as CrmHeadingTone,
+              },
             ] as const
           ).map((item) => {
             const active = stat === item.id;
@@ -772,7 +820,12 @@ export function LeadAllWorkspace({
                 aria-pressed={active}
                 onClick={() => pushState({ stat: active ? "all" : item.id })}
               >
-                <span className="kpi-lead-all-stat-label">{item.label}</span>
+                <CrmStatCardTop
+                  label={item.label}
+                  icon={item.icon}
+                  tone={item.iconTone}
+                  labelClassName="kpi-lead-all-stat-label"
+                />
                 <strong className="kpi-lead-all-stat-value">{item.value}</strong>
                 <span className="kpi-lead-all-stat-hint">
                   {active ? "กำลังกรองด้วยค่านี้" : item.hint}
@@ -788,7 +841,6 @@ export function LeadAllWorkspace({
           <CrmSectionHeading
             title={listHeading}
             titleId="kpi-lead-all-list-heading"
-            description="ค้นหาและกรองทันที · ไม่ต้องกดปุ่มกรอง"
             icon="inbox"
             tone="brand"
             href="/dashboard/leads"
@@ -804,62 +856,64 @@ export function LeadAllWorkspace({
           </label>
         </div>
 
-        {!pendingView ? (
-          <div className="kpi-lead-all-chips" role="group" aria-label="สถานะการเก็บลีด">
-            {(
-              [
-                { id: "active" as const, label: "ใช้งานอยู่", count: counts.active },
-                { id: "archived" as const, label: "เก็บแล้ว", count: counts.archived },
-                { id: "all" as const, label: "ทั้งหมด", count: counts.all },
-              ] as const
-            ).map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                className={`kpi-lead-all-chip${archive === chip.id ? " is-active" : ""}`}
-                aria-pressed={archive === chip.id}
-                onClick={() => pushState({ archive: chip.id })}
-              >
-                {chip.label} <strong>{chip.count}</strong>
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <div className="kpi-lead-all-toolbar">
+          {!pendingView ? (
+            <div className="kpi-lead-all-chips" role="group" aria-label="สถานะการเก็บลีด">
+              {(
+                [
+                  { id: "active" as const, label: "ใช้งานอยู่", count: counts.active },
+                  { id: "archived" as const, label: "เก็บแล้ว", count: counts.archived },
+                  { id: "all" as const, label: "รวมเก็บแล้ว", count: counts.all },
+                ] as const
+              ).map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  className={`kpi-lead-all-chip${archive === chip.id ? " is-active" : ""}`}
+                  aria-pressed={archive === chip.id}
+                  onClick={() => pushState({ archive: chip.id })}
+                >
+                  {chip.label} <strong>{chip.count}</strong>
+                </button>
+              ))}
+            </div>
+          ) : null}
 
-        <div className="kpi-lead-all-filters">
-          <label className="kpi-lead-all-field">
-            ลำดับขั้น
-            <select value={stageId} onChange={(event) => pushState({ stageId: event.target.value })}>
-              <option value="">ทุกขั้น</option>
-              {stages.map((stage) => (
-                <option key={stage.id} value={stage.id}>
-                  {stage.nameTh}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="kpi-lead-all-field">
-            ผู้ดูแล
-            <select value={ownerId} onChange={(event) => pushState({ ownerId: event.target.value })}>
-              <option value="">ทุกคน</option>
-              {owners.map((owner) => (
-                <option key={owner.id} value={owner.id}>
-                  {owner.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="kpi-lead-all-field">
-            เรียงลำดับ
-            <select
-              value={sort}
-              onChange={(event) => pushState({ sort: event.target.value as LeadAllSort })}
-            >
-              <option value="urgent">เร่งด่วนก่อน</option>
-              <option value="value">มูลค่าสูงสุด</option>
-              <option value="updated">อัปเดตล่าสุด</option>
-            </select>
-          </label>
+          <div className={`kpi-lead-all-filters${pendingView ? " is-no-archive" : ""}`}>
+            <label className="kpi-lead-all-field">
+              ลำดับขั้น
+              <select value={stageId} onChange={(event) => pushState({ stageId: event.target.value })}>
+                <option value="">ทุกขั้น</option>
+                {stages.map((stage) => (
+                  <option key={stage.id} value={stage.id}>
+                    {stage.nameTh}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="kpi-lead-all-field">
+              ผู้ดูแล
+              <select value={ownerId} onChange={(event) => pushState({ ownerId: event.target.value })}>
+                <option value="">ทุกคน</option>
+                {owners.map((owner) => (
+                  <option key={owner.id} value={owner.id}>
+                    {owner.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="kpi-lead-all-field">
+              เรียงลำดับ
+              <select
+                value={sort}
+                onChange={(event) => pushState({ sort: event.target.value as LeadAllSort })}
+              >
+                <option value="urgent">เร่งด่วนก่อน</option>
+                <option value="value">มูลค่าสูงสุด</option>
+                <option value="updated">อัปเดตล่าสุด</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         {(() => {
@@ -877,7 +931,7 @@ export function LeadAllWorkspace({
           if (!pendingView && archive !== "active") {
             chips.push({
               key: "archive",
-              label: archive === "archived" ? "สถานะ: เก็บแล้ว" : "สถานะ: ทุกสถานะเก็บ",
+              label: archive === "archived" ? "สถานะ: เก็บแล้ว" : "สถานะ: รวมเก็บแล้ว",
               clear: () => pushState({ archive: "active" }),
             });
           }
@@ -1136,10 +1190,12 @@ export function LeadAllWorkspace({
                     const open = openId === lead.id;
                     const { tone, overdue } = rowMeta(lead);
                     const next = nextStageFor(lead);
+                    const callHref = lead.phone ? phoneHref(lead.phone) : "";
+                    const dueUrgent = overdue || lead.status === "dueToday";
                     return (
                       <Fragment key={lead.id}>
                         <tr
-                          className={`${open ? "is-open" : ""}${lead.archivedAt ? " is-archived" : ""}`}
+                          className={`${open ? "is-open" : ""}${lead.archivedAt ? " is-archived" : ""}${overdue ? " is-overdue" : ""}${lead.status === "dueToday" ? " is-due-today" : ""}`}
                         >
                           <td className="is-check">
                             <input
@@ -1154,15 +1210,11 @@ export function LeadAllWorkspace({
                               <Link href={`/dashboard/leads/${lead.id}`}>{lead.contactName}</Link>
                               <span>{lead.businessName || "—"}</span>
                               {lead.phone ? (
-                                <a className="kpi-lead-all-phone" href={phoneHref(lead.phone)}>
+                                <a className="kpi-lead-all-phone" href={callHref}>
                                   {lead.phone}
                                 </a>
                               ) : null}
-                              <span className="kpi-lead-all-sub">
-                                {lockedSource
-                                  ? `${lead.services.length ? lead.services.slice(0, 2).join(", ") : lead.businessType || "ยังไม่ระบุขอบเขต"} · ${formatLeadWhen(lead.lastContactAt)}`
-                                  : `${lead.sourceLabel} · ${formatLeadWhen(lead.lastContactAt)}`}
-                              </span>
+                              <span className="kpi-lead-all-sub">{leadSubMeta(lead, Boolean(lockedSource))}</span>
                             </div>
                           </td>
                           <td className="is-stage">
@@ -1183,13 +1235,27 @@ export function LeadAllWorkspace({
                             )}
                           </td>
                           <td className="is-due">
-                            <div className={`kpi-lead-all-due${overdue ? " is-overdue" : ""}`}>
-                              <strong>{formatLeadWhen(lead.nextActivityAt)}</strong>
+                            <div
+                              className={`kpi-lead-all-due${overdue ? " is-overdue" : ""}${lead.status === "dueToday" ? " is-due-today" : ""}`}
+                            >
+                              {overdue ? <span className="kpi-lead-all-due-flag">เกินกำหนด</span> : null}
+                              {lead.status === "dueToday" ? (
+                                <span className="kpi-lead-all-due-flag is-today">วันนี้</span>
+                              ) : null}
+                              <strong>{formatLeadDueLabel(lead.nextActivityAt, lead.status)}</strong>
                               <span>อัปเดต {formatLeadDay(lead.updatedAt)}</span>
                             </div>
                           </td>
                           <td className="is-actions">
                             <div className="kpi-lead-all-row-actions">
+                              {callHref ? (
+                                <a
+                                  className={`kpi-lead-all-call${dueUrgent ? " is-priority" : ""}`}
+                                  href={callHref}
+                                >
+                                  โทร
+                                </a>
+                              ) : null}
                               <button
                                 type="button"
                                 className="kpi-lead-all-advance"
@@ -1231,8 +1297,13 @@ export function LeadAllWorkspace({
                 const open = openId === lead.id;
                 const { tone, overdue } = rowMeta(lead);
                 const next = nextStageFor(lead);
+                const callHref = lead.phone ? phoneHref(lead.phone) : "";
+                const dueUrgent = overdue || lead.status === "dueToday";
                 return (
-                  <article key={lead.id} className="kpi-lead-all-card">
+                  <article
+                    key={lead.id}
+                    className={`kpi-lead-all-card${overdue ? " is-overdue" : ""}${lead.status === "dueToday" ? " is-due-today" : ""}`}
+                  >
                     <div className="kpi-lead-all-card-top">
                       <label>
                         <input
@@ -1245,13 +1316,22 @@ export function LeadAllWorkspace({
                       <div className="kpi-lead-all-name" style={{ flex: 1 }}>
                         <Link href={`/dashboard/leads/${lead.id}`}>{lead.contactName}</Link>
                         <span>{lead.businessName || "—"}</span>
-                        <span className="kpi-lead-all-sub">
-                          {lockedSource
-                            ? `${lead.services.length ? lead.services.slice(0, 2).join(", ") : lead.businessType || "ยังไม่ระบุขอบเขต"} · ${formatLeadWhen(lead.lastContactAt)}`
-                            : `${lead.sourceLabel} · ${formatLeadWhen(lead.lastContactAt)}`}
-                        </span>
+                        {lead.phone ? (
+                          <a className="kpi-lead-all-phone" href={callHref}>
+                            {lead.phone}
+                          </a>
+                        ) : null}
+                        <span className="kpi-lead-all-sub">{leadSubMeta(lead, Boolean(lockedSource))}</span>
                       </div>
                       <div className="kpi-lead-all-row-actions">
+                        {callHref ? (
+                          <a
+                            className={`kpi-lead-all-call${dueUrgent ? " is-priority" : ""}`}
+                            href={callHref}
+                          >
+                            โทร
+                          </a>
+                        ) : null}
                         <button
                           type="button"
                           className="kpi-lead-all-advance"
@@ -1299,8 +1379,14 @@ export function LeadAllWorkspace({
                       </div>
                       <div>
                         <dt>กำหนดติดต่อ</dt>
-                        <dd className={overdue ? "kpi-lead-all-due is-overdue" : undefined}>
-                          {formatLeadWhen(lead.nextActivityAt)}
+                        <dd
+                          className={`kpi-lead-all-due${overdue ? " is-overdue" : ""}${lead.status === "dueToday" ? " is-due-today" : ""}`}
+                        >
+                          {overdue ? <span className="kpi-lead-all-due-flag">เกินกำหนด</span> : null}
+                          {lead.status === "dueToday" ? (
+                            <span className="kpi-lead-all-due-flag is-today">วันนี้</span>
+                          ) : null}
+                          <strong>{formatLeadDueLabel(lead.nextActivityAt, lead.status)}</strong>
                         </dd>
                       </div>
                     </dl>

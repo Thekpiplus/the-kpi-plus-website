@@ -39,13 +39,14 @@ export default async function ActivitiesPage() {
       detail: thaiActivityDetail(item.notes, item.lead.stage?.nameTh || ""),
       contactName: item.lead.contactName,
       businessName: item.lead.businessName || item.lead.formName || "ไม่มีชื่อกิจการ",
+      phone: item.lead.phone || "",
       ownerName: ownerName.get(ownerId) || "ยังไม่มอบหมาย",
       valueLabel: formatBaht(item.lead.estimatedValue),
       dueAt: item.dueAt ? item.dueAt.toISOString() : null,
-      dueLabel: formatDueLabel(item.dueAt),
+      dueLabel: formatDueLabel(item.dueAt, due.bucket, now),
       dueBucket: due.bucket,
       dayOffset: due.dayOffset,
-      isOld: due.bucket === "overdue" && now.getTime() - item.dueAt.getTime() > weekMs,
+      isOld: due.bucket === "overdue" && Boolean(item.dueAt) && now.getTime() - item.dueAt.getTime() > weekMs,
       typeRaw: item.type,
     };
   });

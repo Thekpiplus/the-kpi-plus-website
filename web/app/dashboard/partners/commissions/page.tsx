@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { PageHeader } from "@/components/crm/ui/PageHeader";
 import { StatusBadge } from "@/components/crm/ui/StatusBadge";
 import { reviewCommission } from "@/lib/partners/actions";
@@ -38,11 +39,11 @@ export default async function CommissionReviewPage() {
       <section className="crm-partners-bar" aria-label="สรุปค่าคอม">
         <div className="crm-partners-metrics">
           <div>
-            <span>รายการทั้งหมด</span>
+            <CrmStatCardTop label="รายการทั้งหมด" icon="list" tone="sky" />
             <strong>{items.length}</strong>
           </div>
           <div className={pending > 0 ? "is-value" : undefined}>
-            <span>รออนุมัติ</span>
+            <CrmStatCardTop label="รออนุมัติ" icon="inbox" tone="amber" />
             <strong>{pending}</strong>
           </div>
         </div>

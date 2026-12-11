@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/crm/ui/EmptyState";
+import { CrmStatCardTop } from "@/components/crm/ui/CrmHeading";
 import { StatusBadge } from "@/components/crm/ui/StatusBadge";
 import { UsersPageChrome } from "@/components/crm/users/UsersPageChrome";
 import { formatThaiDateTime, searchLoginLogs } from "@/lib/crm/queries";
@@ -58,17 +59,17 @@ export default async function LoginLogPage({
     >
       <section className="kpi-users-summary" aria-label="สรุป Login Log">
         <div className="kpi-users-stat is-static" role="group">
-          <span className="kpi-users-stat-label">รายการที่แสดง</span>
+          <CrmStatCardTop label="รายการที่แสดง" icon="list" tone="sky" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value">{logs.length}</strong>
           <span className="kpi-users-stat-hint">ตามตัวกรองปัจจุบัน</span>
         </div>
         <div className="kpi-users-stat is-static" role="group">
-          <span className="kpi-users-stat-label">เข้าสู่ระบบสำเร็จ</span>
+          <CrmStatCardTop label="เข้าสู่ระบบสำเร็จ" icon="check" tone="brand" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value">{okCount}</strong>
           <span className="kpi-users-stat-hint">ในผลลัพธ์</span>
         </div>
         <div className={`kpi-users-stat is-locked is-static${failCount > 0 ? " has-value" : ""}`} role="group">
-          <span className="kpi-users-stat-label">ไม่สำเร็จ</span>
+          <CrmStatCardTop label="ไม่สำเร็จ" icon="history" tone="rose" labelClassName="kpi-users-stat-label" />
           <strong className="kpi-users-stat-value">{failCount}</strong>
           <span className="kpi-users-stat-hint">ในผลลัพธ์</span>
         </div>
