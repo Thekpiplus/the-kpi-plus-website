@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { crmEnabled } from "@/lib/crm/db";
 import { allowedModules, firstModulePath, hasModule, moduleForPath } from "@/lib/crm/modules";
 import { roleLabel } from "@/lib/crm/roles";
+import { ensurePendingCrmSchema } from "@/lib/crm/ensure-pending-schema";
 import { ensureCrmSeed } from "@/lib/crm/seed";
 import "./crm.css";
 
@@ -45,6 +46,9 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
       </>
     );
   }
+
+  // Apply pending additive CRM columns before Lead pages query (Hostinger cannot run migrate deploy).
+  await ensurePendingCrmSchema().catch(() => undefined);
 
   // Defer seed so the first authenticated paint is not fighting the MySQL pool.
   setTimeout(() => {

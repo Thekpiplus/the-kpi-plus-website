@@ -13,6 +13,7 @@ import { refreshCmsFiles } from "@/lib/cms/queries";
 import { ensureLeadArchiveColumn } from "./archive";
 import { STAGES } from "./constants";
 import { prisma } from "./db";
+import { ensurePendingCrmSchema } from "./ensure-pending-schema";
 import { hashSecret, verifySecret } from "./security";
 
 const ADMIN_EMAIL = "isara@thekpiplus.com";
@@ -48,6 +49,7 @@ export async function ensureCrmSeed() {
 
 async function seedCrmOnce() {
   const db = prisma();
+  await ensurePendingCrmSchema().catch(() => undefined);
   // Local .env points at Hostinger MySQL — legacy ALTER/ensure* sweeps + refreshCmsFiles
   // stall every cold start over the network. Migrations already own schema; opt in with
   // KPI_ENSURE_SCHEMA=1 when you intentionally need the old repair path.
