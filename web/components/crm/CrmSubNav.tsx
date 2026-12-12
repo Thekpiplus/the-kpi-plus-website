@@ -23,6 +23,8 @@ export function isCrmSubNavCurrent(pathname: string, search: string, href: strin
     const onLeadsTree =
       pathname === "/dashboard/leads" || pathname.startsWith("/dashboard/leads/");
     if (!onLeadsTree) return false;
+    // Reports is its own submenu — do not highlight “ลีดทั้งหมด”.
+    if (pathname.startsWith("/dashboard/leads/reports")) return false;
     // Parent tab “ลีดทั้งหมด” covers all list views (pending / channel / manual filters).
     if (!query) return true;
     const hrefParams = new URLSearchParams(query);

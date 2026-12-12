@@ -10,6 +10,8 @@ import {
   setLeadArchiveQuiet,
   updateLead,
   addNoteFromForm,
+  deleteLeadFilterPreset,
+  saveLeadFilterPreset,
 } from "@/lib/crm/actions";
 import {
   formatLeadDay,
@@ -71,6 +73,14 @@ function hrefLeads(next: {
   source?: string;
   scope?: string;
   reason?: string;
+  service?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  minValue?: string;
+  maxValue?: string;
+  minKeys?: string;
+  maxKeys?: string;
+  followUp?: string;
 }) {
   const params = new URLSearchParams();
   if (next.view === "channel") {
@@ -88,6 +98,14 @@ function hrefLeads(next: {
   if (next.ownerId) params.set("ownerId", next.ownerId);
   if (next.priority && next.priority !== "all") params.set("priority", next.priority);
   if (next.tag?.trim()) params.set("tag", next.tag.trim());
+  if (next.service?.trim()) params.set("service", next.service.trim());
+  if (next.createdFrom?.trim()) params.set("createdFrom", next.createdFrom.trim());
+  if (next.createdTo?.trim()) params.set("createdTo", next.createdTo.trim());
+  if (next.minValue?.trim()) params.set("minValue", next.minValue.trim());
+  if (next.maxValue?.trim()) params.set("maxValue", next.maxValue.trim());
+  if (next.minKeys?.trim()) params.set("minKeys", next.minKeys.trim());
+  if (next.maxKeys?.trim()) params.set("maxKeys", next.maxKeys.trim());
+  if (next.followUp?.trim()) params.set("followUp", next.followUp.trim());
   if (next.view !== "pending" && next.archive && next.archive !== "active") {
     params.set("archive", next.archive);
   }
@@ -148,6 +166,15 @@ export function LeadAllWorkspace({
   pendingReasonLabel = "",
   pendingScopeLabel = "",
   clearReasonHref = "",
+  service: initialService = "",
+  createdFrom: initialCreatedFrom = "",
+  createdTo: initialCreatedTo = "",
+  minValue: initialMinValue = "",
+  maxValue: initialMaxValue = "",
+  minKeys: initialMinKeys = "",
+  maxKeys: initialMaxKeys = "",
+  followUp: initialFollowUp = "",
+  presets = [],
 }: {
   leads: LeadAllRow[];
   stages: LeadAllStageOption[];
@@ -180,6 +207,15 @@ export function LeadAllWorkspace({
   pendingReasonLabel?: string;
   pendingScopeLabel?: string;
   clearReasonHref?: string;
+  service?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  minValue?: string;
+  maxValue?: string;
+  minKeys?: string;
+  maxKeys?: string;
+  followUp?: string;
+  presets?: { id: string; name: string; query: string }[];
 }) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQ);
@@ -190,6 +226,27 @@ export function LeadAllWorkspace({
   const [tag, setTag] = useState(initialTag);
   const [sort, setSort] = useState(initialSort);
   const [stat, setStat] = useState(initialStat);
+  const [service, setService] = useState(initialService);
+  const [createdFrom, setCreatedFrom] = useState(initialCreatedFrom);
+  const [createdTo, setCreatedTo] = useState(initialCreatedTo);
+  const [minValue, setMinValue] = useState(initialMinValue);
+  const [maxValue, setMaxValue] = useState(initialMaxValue);
+  const [minKeys, setMinKeys] = useState(initialMinKeys);
+  const [maxKeys, setMaxKeys] = useState(initialMaxKeys);
+  const [followUp, setFollowUp] = useState(initialFollowUp);
+  const [presetName, setPresetName] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(
+    Boolean(
+      initialService ||
+        initialCreatedFrom ||
+        initialCreatedTo ||
+        initialMinValue ||
+        initialMaxValue ||
+        initialMinKeys ||
+        initialMaxKeys ||
+        initialFollowUp,
+    ),
+  );
   const [openId, setOpenId] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -298,6 +355,14 @@ export function LeadAllWorkspace({
     archive: LeadAllArchiveView;
     sort: LeadAllSort;
     stat: LeadAllStatFilter;
+    service: string;
+    createdFrom: string;
+    createdTo: string;
+    minValue: string;
+    maxValue: string;
+    minKeys: string;
+    maxKeys: string;
+    followUp: string;
   }>) {
     const next = {
       q: patch.q ?? query,
@@ -309,6 +374,14 @@ export function LeadAllWorkspace({
       archive: patch.archive ?? archive,
       sort: patch.sort ?? sort,
       stat: patch.stat ?? stat,
+      service: patch.service ?? service,
+      createdFrom: patch.createdFrom ?? createdFrom,
+      createdTo: patch.createdTo ?? createdTo,
+      minValue: patch.minValue ?? minValue,
+      maxValue: patch.maxValue ?? maxValue,
+      minKeys: patch.minKeys ?? minKeys,
+      maxKeys: patch.maxKeys ?? maxKeys,
+      followUp: patch.followUp ?? followUp,
     };
     if (patch.origin !== undefined && !channelView && !lockedOrigin) setOrigin(next.origin);
     if (patch.stageId !== undefined) setStageId(next.stageId);
@@ -317,6 +390,14 @@ export function LeadAllWorkspace({
     if (patch.tag !== undefined) setTag(next.tag);
     if (patch.sort !== undefined) setSort(next.sort);
     if (patch.stat !== undefined) setStat(next.stat);
+    if (patch.service !== undefined) setService(next.service);
+    if (patch.createdFrom !== undefined) setCreatedFrom(next.createdFrom);
+    if (patch.createdTo !== undefined) setCreatedTo(next.createdTo);
+    if (patch.minValue !== undefined) setMinValue(next.minValue);
+    if (patch.maxValue !== undefined) setMaxValue(next.maxValue);
+    if (patch.minKeys !== undefined) setMinKeys(next.minKeys);
+    if (patch.maxKeys !== undefined) setMaxKeys(next.maxKeys);
+    if (patch.followUp !== undefined) setFollowUp(next.followUp);
     router.push(
       hrefLeads({
         q: next.q,
@@ -332,8 +413,67 @@ export function LeadAllWorkspace({
         source: channelView ? lockedSource || undefined : undefined,
         scope: pendingView ? pendingScope : undefined,
         reason: pendingView ? pendingReason || undefined : undefined,
+        service: next.service || undefined,
+        createdFrom: next.createdFrom || undefined,
+        createdTo: next.createdTo || undefined,
+        minValue: next.minValue || undefined,
+        maxValue: next.maxValue || undefined,
+        minKeys: next.minKeys || undefined,
+        maxKeys: next.maxKeys || undefined,
+        followUp: next.followUp || undefined,
       }),
     );
+  }
+
+  function exportHref(format: "csv" | "excel" | "pdf" = "csv") {
+    const href = hrefLeads({
+      q: query,
+      origin: channelView || pendingView ? undefined : origin || undefined,
+      stageId: stageId || undefined,
+      ownerId: ownerId || undefined,
+      priority,
+      tag: tag || undefined,
+      archive: pendingView ? "active" : archive,
+      sort,
+      stat: pendingView ? "all" : stat,
+      view: pendingView ? "pending" : channelView ? "channel" : "",
+      source: channelView ? lockedSource || undefined : undefined,
+      service: service || undefined,
+      createdFrom: createdFrom || undefined,
+      createdTo: createdTo || undefined,
+      minValue: minValue || undefined,
+      maxValue: maxValue || undefined,
+      minKeys: minKeys || undefined,
+      maxKeys: maxKeys || undefined,
+      followUp: followUp || undefined,
+    });
+    const qs = href.includes("?") ? href.slice(href.indexOf("?") + 1) : "";
+    return `/api/crm/leads/export?format=${format}${qs ? `&${qs}` : ""}`;
+  }
+
+  function currentQueryString() {
+    const href = hrefLeads({
+      q: query,
+      origin: channelView || pendingView ? undefined : origin || undefined,
+      stageId: stageId || undefined,
+      ownerId: ownerId || undefined,
+      priority,
+      tag: tag || undefined,
+      archive: pendingView ? "active" : archive,
+      sort,
+      stat: pendingView ? "all" : stat,
+      view: pendingView ? "pending" : channelView ? "channel" : "",
+      source: channelView ? lockedSource || undefined : undefined,
+      service: service || undefined,
+      createdFrom: createdFrom || undefined,
+      createdTo: createdTo || undefined,
+      minValue: minValue || undefined,
+      maxValue: maxValue || undefined,
+      minKeys: minKeys || undefined,
+      maxKeys: maxKeys || undefined,
+      followUp: followUp || undefined,
+    });
+    return href.includes("?") ? href.slice(href.indexOf("?") + 1) : "";
   }
 
   function clearFilters() {
@@ -926,7 +1066,7 @@ export function LeadAllWorkspace({
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="ชื่อ กิจการ เบอร์ หรืออีเมล"
+              placeholder="ชื่อ โรงแรม บริษัท เบอร์ อีเมล หรือรายละเอียด"
               autoComplete="off"
             />
           </label>
@@ -1025,6 +1165,164 @@ export function LeadAllWorkspace({
             </label>
           </div>
         </div>
+
+        <div className="kpi-lead-all-toolbar" style={{ flexWrap: "wrap", gap: "0.5rem" }}>
+          <button
+            type="button"
+            className="kpi-leads-btn-secondary"
+            onClick={() => setShowAdvanced((v) => !v)}
+          >
+            {showAdvanced ? "ซ่อนตัวกรองเพิ่ม" : "ตัวกรองเพิ่ม / ส่งออก"}
+          </button>
+          <a className="kpi-leads-btn-secondary" href={exportHref("csv")}>
+            ส่งออก CSV
+          </a>
+          <a className="kpi-leads-btn-secondary" href={exportHref("excel")}>
+            ส่งออก Excel
+          </a>
+          <a className="kpi-leads-btn-secondary" href={exportHref("pdf")} target="_blank" rel="noreferrer">
+            ส่งออก PDF
+          </a>
+          {presets.length ? (
+            <label className="kpi-lead-all-field">
+              มุมมองที่บันทึก
+              <select
+                defaultValue=""
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (!value) return;
+                  router.push(value.startsWith("?") ? `/dashboard/leads${value}` : `/dashboard/leads?${value}`);
+                }}
+              >
+                <option value="">เลือก…</option>
+                {presets.map((preset) => (
+                  <option key={preset.id} value={preset.query ? `?${preset.query}` : ""}>
+                    {preset.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </div>
+
+        {showAdvanced ? (
+          <div className="kpi-lead-all-filters" style={{ marginTop: "0.75rem" }}>
+            <label className="kpi-lead-all-field">
+              บริการ
+              <input
+                value={service}
+                onChange={(event) => setService(event.target.value)}
+                onBlur={() => pushState({ service })}
+                placeholder="เช่น Revenue Management"
+              />
+            </label>
+            <label className="kpi-lead-all-field">
+              สร้างจาก
+              <input
+                type="date"
+                value={createdFrom}
+                onChange={(event) => pushState({ createdFrom: event.target.value })}
+              />
+            </label>
+            <label className="kpi-lead-all-field">
+              สร้างถึง
+              <input
+                type="date"
+                value={createdTo}
+                onChange={(event) => pushState({ createdTo: event.target.value })}
+              />
+            </label>
+            <label className="kpi-lead-all-field">
+              มูลค่าขั้นต่ำ
+              <input
+                type="number"
+                value={minValue}
+                onChange={(event) => setMinValue(event.target.value)}
+                onBlur={() => pushState({ minValue })}
+              />
+            </label>
+            <label className="kpi-lead-all-field">
+              มูลค่าสูงสุด
+              <input
+                type="number"
+                value={maxValue}
+                onChange={(event) => setMaxValue(event.target.value)}
+                onBlur={() => pushState({ maxValue })}
+              />
+            </label>
+            <label className="kpi-lead-all-field">
+              กุญแจขั้นต่ำ
+              <input
+                type="number"
+                value={minKeys}
+                onChange={(event) => setMinKeys(event.target.value)}
+                onBlur={() => pushState({ minKeys })}
+              />
+            </label>
+            <label className="kpi-lead-all-field">
+              กุญแจสูงสุด
+              <input
+                type="number"
+                value={maxKeys}
+                onChange={(event) => setMaxKeys(event.target.value)}
+                onBlur={() => pushState({ maxKeys })}
+              />
+            </label>
+            <label className="kpi-lead-all-field">
+              สถานะติดตาม
+              <select
+                value={followUp}
+                onChange={(event) => pushState({ followUp: event.target.value })}
+              >
+                <option value="">ทั้งหมด</option>
+                <option value="overdue">เกินกำหนด</option>
+                <option value="dueToday">ถึงกำหนดวันนี้</option>
+                <option value="awaiting">รอตอบกลับ</option>
+                <option value="none">ยังไม่มีนัดถัดไป</option>
+                <option value="stale">เงียบ ≥ 7 วัน</option>
+                <option value="nofollowup">ไม่ติดตามต่อ</option>
+              </select>
+            </label>
+            <form
+              action={saveLeadFilterPreset}
+              className="kpi-lead-all-field"
+              style={{ display: "flex", gap: "0.35rem", alignItems: "end" }}
+            >
+              <input type="hidden" name="query" value={currentQueryString()} />
+              <label style={{ flex: 1 }}>
+                บันทึกมุมมอง
+                <input
+                  className="crm-field"
+                  name="name"
+                  value={presetName}
+                  onChange={(event) => setPresetName(event.target.value)}
+                  placeholder="ชื่อมุมมอง"
+                  required
+                />
+              </label>
+              <button type="submit" className="kpi-leads-btn-secondary">
+                บันทึก
+              </button>
+            </form>
+            {presets.length ? (
+              <ul className="kpi-leads-side-list">
+                {presets.map((preset) => (
+                  <li key={preset.id} className="kpi-leads-side-item">
+                    <Link href={preset.query ? `/dashboard/leads?${preset.query}` : "/dashboard/leads"}>
+                      {preset.name}
+                    </Link>{" "}
+                    <form action={deleteLeadFilterPreset} style={{ display: "inline" }}>
+                      <input type="hidden" name="presetId" value={preset.id} />
+                      <button type="submit" className="kpi-leads-inline-link">
+                        ลบ
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
 
         {roomSummary && roomSummary.counted > 0 ? (
           <p className="kpi-lead-all-room-rollup" aria-label="สรุปจำนวนห้อง">

@@ -329,7 +329,7 @@ export async function todayLists() {
   };
 }
 
-export async function searchLeads(filters: {
+export type LeadSearchFilters = {
   q?: string;
   origin?: LeadOrigin;
   stageId?: string;
@@ -337,19 +337,120 @@ export async function searchLeads(filters: {
   archive?: LeadArchiveView;
   priority?: string;
   tag?: string;
-}) {
+  source?: string;
+  service?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  minValue?: string;
+  maxValue?: string;
+  minKeys?: string;
+  maxKeys?: string;
+  followUp?: string;
+  /** Prisma where fragment from leadsAccessScope */
+  accessWhere?: object;
+};
+
+function parseOptionalNumber(raw: string | undefined) {
+  if (raw == null || raw.trim() === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseOptionalDay(raw: string | undefined, end = false) {
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const [y, m, d] = raw.split("-").map(Number);
+  return end
+    ? new Date(y, m - 1, d, 23, 59, 59, 999)
+    : new Date(y, m - 1, d, 0, 0, 0, 0);
+}
+
+export async function searchLeads(filters: LeadSearchFilters = {}) {
   const q = filters.q?.trim();
   const priority = filters.priority?.trim().toLowerCase();
   const tag = filters.tag?.trim();
+  const service = filters.service?.trim();
+  const source = filters.source?.trim();
+  const followUp = filters.followUp?.trim().toLowerCase();
+  const minValue = parseOptionalNumber(filters.minValue);
+  const maxValue = parseOptionalNumber(filters.maxValue);
+  const minKeys = parseOptionalNumber(filters.minKeys);
+  const maxKeys = parseOptionalNumber(filters.maxKeys);
+  const createdFrom = parseOptionalDay(filters.createdFrom);
+  const createdTo = parseOptionalDay(filters.createdTo, true);
   const ids = await leadIdsByArchive(filters.archive ?? "active");
+  const now = new Date();
+  const start = startOfDay(now);
+  const end = endOfDay(now);
+  const staleBefore = new Date(now);
+  staleBefore.setDate(staleBefore.getDate() - 7);
+
+  const followUpWhere =
+    followUp === "overdue"
+      ? { nextActivityAt: { lt: start }, noFollowUp: false, outcome: "" }
+      : followUp === "duetoday" || followUp === "due_today"
+        ? { nextActivityAt: { gte: start, lte: end }, noFollowUp: false }
+        : followUp === "awaiting"
+          ? { nextActivityAt: { gt: end }, noFollowUp: false }
+          : followUp === "none" || followUp === "no_next"
+            ? { nextActivityAt: null, noFollowUp: false, outcome: "" }
+            : followUp === "nofollowup" || followUp === "no_follow_up"
+              ? { noFollowUp: true }
+              : followUp === "stale"
+                ? {
+                    OR: [{ lastContactAt: { lt: staleBefore } }, { lastContactAt: null, updatedAt: { lt: staleBefore } }],
+                    outcome: "",
+                    noFollowUp: false,
+                  }
+                : {};
+
+  const valueWhere =
+    minValue != null || maxValue != null
+      ? {
+          estimatedValue: {
+            ...(minValue != null ? { gte: minValue } : {}),
+            ...(maxValue != null ? { lte: maxValue } : {}),
+          },
+        }
+      : {};
+  const keysWhere =
+    minKeys != null || maxKeys != null
+      ? {
+          roomKeys: {
+            ...(minKeys != null ? { gte: Math.round(minKeys) } : {}),
+            ...(maxKeys != null ? { lte: Math.round(maxKeys) } : {}),
+          },
+        }
+      : {};
+  const createdWhere =
+    createdFrom || createdTo
+      ? {
+          createdAt: {
+            ...(createdFrom ? { gte: createdFrom } : {}),
+            ...(createdTo ? { lte: createdTo } : {}),
+          },
+        }
+      : {};
+
   const leads = await prisma().lead.findMany({
     where: {
       ...archiveWhere(ids),
-      source: filters.origin === "web" ? "website_form" : filters.origin === "manual" ? { not: "website_form" } : undefined,
+      ...(filters.accessWhere ?? {}),
+      source: source
+        ? source
+        : filters.origin === "web"
+          ? "website_form"
+          : filters.origin === "manual"
+            ? { not: "website_form" }
+            : undefined,
       stageId: filters.stageId || undefined,
       ownerId: filters.ownerId || undefined,
       priority: priority && priority !== "all" ? priority : undefined,
       tags: tag ? { contains: tag } : undefined,
+      services: service ? { contains: service } : undefined,
+      ...valueWhere,
+      ...keysWhere,
+      ...createdWhere,
+      ...followUpWhere,
       OR: q
         ? [
             { contactName: { contains: q } },
@@ -362,6 +463,7 @@ export async function searchLeads(filters: {
             { decisionMaker: { contains: q } },
             { needs: { contains: q } },
             { tags: { contains: q } },
+            { services: { contains: q } },
           ]
         : undefined,
     },
@@ -374,6 +476,44 @@ export async function searchLeads(filters: {
 
 export async function allLeads(origin?: LeadOrigin) {
   return searchLeads({ origin });
+}
+
+export async function listLeadFilterPresets(userId: string, scope: "leads" | "reports" = "leads") {
+  try {
+    const { crmExt } = await import("./prisma-ext");
+    const rows = await crmExt().crmLeadFilterPreset.findMany({
+      where: { userId },
+      orderBy: { updatedAt: "desc" },
+      take: 40,
+    });
+    return rows.filter((row) => {
+      const isReports = row.query.includes("_scope=reports");
+      return scope === "reports" ? isReports : !isReports;
+    }).slice(0, 30);
+  } catch {
+    return [];
+  }
+}
+
+export async function listNoteTemplates() {
+  try {
+    const { crmExt } = await import("./prisma-ext");
+    return await crmExt().crmNoteTemplate.findMany({
+      orderBy: { updatedAt: "desc" },
+      take: 40,
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function listReminderRules() {
+  try {
+    const { crmExt } = await import("./prisma-ext");
+    return await crmExt().crmReminderRule.findMany({ orderBy: { updatedAt: "desc" } });
+  } catch {
+    return [];
+  }
 }
 
 export async function leadOriginCounts() {

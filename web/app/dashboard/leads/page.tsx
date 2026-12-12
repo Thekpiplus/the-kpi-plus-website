@@ -30,8 +30,15 @@ import {
 } from "@/components/crm/leads/lead-pending-types";
 import { resolveLeadsViewTab } from "@/components/crm/leads/LeadsViewTabs";
 import { leadArchiveCounts } from "@/lib/crm/archive";
+import { requireUser } from "@/lib/crm/auth";
+import { leadsAccessScope, prismaOwnerScope } from "@/lib/crm/leads-access";
 import { leadOrigin, sourceLabel, type LeadOrigin } from "@/lib/crm/sources";
-import { pipelineData, searchLeads, staffDirectory } from "@/lib/crm/queries";
+import {
+  listLeadFilterPresets,
+  pipelineData,
+  searchLeads,
+  staffDirectory,
+} from "@/lib/crm/queries";
 
 function parseServices(raw: string): string[] {
   try {
@@ -64,8 +71,17 @@ export default async function LeadsPage({
     source?: string;
     scope?: string;
     reason?: string;
+    service?: string;
+    createdFrom?: string;
+    createdTo?: string;
+    minValue?: string;
+    maxValue?: string;
+    minKeys?: string;
+    maxKeys?: string;
+    followUp?: string;
   }>;
 }) {
+  const user = await requireUser();
   const params = await searchParams;
   const originParam: LeadOrigin | "" =
     params.origin === "web" || params.origin === "manual" ? params.origin : "";
@@ -112,14 +128,30 @@ export default async function LeadsPage({
         ? params.stat
         : "all";
 
+  const access = await leadsAccessScope(user);
+  const accessWhere = prismaOwnerScope(access);
+
   const searchFilters = {
     q: params.q,
+    origin: !channelView && !pendingView && originParam ? originParam : undefined,
     archive,
     priority: priorityParam,
     tag: tagParam || undefined,
+    stageId: params.stageId || undefined,
+    ownerId: params.ownerId || undefined,
+    source: lockedSource || undefined,
+    service: (params.service ?? "").trim() || undefined,
+    createdFrom: (params.createdFrom ?? "").trim() || undefined,
+    createdTo: (params.createdTo ?? "").trim() || undefined,
+    minValue: (params.minValue ?? "").trim() || undefined,
+    maxValue: (params.maxValue ?? "").trim() || undefined,
+    minKeys: (params.minKeys ?? "").trim() || undefined,
+    maxKeys: (params.maxKeys ?? "").trim() || undefined,
+    followUp: (params.followUp ?? "").trim() || undefined,
+    accessWhere,
   } as const;
 
-  const [leads, allForChannels, stagesRaw, owners, counts] = await Promise.all([
+  const [leads, allForChannels, stagesRaw, owners, counts, presets] = await Promise.all([
     searchLeads(searchFilters),
     channelView
       ? archive === "all"
@@ -133,6 +165,7 @@ export default async function LeadsPage({
     pipelineData(),
     staffDirectory(),
     leadArchiveCounts(),
+    listLeadFilterPresets(user.id),
   ]);
 
   const stages = stagesRaw.map((stage) => ({
@@ -347,6 +380,15 @@ export default async function LeadsPage({
               : "รายชื่อลีดทุกช่องทาง"
             : "รายชื่อลีด"
       }
+      service={params.service ?? ""}
+      createdFrom={params.createdFrom ?? ""}
+      createdTo={params.createdTo ?? ""}
+      minValue={params.minValue ?? ""}
+      maxValue={params.maxValue ?? ""}
+      minKeys={params.minKeys ?? ""}
+      maxKeys={params.maxKeys ?? ""}
+      followUp={params.followUp ?? ""}
+      presets={presets.map((p) => ({ id: p.id, name: p.name, query: p.query }))}
     />
   );
 

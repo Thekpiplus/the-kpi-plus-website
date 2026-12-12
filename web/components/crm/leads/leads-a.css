@@ -2061,3 +2061,175 @@
     transition: none;
   }
 }
+
+/* Lead reports */
+.kpi-reports-export-row,
+.kpi-reports-filters,
+.kpi-reports-date-row,
+.kpi-reports-mode-row,
+.kpi-reports-save-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.kpi-reports-mode-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--kpi-a-ink, #0b1f33);
+}
+
+.kpi-reports-mode-hint,
+.kpi-reports-delta {
+  font-size: 0.8125rem;
+  color: var(--kpi-a-muted, #555);
+}
+
+.kpi-reports-delta.is-up {
+  color: #0b6660;
+  font-weight: 700;
+}
+
+.kpi-reports-delta.is-down {
+  color: #9a3412;
+  font-weight: 700;
+}
+
+.kpi-leads-stat.is-up .kpi-leads-stat-value {
+  color: #0b6660;
+}
+
+.kpi-leads-stat.is-down .kpi-leads-stat-value {
+  color: #9a3412;
+}
+
+.kpi-reports-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.kpi-reports-progress {
+  position: relative;
+  min-width: 4.5rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: #f4f4f4;
+  overflow: hidden;
+}
+
+.kpi-reports-progress-bar {
+  display: block;
+  height: 100%;
+  background: #a3ce39;
+}
+
+.kpi-reports-progress.is-hit .kpi-reports-progress-bar {
+  background: #0b6660;
+}
+
+.kpi-reports-progress.is-near .kpi-reports-progress-bar {
+  background: #e6e81f;
+}
+
+.kpi-reports-progress.is-miss .kpi-reports-progress-bar {
+  background: #d97706;
+}
+
+.kpi-reports-progress-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0b1f33;
+}
+
+.kpi-reports-daychart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(1.5rem, 1fr);
+  gap: 0.25rem;
+  align-items: end;
+  min-height: 8rem;
+  padding: 0.5rem 0.25rem 0;
+  overflow-x: auto;
+}
+
+.kpi-reports-daychart-col {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+
+.kpi-reports-daychart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 6.5rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.kpi-reports-daychart-bar {
+  width: 0.45rem;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: #a3ce39;
+}
+
+.kpi-reports-daychart-bar.is-activities {
+  background: #0b6660;
+}
+
+.kpi-reports-daychart-label {
+  font-size: 0.65rem;
+  color: var(--kpi-a-muted, #555);
+  white-space: nowrap;
+}
+
+.kpi-reports-daychart-legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.8125rem;
+  color: var(--kpi-a-muted, #555);
+}
+
+.kpi-reports-daychart-legend i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.3rem;
+  border-radius: 2px;
+  background: #a3ce39;
+  vertical-align: middle;
+}
+
+.kpi-reports-daychart-legend i.is-activities {
+  background: #0b6660;
+}
+
+.kpi-reports-details-toggle {
+  width: fit-content;
+}
+
+.kpi-reports-preset-list {
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 720px) {
+  .kpi-reports .kpi-leads-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-reports .kpi-leads-kpi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-reports-mode-hint {
+    width: 100%;
+  }
+}

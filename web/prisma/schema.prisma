@@ -194,6 +194,76 @@ model CrmProductFeedback {
   @@index([authorId])
 }
 
+model CrmSalesTeam {
+  id        String               @id @default(cuid())
+  name      String
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  members   CrmSalesTeamMember[]
+  targets   CrmPerformanceTarget[]
+}
+
+model CrmSalesTeamMember {
+  teamId String
+  userId String
+  team   CrmSalesTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+}
+
+model CrmPerformanceTarget {
+  id          String        @id @default(cuid())
+  scopeType   String
+  scopeId     String
+  metric      String
+  periodStart DateTime
+  periodEnd   DateTime
+  value       Float
+  updatedById String?
+  teamId      String?
+  team        CrmSalesTeam? @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([scopeType, scopeId, metric, periodStart])
+  @@index([periodStart, periodEnd])
+}
+
+model CrmLeadFilterPreset {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  query     String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model CrmNoteTemplate {
+  id        String   @id @default(cuid())
+  title     String
+  body      String   @db.Text
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedAt])
+}
+
+model CrmReminderRule {
+  id            String   @id @default(cuid())
+  name          String
+  staleDays     Int      @default(7)
+  enabled       Boolean  @default(true)
+  notifyOwner   Boolean  @default(true)
+  createTask    Boolean  @default(true)
+  lastRunAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
 model Notification {
   id            String    @id @default(cuid())
   leadId        String

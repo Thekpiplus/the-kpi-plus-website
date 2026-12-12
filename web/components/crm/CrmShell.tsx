@@ -22,6 +22,7 @@ const leadLinks: ContextLink[] = [
   { href: "/dashboard/pipeline", label: "ขั้นขาย", icon: "layers" },
   { href: "/dashboard/leads", label: "ลีดทั้งหมด", icon: "inbox" },
   { href: "/dashboard/activities", label: "กิจกรรม", icon: "calendar" },
+  { href: "/dashboard/leads/reports", label: "รายงาน", icon: "chart" },
 ];
 
 const partnerLinks: ContextLink[] = [

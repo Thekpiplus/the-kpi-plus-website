@@ -3,14 +3,19 @@ import { EmptyState } from "@/components/crm/ui/EmptyState";
 import { OverviewHero } from "@/components/crm/ui/OverviewHero";
 import { PendingSubmitButton } from "@/components/crm/ui/PendingSubmitButton";
 import { SettingsHubFilter, type SettingsHubItem } from "@/components/crm/ui/SettingsHubFilter";
+import { ReportsAdminPanel } from "@/components/crm/leads/ReportsAdminPanel";
 import {
   createStage,
+  deleteNoteTemplate,
   deleteStage,
   moveStageOrder,
   retryFailedNotification,
+  runStaleLeadReminders,
+  saveNoteTemplate,
   submitCrmProductFeedback,
   updateCrmProductFeedbackStatus,
   updateStage,
+  upsertReminderRule,
 } from "@/lib/crm/actions";
 import { prisma } from "@/lib/crm/db";
 import { requireUser } from "@/lib/crm/auth";
@@ -21,8 +26,17 @@ import {
   hasModule,
   type AdminModule,
 } from "@/lib/crm/modules";
-import { failedNotifications, formatThaiDateTime, listCrmProductFeedback, pipelineData } from "@/lib/crm/queries";
-import { roleLabel } from "@/lib/crm/roles";
+import {
+  failedNotifications,
+  formatThaiDateTime,
+  listCrmProductFeedback,
+  listNoteTemplates,
+  listReminderRules,
+  pipelineData,
+  staffDirectory,
+} from "@/lib/crm/queries";
+import { listSalesTeams } from "@/lib/crm/report-metrics";
+import { isFullAccessRole, roleLabel } from "@/lib/crm/roles";
 
 const FEEDBACK_CATEGORY_LABEL: Record<string, string> = {
   bug: "บั๊ก / ปัญหา",
@@ -67,16 +81,24 @@ const MODULE_SETTINGS: Array<{
 ];
 
 export default async function SettingsPage() {
-  const [user, stages, stageLeadCounts, notifications, crmFeedback] = await Promise.all([
-    requireUser(),
-    pipelineData(),
-    prisma().lead.groupBy({ by: ["stageId"], _count: { _all: true } }),
-    failedNotifications(),
-    listCrmProductFeedback(),
-  ]);
+  const [user, stages, stageLeadCounts, notifications, crmFeedback, noteTemplates, reminderRules, staff, teams] =
+    await Promise.all([
+      requireUser(),
+      pipelineData(),
+      prisma().lead.groupBy({ by: ["stageId"], _count: { _all: true } }),
+      failedNotifications(),
+      listCrmProductFeedback(),
+      listNoteTemplates(),
+      listReminderRules(),
+      staffDirectory(),
+      listSalesTeams(),
+    ]);
   const leadCountByStage = new Map(stageLeadCounts.map((row) => [row.stageId, row._count._all]));
 
   const manageUsers = canManageUsers(user);
+  const manageLeadAutomation = isFullAccessRole(user.role);
+  const todayYmd = new Date().toISOString().slice(0, 10);
+  const monthStartYmd = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}-01`;
   const notifyEmail = notificationEmail();
   const smtpReady = smtpConfigured();
 
@@ -120,6 +142,31 @@ export default async function SettingsPage() {
       meta: "ตั้งค่าระบบ",
       searchText: "feedback crm ความคิดเห็น บั๊ก ไอเดีย",
     },
+    {
+      href: "#note-templates",
+      title: "แม่แบบบันทึก / ข้อความ",
+      body: "เทมเพลต follow-up ที่ใช้ซ้ำในหน้ารายละเอียดลีด",
+      meta: "Lead Management",
+      searchText: "template แม่แบบ บันทึก follow-up",
+    },
+    ...(isFullAccessRole(user.role)
+      ? [
+          {
+            href: "#sales-targets",
+            title: "เป้าขายและทีม",
+            body: "ตั้งทีมขายและเป้าตัวชี้วัด แล้วเทียบจริงในหน้ารายงาน",
+            meta: "Lead Management",
+            searchText: "target เป้า ทีมขาย team sales reports",
+          },
+          {
+            href: "#reminder-rules",
+            title: "กฎเตือนลีดเงียบ",
+            body: "ตั้งจำนวนวันไม่มีกิจกรรม แล้วรันสร้างงานเตือนเจ้าของลีด",
+            meta: "Lead Management",
+            searchText: "reminder stale automation เตือน ลีดเงียบ",
+          },
+        ]
+      : []),
     {
       href: "#notifications",
       title: "การแจ้งเตือน",
@@ -472,6 +519,143 @@ export default async function SettingsPage() {
           </ul>
         )}
       </section>
+
+      <section id="note-templates" className="crm-settings-panel" aria-labelledby="crm-settings-templates-heading">
+        <div className="crm-settings-panel-head">
+          <div>
+            <h2 id="crm-settings-templates-heading">แม่แบบบันทึก / follow-up</h2>
+            <p>ใช้ซ้ำในหน้ารายละเอียดลีด — ลดการพิมพ์ข้อความซ้ำ</p>
+          </div>
+        </div>
+        <form className="crm-settings-feedback-form" action={saveNoteTemplate}>
+          <label className="crm-settings-field">
+            <span>
+              ชื่อแม่แบบ <span className="crm-required">*</span>
+            </span>
+            <input className="crm-field" name="title" required aria-required="true" />
+          </label>
+          <label className="crm-settings-field crm-settings-feedback-body">
+            <span>
+              เนื้อหา <span className="crm-required">*</span>
+            </span>
+            <textarea className="crm-field" name="body" rows={3} required aria-required="true" />
+          </label>
+          <PendingSubmitButton className="kpi-button crm-users-primary" pendingLabel="กำลังบันทึก…">
+            บันทึกแม่แบบ
+          </PendingSubmitButton>
+        </form>
+        {noteTemplates.length === 0 ? (
+          <EmptyState title="ยังไม่มีแม่แบบ" body="เพิ่มแม่แบบด้านบน" compact />
+        ) : (
+          <ul className="crm-settings-feedback-list">
+            {noteTemplates.map((item) => (
+              <li key={item.id} className="crm-settings-feedback-item">
+                <div className="crm-settings-feedback-main">
+                  <strong>{item.title}</strong>
+                  <p>{item.body}</p>
+                </div>
+                <form action={deleteNoteTemplate}>
+                  <input type="hidden" name="templateId" value={item.id} />
+                  <PendingSubmitButton className="kpi-leads-btn-secondary" pendingLabel="…">
+                    ลบ
+                  </PendingSubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {manageLeadAutomation ? (
+        <section id="sales-targets" className="crm-settings-panel" aria-labelledby="crm-settings-targets-heading">
+          <div className="crm-settings-panel-head">
+            <div>
+              <h2 id="crm-settings-targets-heading">เป้าขายและทีม</h2>
+              <p>ตั้งทีมขายและเป้าตัวชี้วัด — แสดงผลเทียบจริงในหน้ารายงานลีด</p>
+            </div>
+            <Link className="kpi-leads-btn-secondary" href="/dashboard/leads/reports">
+              เปิดรายงาน
+            </Link>
+          </div>
+          <ReportsAdminPanel
+            staff={staff.map((s) => ({ id: s.id, name: s.name }))}
+            teams={teams}
+            defaultFrom={monthStartYmd}
+            defaultTo={todayYmd}
+          />
+        </section>
+      ) : null}
+
+      {manageLeadAutomation ? (
+        <section id="reminder-rules" className="crm-settings-panel" aria-labelledby="crm-settings-reminders-heading">
+          <div className="crm-settings-panel-head">
+            <div>
+              <h2 id="crm-settings-reminders-heading">กฎเตือนลีดเงียบ</h2>
+              <p>สร้างงานติดตามให้เจ้าของลีดเมื่อไม่มีการติดต่อตามจำนวนวันที่ตั้ง</p>
+            </div>
+            <form action={runStaleLeadReminders}>
+              <PendingSubmitButton className="kpi-leads-btn-secondary" pendingLabel="กำลังรัน…">
+                รันตอนนี้
+              </PendingSubmitButton>
+            </form>
+          </div>
+          <form className="crm-settings-feedback-form" action={upsertReminderRule}>
+            <label className="crm-settings-field">
+              <span>ชื่อกฎ</span>
+              <input className="crm-field" name="name" defaultValue="เตือนลีดเงียบ" required />
+            </label>
+            <label className="crm-settings-field">
+              <span>จำนวนวันไม่มีกิจกรรม</span>
+              <input className="crm-field" name="staleDays" type="number" min={1} max={90} defaultValue={7} required />
+            </label>
+            <label className="crm-settings-check">
+              <input type="checkbox" name="enabled" value="1" defaultChecked />
+              <span>เปิดใช้</span>
+            </label>
+            <label className="crm-settings-check">
+              <input type="checkbox" name="createTask" value="1" defaultChecked />
+              <span>สร้างงานเตือนให้เจ้าของ</span>
+            </label>
+            <label className="crm-settings-check">
+              <input type="checkbox" name="notifyOwner" value="1" defaultChecked />
+              <span>แจ้งเจ้าของ (เมื่อมีอีเมล/SMTP)</span>
+            </label>
+            <PendingSubmitButton className="kpi-button crm-users-primary" pendingLabel="กำลังบันทึก…">
+              บันทึกกฎ
+            </PendingSubmitButton>
+          </form>
+          {reminderRules.length === 0 ? (
+            <EmptyState title="ยังไม่มีกฎ" body="บันทึกกฎด้านบนแล้วกดรันเมื่อต้องการ" compact />
+          ) : (
+            <ul className="crm-settings-feedback-list">
+              {reminderRules.map((rule) => (
+                <li key={rule.id} className="crm-settings-feedback-item">
+                  <div className="crm-settings-feedback-main">
+                    <strong>
+                      {rule.name} · {rule.staleDays} วัน {rule.enabled ? "(เปิด)" : "(ปิด)"}
+                    </strong>
+                    <p>
+                      รันล่าสุด:{" "}
+                      {rule.lastRunAt ? formatThaiDateTime(rule.lastRunAt) : "ยังไม่เคยรัน"}
+                    </p>
+                  </div>
+                  <form action={upsertReminderRule}>
+                    <input type="hidden" name="ruleId" value={rule.id} />
+                    <input type="hidden" name="name" value={rule.name} />
+                    <input type="hidden" name="staleDays" value={String(rule.staleDays)} />
+                    <input type="hidden" name="enabled" value={rule.enabled ? "0" : "1"} />
+                    <input type="hidden" name="createTask" value={rule.createTask ? "1" : "0"} />
+                    <input type="hidden" name="notifyOwner" value={rule.notifyOwner ? "1" : "0"} />
+                    <PendingSubmitButton className="kpi-leads-btn-secondary" pendingLabel="…">
+                      {rule.enabled ? "ปิด" : "เปิด"}
+                    </PendingSubmitButton>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }

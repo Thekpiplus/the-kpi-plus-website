@@ -7,6 +7,7 @@ import { ACTIVITY_TYPES } from "./constants";
 import { currentUser, logout, requireUser } from "./auth";
 import { prisma } from "./db";
 import { retryNotification } from "./intake";
+import { crmExt } from "./prisma-ext";
 import { normalizePhone } from "./security";
 
 function parseServicesFromForm(formData: FormData) {
@@ -257,28 +258,82 @@ export async function assignLeadOwner(formData: FormData) {
   const leadId = String(formData.get("leadId") ?? "");
   const ownerId = String(formData.get("ownerId") ?? "") || null;
   if (!leadId) return;
-  const owner = ownerId ? await prisma().user.findUnique({ where: { id: ownerId }, select: { name: true } }) : null;
-  await prisma().lead.update({ where: { id: leadId }, data: { ownerId } });
-  await prisma().leadEvent.create({
-    data: { leadId, userId: user.id, type: "assigned", detail: owner ? `มอบหมายให้ ${owner.name}` : "เอาผู้ดูแลออก" },
+  const db = prisma();
+  const existing = await db.lead.findUnique({
+    where: { id: leadId },
+    select: { ownerId: true, contactName: true, businessName: true },
   });
+  if (!existing) return;
+  const owner = ownerId
+    ? await db.user.findUnique({ where: { id: ownerId }, select: { id: true, name: true, email: true } })
+    : null;
+  await db.lead.update({ where: { id: leadId }, data: { ownerId } });
+  await db.leadEvent.create({
+    data: {
+      leadId,
+      userId: user.id,
+      type: "assigned",
+      detail: owner
+        ? `มอบหมายให้ ${owner.name}${existing.ownerId && existing.ownerId !== owner.id ? ` (จากเจ้าของเดิม)` : ""}`
+        : "เอาผู้ดูแลออก",
+    },
+  });
+
+  // Notify new owner on reassignment / first assignment (not when clearing).
+  if (owner && owner.id !== user.id && owner.id !== existing.ownerId) {
+    const due = new Date();
+    due.setDate(due.getDate() + 1);
+    const title = `รับมอบลีด: ${existing.contactName || existing.businessName || leadId}`;
+    await db.activity.create({
+      data: {
+        leadId,
+        ownerId: owner.id,
+        type: "task",
+        title,
+        dueAt: due,
+        notes: `มอบหมายโดย ${user.name}`,
+      },
+    });
+    if (owner.email) {
+      try {
+        const { sendMail } = await import("./mail");
+        await sendMail({
+          to: owner.email,
+          subject: `[KPI Plus] ${title}`,
+          text: `${user.name} มอบหมายลีดให้คุณ\n\n${existing.contactName} · ${existing.businessName}\nเปิดดู: /dashboard/leads/${leadId}`,
+        });
+      } catch {
+        // SMTP may be unset in local/dev — task above still notifies in-app.
+      }
+    }
+  }
+
   revalidatePath("/dashboard/leads");
   revalidatePath(`/dashboard/leads/${leadId}`);
   revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/activities");
 }
 
 export async function updateLead(formData: FormData) {
   const user = await requireUser();
   const leadId = String(formData.get("leadId") ?? "");
   if (!leadId) return;
+  const db = prisma();
+  const before = await db.lead.findUnique({ where: { id: leadId } });
+  if (!before) return;
   const phone = String(formData.get("phone") ?? "").trim();
   const qualification = leadQualificationFromForm(formData);
-  await prisma().lead.update({
+  const nextOwnerId = String(formData.get("ownerId") ?? "") || null;
+  const nextValue = formData.get("estimatedValue") ? Number(formData.get("estimatedValue")) : null;
+  const nextChance = parseCloseProbability(formData);
+  const nextContact = String(formData.get("contactName") ?? "").trim();
+  const nextBusiness = String(formData.get("businessName") ?? "").trim();
+  await db.lead.update({
     where: { id: leadId },
     data: {
-      contactName: String(formData.get("contactName") ?? "").trim(),
-      businessName: String(formData.get("businessName") ?? "").trim(),
+      contactName: nextContact,
+      businessName: nextBusiness,
       businessType: String(formData.get("businessType") ?? "").trim(),
       phone,
       phoneNormalized: normalizePhone(phone),
@@ -287,16 +342,63 @@ export async function updateLead(formData: FormData) {
       website: String(formData.get("website") ?? "").trim(),
       services: JSON.stringify(parseServicesFromForm(formData)),
       ...qualification,
-      ownerId: String(formData.get("ownerId") ?? "") || null,
-      estimatedValue: formData.get("estimatedValue") ? Number(formData.get("estimatedValue")) : null,
-      closeProbability: parseCloseProbability(formData),
+      ownerId: nextOwnerId,
+      estimatedValue: nextValue,
+      closeProbability: nextChance,
       decisionDate: formData.get("decisionDate") ? new Date(String(formData.get("decisionDate"))) : null,
       message: String(formData.get("message") ?? ""),
     },
   });
-  await prisma().leadEvent.create({
-    data: { leadId, userId: user.id, type: "updated", detail: "แก้ไขข้อมูลลีด" },
+  const changes: string[] = [];
+  if (before.contactName !== nextContact) changes.push("ชื่อผู้ติดต่อ");
+  if (before.businessName !== nextBusiness) changes.push("กิจการ");
+  if ((before.ownerId || null) !== nextOwnerId) changes.push("ผู้ดูแล");
+  if ((before.estimatedValue ?? null) !== nextValue) changes.push("มูลค่า");
+  if ((before.closeProbability ?? null) !== nextChance) changes.push("โอกาสปิด");
+  await db.leadEvent.create({
+    data: {
+      leadId,
+      userId: user.id,
+      type: "updated",
+      detail: changes.length ? `แก้ไข: ${changes.join(", ")}` : "แก้ไขข้อมูลลีด",
+    },
   });
+  if ((before.ownerId || null) !== nextOwnerId && nextOwnerId) {
+    const fd = new FormData();
+    fd.set("leadId", leadId);
+    fd.set("ownerId", nextOwnerId);
+    // Avoid double-update: only notify path — already updated owner above.
+    const owner = await db.user.findUnique({
+      where: { id: nextOwnerId },
+      select: { id: true, name: true, email: true },
+    });
+    if (owner && owner.id !== user.id) {
+      const due = new Date();
+      due.setDate(due.getDate() + 1);
+      await db.activity.create({
+        data: {
+          leadId,
+          ownerId: owner.id,
+          type: "task",
+          title: `รับมอบลีด: ${nextContact || nextBusiness || leadId}`,
+          dueAt: due,
+          notes: `มอบหมายโดย ${user.name} (ผ่านแก้ไขลีด)`,
+        },
+      });
+      if (owner.email) {
+        try {
+          const { sendMail } = await import("./mail");
+          await sendMail({
+            to: owner.email,
+            subject: `[KPI Plus] รับมอบลีด: ${nextContact || nextBusiness || leadId}`,
+            text: `${user.name} มอบหมายลีดให้คุณ\nเปิดดู: /dashboard/leads/${leadId}`,
+          });
+        } catch {
+          // ignore mail failures
+        }
+      }
+    }
+  }
   revalidatePath("/dashboard/leads");
   revalidatePath(`/dashboard/leads/${leadId}`);
   revalidatePath("/dashboard/pipeline");
@@ -739,6 +841,272 @@ export async function moveStageOrder(formData: FormData): Promise<void> {
   revalidatePath("/dashboard/pipeline");
   revalidatePath("/dashboard/settings");
   revalidatePath("/dashboard/leads");
+}
+
+async function requireReportAdmin() {
+  const user = await requireUser();
+  const { isFullAccessRole } = await import("./roles");
+  if (!isFullAccessRole(user.role)) {
+    throw new Error("forbidden");
+  }
+  return user;
+}
+
+function parseTargetMetric(raw: string) {
+  const value = raw.trim().toLowerCase();
+  const allowed = new Set([
+    "leads",
+    "activities",
+    "qualified",
+    "room_keys",
+    "conversions",
+    "closed_revenue",
+  ]);
+  return allowed.has(value) ? value : null;
+}
+
+function parseDayBound(raw: string, end = false) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const [y, m, d] = raw.split("-").map(Number);
+  return end
+    ? new Date(y, m - 1, d, 23, 59, 59, 999)
+    : new Date(y, m - 1, d, 0, 0, 0, 0);
+}
+
+export async function createSalesTeam(formData: FormData): Promise<void> {
+  await requireReportAdmin();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return;
+  const memberIds = [...new Set(formData.getAll("memberIds").map((v) => String(v ?? "").trim()).filter(Boolean))];
+  const team = await crmExt().crmSalesTeam.create({ data: { name } });
+  if (memberIds.length) {
+    await crmExt().crmSalesTeamMember.createMany({
+      data: memberIds.map((userId) => ({ teamId: team.id, userId })),
+      skipDuplicates: true,
+    });
+  }
+  revalidatePath("/dashboard/leads/reports");
+  revalidatePath("/dashboard/settings");
+}
+
+export async function updateSalesTeam(formData: FormData): Promise<void> {
+  await requireReportAdmin();
+  const teamId = String(formData.get("teamId") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!teamId || !name) return;
+  const memberIds = [...new Set(formData.getAll("memberIds").map((v) => String(v ?? "").trim()).filter(Boolean))];
+  await crmExt().crmSalesTeam.update({ where: { id: teamId }, data: { name } });
+  await crmExt().crmSalesTeamMember.deleteMany({ where: { teamId } });
+  if (memberIds.length) {
+    await crmExt().crmSalesTeamMember.createMany({
+      data: memberIds.map((userId) => ({ teamId, userId })),
+      skipDuplicates: true,
+    });
+  }
+  revalidatePath("/dashboard/leads/reports");
+  revalidatePath("/dashboard/settings");
+}
+
+export async function deleteSalesTeam(formData: FormData): Promise<void> {
+  await requireReportAdmin();
+  const teamId = String(formData.get("teamId") ?? "").trim();
+  if (!teamId) return;
+  await crmExt().crmSalesTeam.delete({ where: { id: teamId } });
+  revalidatePath("/dashboard/leads/reports");
+  revalidatePath("/dashboard/settings");
+}
+
+export async function upsertPerformanceTarget(formData: FormData): Promise<void> {
+  const user = await requireReportAdmin();
+  const scopeTypeRaw = String(formData.get("scopeType") ?? "org").trim().toLowerCase();
+  const scopeType = scopeTypeRaw === "user" || scopeTypeRaw === "team" ? scopeTypeRaw : "org";
+  const scopeId =
+    scopeType === "org" ? "org" : String(formData.get("scopeId") ?? "").trim();
+  const metric = parseTargetMetric(String(formData.get("metric") ?? ""));
+  const periodStart = parseDayBound(String(formData.get("periodStart") ?? ""));
+  const periodEnd = parseDayBound(String(formData.get("periodEnd") ?? ""), true);
+  const value = Number(formData.get("value") ?? "");
+  const targetId = String(formData.get("targetId") ?? "").trim();
+  if (!metric || !scopeId || !periodStart || !periodEnd || !Number.isFinite(value)) return;
+
+  const data = {
+    scopeType,
+    scopeId,
+    metric,
+    periodStart,
+    periodEnd,
+    value,
+    updatedById: user.id,
+    teamId: scopeType === "team" ? scopeId : null,
+  };
+
+  if (targetId) {
+    await crmExt().crmPerformanceTarget.update({ where: { id: targetId }, data });
+  } else {
+    const existing = await crmExt().crmPerformanceTarget.findFirst({
+      where: {
+        scopeType,
+        scopeId,
+        metric,
+        periodStart,
+        periodEnd,
+      },
+      select: { id: true },
+    });
+    if (existing) {
+      await crmExt().crmPerformanceTarget.update({ where: { id: existing.id }, data });
+    } else {
+      await crmExt().crmPerformanceTarget.create({ data });
+    }
+  }
+  revalidatePath("/dashboard/leads/reports");
+  revalidatePath("/dashboard/settings");
+}
+
+export async function deletePerformanceTarget(formData: FormData): Promise<void> {
+  await requireReportAdmin();
+  const targetId = String(formData.get("targetId") ?? "").trim();
+  if (!targetId) return;
+  await crmExt().crmPerformanceTarget.delete({ where: { id: targetId } });
+  revalidatePath("/dashboard/leads/reports");
+  revalidatePath("/dashboard/settings");
+}
+
+export async function saveLeadFilterPreset(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const name = String(formData.get("name") ?? "").trim();
+  const query = String(formData.get("query") ?? "").trim();
+  if (!name) return;
+  await crmExt().crmLeadFilterPreset.create({
+    data: { userId: user.id, name, query: query || "" },
+  });
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/leads/reports");
+}
+
+export async function deleteLeadFilterPreset(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const id = String(formData.get("presetId") ?? "").trim();
+  if (!id) return;
+  await crmExt().crmLeadFilterPreset.deleteMany({ where: { id, userId: user.id } });
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/leads/reports");
+}
+
+export async function saveNoteTemplate(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const title = String(formData.get("title") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  if (!title || !body) return;
+  await crmExt().crmNoteTemplate.create({
+    data: { title, body, createdBy: user.id },
+  });
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/settings");
+}
+
+export async function deleteNoteTemplate(formData: FormData): Promise<void> {
+  await requireUser();
+  const id = String(formData.get("templateId") ?? "").trim();
+  if (!id) return;
+  await crmExt().crmNoteTemplate.delete({ where: { id } });
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/settings");
+}
+
+export async function upsertReminderRule(formData: FormData): Promise<void> {
+  await requireReportAdmin();
+  const id = String(formData.get("ruleId") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim() || "เตือนลีดเงียบ";
+  const staleDays = Math.max(1, Math.min(90, Number(formData.get("staleDays") ?? 7) || 7));
+  const enabled = formData.get("enabled") === "1";
+  const notifyOwner = formData.get("notifyOwner") !== "0";
+  const createTask = formData.get("createTask") !== "0";
+  if (id) {
+    await crmExt().crmReminderRule.update({
+      where: { id },
+      data: { name, staleDays, enabled, notifyOwner, createTask },
+    });
+  } else {
+    await crmExt().crmReminderRule.create({
+      data: { name, staleDays, enabled, notifyOwner, createTask },
+    });
+  }
+  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard/leads");
+}
+
+/** Apply enabled stale-lead reminder rules once (manual or cron). */
+export async function runStaleLeadReminders(): Promise<void> {
+  await requireReportAdmin();
+  const db = prisma();
+  const rules = await crmExt().crmReminderRule.findMany({ where: { enabled: true } });
+  for (const rule of rules) {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - rule.staleDays);
+    const stale = await db.lead.findMany({
+      where: {
+        archivedAt: null,
+        outcome: "",
+        noFollowUp: false,
+        ownerId: { not: null },
+        OR: [{ lastContactAt: { lt: cutoff } }, { lastContactAt: null, updatedAt: { lt: cutoff } }],
+        stage: { isWon: false, isLost: false },
+      },
+      select: { id: true, ownerId: true, contactName: true, businessName: true },
+      take: 80,
+    });
+    for (const lead of stale) {
+      if (!lead.ownerId) continue;
+      if (rule.createTask || rule.notifyOwner) {
+        const existing = await db.activity.findFirst({
+          where: {
+            leadId: lead.id,
+            ownerId: lead.ownerId,
+            status: "open",
+            title: { contains: "เตือน: ไม่มีการติดต่อ" },
+          },
+          select: { id: true },
+        });
+        if (!existing) {
+          const due = new Date();
+          due.setHours(due.getHours() + 4);
+          await db.activity.create({
+            data: {
+              leadId: lead.id,
+              ownerId: lead.ownerId,
+              type: "task",
+              title: `เตือน: ไม่มีการติดต่อ ${rule.staleDays} วัน`,
+              dueAt: due,
+              notes: lead.contactName || lead.businessName || lead.id,
+            },
+          });
+        }
+      }
+      if (rule.notifyOwner) {
+        const owner = await db.user.findUnique({
+          where: { id: lead.ownerId },
+          select: { email: true, name: true },
+        });
+        if (owner?.email) {
+          try {
+            const { sendMail } = await import("./mail");
+            await sendMail({
+              to: owner.email,
+              subject: `[KPI Plus] เตือนลีดเงียบ ${rule.staleDays} วัน`,
+              text: `ลีด ${lead.contactName || lead.businessName || lead.id} ไม่มีการติดต่อครบ ${rule.staleDays} วัน\nเปิดดู: /dashboard/leads/${lead.id}`,
+            });
+          } catch {
+            // SMTP may be unset — in-app task still notifies.
+          }
+        }
+      }
+    }
+    await crmExt().crmReminderRule.update({ where: { id: rule.id }, data: { lastRunAt: new Date() } });
+  }
+  revalidatePath("/dashboard/work");
+  revalidatePath("/dashboard/activities");
+  revalidatePath("/dashboard/settings");
 }
 
 export async function currentSessionUser() {

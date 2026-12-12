@@ -146,8 +146,10 @@ export function NewLeadModalProvider({
 
               <div className="kpi-leads-create-grid">
                 <label className="kpi-leads-create-field">
-                  <span>ชื่อผู้ติดต่อ *</span>
-                  <input className="kpi-leads-create-input" name="contactName" required autoFocus />
+                  <span>
+                    ชื่อผู้ติดต่อ <span className="crm-required" aria-hidden="true">*</span>
+                  </span>
+                  <input className="kpi-leads-create-input" name="contactName" required aria-required="true" autoFocus />
                 </label>
                 <label className="kpi-leads-create-field">
                   <span>กิจการ</span>

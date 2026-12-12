@@ -61,4 +61,87 @@ async function applyPendingCrmSchema() {
     "CREATE INDEX `CrmProductFeedback_status_createdAt_idx` ON `CrmProductFeedback`(`status`, `createdAt`)",
   );
   await trySql("CREATE INDEX `CrmProductFeedback_authorId_idx` ON `CrmProductFeedback`(`authorId`)");
+
+  // 20261212110000_crm_sales_teams_and_targets
+  await trySql(`
+    CREATE TABLE IF NOT EXISTS \`CrmSalesTeam\` (
+      \`id\` VARCHAR(191) NOT NULL,
+      \`name\` VARCHAR(191) NOT NULL,
+      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      \`updatedAt\` DATETIME(3) NOT NULL,
+      PRIMARY KEY (\`id\`)
+    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+  `);
+  await trySql(`
+    CREATE TABLE IF NOT EXISTS \`CrmSalesTeamMember\` (
+      \`teamId\` VARCHAR(191) NOT NULL,
+      \`userId\` VARCHAR(191) NOT NULL,
+      PRIMARY KEY (\`teamId\`, \`userId\`)
+    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+  `);
+  await trySql("CREATE INDEX `CrmSalesTeamMember_userId_idx` ON `CrmSalesTeamMember`(`userId`)");
+  await trySql(`
+    CREATE TABLE IF NOT EXISTS \`CrmPerformanceTarget\` (
+      \`id\` VARCHAR(191) NOT NULL,
+      \`scopeType\` VARCHAR(191) NOT NULL,
+      \`scopeId\` VARCHAR(191) NOT NULL,
+      \`metric\` VARCHAR(191) NOT NULL,
+      \`periodStart\` DATETIME(3) NOT NULL,
+      \`periodEnd\` DATETIME(3) NOT NULL,
+      \`value\` DOUBLE NOT NULL,
+      \`updatedById\` VARCHAR(191) NULL,
+      \`teamId\` VARCHAR(191) NULL,
+      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      \`updatedAt\` DATETIME(3) NOT NULL,
+      PRIMARY KEY (\`id\`)
+    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+  `);
+  await trySql(
+    "CREATE INDEX `CrmPerformanceTarget_scopeType_scopeId_metric_periodStart_idx` ON `CrmPerformanceTarget`(`scopeType`, `scopeId`, `metric`, `periodStart`)",
+  );
+  await trySql(
+    "CREATE INDEX `CrmPerformanceTarget_periodStart_periodEnd_idx` ON `CrmPerformanceTarget`(`periodStart`, `periodEnd`)",
+  );
+
+  // 20261212120000_lead_presets_templates_reminders
+  await trySql(`
+    CREATE TABLE IF NOT EXISTS \`CrmLeadFilterPreset\` (
+      \`id\` VARCHAR(191) NOT NULL,
+      \`userId\` VARCHAR(191) NOT NULL,
+      \`name\` VARCHAR(191) NOT NULL,
+      \`query\` TEXT NOT NULL,
+      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      \`updatedAt\` DATETIME(3) NOT NULL,
+      PRIMARY KEY (\`id\`)
+    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+  `);
+  await trySql(
+    "CREATE INDEX `CrmLeadFilterPreset_userId_updatedAt_idx` ON `CrmLeadFilterPreset`(`userId`, `updatedAt`)",
+  );
+  await trySql(`
+    CREATE TABLE IF NOT EXISTS \`CrmNoteTemplate\` (
+      \`id\` VARCHAR(191) NOT NULL,
+      \`title\` VARCHAR(191) NOT NULL,
+      \`body\` TEXT NOT NULL,
+      \`createdBy\` VARCHAR(191) NULL,
+      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      \`updatedAt\` DATETIME(3) NOT NULL,
+      PRIMARY KEY (\`id\`)
+    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+  `);
+  await trySql("CREATE INDEX `CrmNoteTemplate_updatedAt_idx` ON `CrmNoteTemplate`(`updatedAt`)");
+  await trySql(`
+    CREATE TABLE IF NOT EXISTS \`CrmReminderRule\` (
+      \`id\` VARCHAR(191) NOT NULL,
+      \`name\` VARCHAR(191) NOT NULL,
+      \`staleDays\` INTEGER NOT NULL DEFAULT 7,
+      \`enabled\` BOOLEAN NOT NULL DEFAULT true,
+      \`notifyOwner\` BOOLEAN NOT NULL DEFAULT true,
+      \`createTask\` BOOLEAN NOT NULL DEFAULT true,
+      \`lastRunAt\` DATETIME(3) NULL,
+      \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      \`updatedAt\` DATETIME(3) NOT NULL,
+      PRIMARY KEY (\`id\`)
+    ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+  `);
 }

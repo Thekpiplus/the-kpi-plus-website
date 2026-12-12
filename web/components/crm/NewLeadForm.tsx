@@ -36,8 +36,8 @@ export function NewLeadForm({
       {duplicateId ? <input type="hidden" name="confirmDuplicate" value="1" /> : null}
 
       <label className="mt-5 block text-sm font-bold text-[#3B3B3B]">
-        ชื่อผู้ติดต่อ *
-        <input className="crm-field" name="contactName" required />
+        ชื่อผู้ติดต่อ <span className="crm-required" aria-hidden="true">*</span>
+        <input className="crm-field" name="contactName" required aria-required="true" />
       </label>
       <label className="mt-4 block text-sm font-bold text-[#3B3B3B]">
         กิจการ

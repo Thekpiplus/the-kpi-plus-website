@@ -682,6 +682,18 @@ html[data-crm-theme="dark"] .crm-shell,
   background: var(--crm-lime-soft);
 }
 
+.crm-required {
+  color: #9a3412;
+  font-weight: 800;
+  margin-left: 0.15rem;
+}
+
+.crm-field[aria-required="true"],
+.crm-field:required,
+.crm-select:required {
+  border-color: color-mix(in srgb, #0b6660 35%, var(--crm-line, #e3e8eb));
+}
+
 .crm-field,
 .crm-select {
   width: 100%;

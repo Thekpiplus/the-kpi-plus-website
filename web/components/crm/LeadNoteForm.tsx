@@ -10,12 +10,14 @@ type StaffOption = { id: string; name: string };
 export function LeadNoteForm({
   leadId,
   staff,
+  templates = [],
   compact = false,
   submitLabel = "เพิ่มบันทึก",
   placeholder = "คุยอะไรไปแล้ว ต้องทำอะไรต่อ",
 }: {
   leadId: string;
   staff: StaffOption[];
+  templates?: { id: string; title: string; body: string }[];
   compact?: boolean;
   submitLabel?: string;
   placeholder?: string;
@@ -23,6 +25,7 @@ export function LeadNoteForm({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const mentionOptions = useMemo(
     () => [
       { value: "", label: "ไม่แท็กใคร" },
@@ -44,6 +47,7 @@ export function LeadNoteForm({
           try {
             await addNoteFromForm(data);
             form.reset();
+            setNote("");
             router.refresh();
           } catch {
             setError("บันทึกไม่สำเร็จ ลองอีกครั้ง");
@@ -54,13 +58,40 @@ export function LeadNoteForm({
       }}
     >
       <input type="hidden" name="leadId" value={leadId} />
+      {templates.length ? (
+        <label className="text-sm font-bold text-[#3B3B3B]">
+          แม่แบบข้อความ
+          <select
+            className="crm-select"
+            defaultValue=""
+            disabled={pending}
+            onChange={(event) => {
+              const selected = templates.find((item) => item.id === event.target.value);
+              if (selected) setNote(selected.body);
+            }}
+          >
+            <option value="">เลือกแม่แบบ…</option>
+            {templates.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className="text-sm font-bold text-[#3B3B3B]">
-        {compact ? "บันทึก / คอมเมนต์" : "บันทึกการคุยครั้งนี้"}
+        {compact ? "บันทึก / คอมเมนต์" : "บันทึกการคุยครั้งนี้"}{" "}
+        <span className="crm-required" aria-hidden="true">
+          *
+        </span>
         <textarea
           className="crm-field"
           name="note"
           rows={compact ? 3 : 3}
           required
+          aria-required="true"
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
           placeholder={placeholder}
           disabled={pending}
         />

@@ -13,7 +13,14 @@ import {
   formatDaysInSystem,
   resolveCloseChance,
 } from "@/components/crm/pipeline/pipeline-types-ui";
-import { formatMoney, formatThaiDateTime, leadById, pipelineData, staffDirectory } from "@/lib/crm/queries";
+import {
+  formatMoney,
+  formatThaiDateTime,
+  leadById,
+  listNoteTemplates,
+  pipelineData,
+  staffDirectory,
+} from "@/lib/crm/queries";
 import { sourceLabel } from "@/lib/crm/sources";
 import { creditLeadToPartner, recordPayment } from "@/lib/partners/actions";
 import { formatBaht } from "@/lib/partners/money";
@@ -21,11 +28,12 @@ import { partnerList, statusLabel } from "@/lib/partners/queries";
 
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [lead, stages, owners, partners] = await Promise.all([
+  const [lead, stages, owners, partners, noteTemplates] = await Promise.all([
     leadById(id),
     pipelineData(),
     staffDirectory(),
     partnerList().catch(() => []),
+    listNoteTemplates(),
   ]);
   if (!lead) notFound();
 
@@ -213,6 +221,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         <LeadNoteForm
           leadId={lead.id}
           staff={owners.map((item) => ({ id: item.id, name: item.name }))}
+          templates={noteTemplates.map((item) => ({ id: item.id, title: item.title, body: item.body }))}
           submitLabel="บันทึกการคุย"
         />
         <LeadStageForm
@@ -401,6 +410,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         <LeadNoteForm
           leadId={lead.id}
           staff={owners.map((item) => ({ id: item.id, name: item.name }))}
+          templates={noteTemplates.map((item) => ({ id: item.id, title: item.title, body: item.body }))}
           compact
         />
         <ul className="mt-4 grid gap-4">
