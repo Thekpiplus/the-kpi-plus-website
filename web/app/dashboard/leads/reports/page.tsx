@@ -69,7 +69,7 @@ export default async function LeadReportsPage({
   return (
     <LeadsPageChrome
       title="รายงานและแดชบอร์ด"
-      description="ลีด กิจกรรม Pipeline เป้า และอัตราแปลง — พร้อมนิยามตัวชี้วัด"
+      description="สรุปลีด Pipeline กิจกรรม และเป้า — กรอง เทียบช่วง และส่งออกได้"
       icon="chart"
       meta={`${fromYmd} → ${toYmd}`}
       compact

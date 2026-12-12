@@ -7,6 +7,13 @@ import { deleteLeadFilterPreset, deletePerformanceTarget, saveLeadFilterPreset }
 import type { ReportSnapshot } from "@/lib/crm/report-metrics";
 import { formatBaht } from "@/components/crm/pipeline/pipeline-types-ui";
 import { PendingSubmitButton } from "@/components/crm/ui/PendingSubmitButton";
+import {
+  CrmSectionHeading,
+  CrmStatCardTop,
+  type CrmHeadingIconName,
+  type CrmHeadingTone,
+} from "@/components/crm/ui/CrmHeading";
+import "./lead-all-a.css";
 
 function pct(value: number | null | undefined) {
   if (value == null || !Number.isFinite(value)) return "—";
@@ -147,11 +154,110 @@ export function LeadReportsWorkspace({
 
   const periodHint = `${ymd(report.range.from)} → ${ymd(report.range.to)}`;
 
+  const kpiCards: Array<{
+    label: string;
+    value: string;
+    hint: string;
+    tone: "lime" | "sky" | "amber" | "rose";
+    icon: CrmHeadingIconName;
+    iconTone: CrmHeadingTone;
+    compare?: { abs: string | null; pct: string | null } | null;
+  }> = [
+    {
+      label: "ลีดใหม่",
+      value: num(h.newLeads),
+      hint: "สร้างในช่วงที่เลือก",
+      tone: "lime",
+      icon: "spark",
+      iconTone: "brand",
+      compare: c ? { abs: deltaAbs(h.newLeads, c.newLeads), pct: deltaPct(h.newLeads, c.newLeads) } : null,
+    },
+    {
+      label: "มูลค่า Pipeline",
+      value: formatBaht(h.pipelineValue),
+      hint: "ดีลเปิดทั้งหมด",
+      tone: "sky",
+      icon: "layers",
+      iconTone: "sky",
+      compare: c
+        ? { abs: deltaAbs(h.pipelineValue, c.pipelineValue), pct: deltaPct(h.pipelineValue, c.pipelineValue) }
+        : null,
+    },
+    {
+      label: "มูลค่าถ่วงน้ำหนัก",
+      value: formatBaht(h.weightedPipeline),
+      hint: "value × โอกาสปิด",
+      tone: "amber",
+      icon: "chart",
+      iconTone: "amber",
+      compare: c
+        ? {
+            abs: deltaAbs(h.weightedPipeline, c.weightedPipeline),
+            pct: deltaPct(h.weightedPipeline, c.weightedPipeline),
+          }
+        : null,
+    },
+    {
+      label: "กุญแจห้อง",
+      value: num(h.roomKeys),
+      hint: "รวมใน Pipeline เปิด",
+      tone: "lime",
+      icon: "building",
+      iconTone: "brand",
+      compare: c ? { abs: deltaAbs(h.roomKeys, c.roomKeys), pct: deltaPct(h.roomKeys, c.roomKeys) } : null,
+    },
+    {
+      label: "รายได้ที่ปิดได้",
+      value: formatBaht(h.closedRevenue),
+      hint: "ปิดในช่วงที่เลือก",
+      tone: "sky",
+      icon: "check",
+      iconTone: "sky",
+      compare: c
+        ? { abs: deltaAbs(h.closedRevenue, c.closedRevenue), pct: deltaPct(h.closedRevenue, c.closedRevenue) }
+        : null,
+    },
+    {
+      label: "อัตราชนะ",
+      value: pct(h.winRate),
+      hint: `${h.wonCount} ชนะ / ${h.lostCount} แพ้`,
+      tone: "amber",
+      icon: "check",
+      iconTone: "amber",
+      compare:
+        c?.winRate != null && h.winRate != null
+          ? { abs: `${Math.round((h.winRate - c.winRate) * 100)} pt`, pct: deltaPct(h.winRate, c.winRate) }
+          : null,
+    },
+    {
+      label: "ลีด→ลูกค้า",
+      value: pct(h.leadToClientRate),
+      hint: "cohort ตามวันสร้าง",
+      tone: "rose",
+      icon: "users",
+      iconTone: "rose",
+    },
+    {
+      label: "คาดการณ์",
+      value: formatBaht(h.forecastDecision),
+      hint: `เปิดถ่วงน้ำหนัก ${formatBaht(h.forecastOpenWeighted)}`,
+      tone: "sky",
+      icon: "calendar",
+      iconTone: "sky",
+    },
+  ];
+
   return (
-    <div className="kpi-leads-main-stack kpi-reports">
-      <section className="kpi-leads-panel" aria-label="ตัวกรองรายงาน">
-        <header className="kpi-leads-panel-head">
-          <h2>ช่วงเวลาและตัวกรอง</h2>
+    <div className="kpi-lead-all kpi-reports">
+      <section className="kpi-lead-all-panel" aria-label="ตัวกรองรายงาน">
+        <div className="kpi-lead-all-panel-head">
+          <CrmSectionHeading
+            title="ช่วงเวลาและตัวกรอง"
+            description="เลือกช่วง พนักงาน หรือทีม แล้วส่งออกหรือบันทึกมุมมอง"
+            icon="calendar"
+            tone="brand"
+            href="/dashboard/leads/reports"
+          />
           <div className="kpi-reports-export-row">
             <a className="kpi-leads-btn-secondary" href={`/api/crm/leads/reports-export?${exportQs()}`}>
               ส่งออก CSV
@@ -171,45 +277,43 @@ export function LeadReportsWorkspace({
               {defsOpen ? "ซ่อนนิยาม" : "นิยามตัวชี้วัด"}
             </button>
           </div>
-        </header>
+        </div>
 
-        <div className="kpi-leads-toolbar kpi-reports-filters">
-          <div className="kpi-leads-chips" role="group" aria-label="พรีเซ็ตช่วงเวลา">
-            {[
-              { id: "today", label: "วันนี้" },
-              { id: "week", label: "สัปดาห์นี้" },
-              { id: "month", label: "เดือนนี้" },
-              { id: "last30", label: "30 วัน" },
-              { id: "quarter", label: "ไตรมาสนี้" },
-              { id: "year", label: "ปีนี้" },
-              { id: "", label: "กำหนดเอง" },
-            ].map((item) => (
-              <button
-                key={item.id || "custom"}
-                type="button"
-                className={`kpi-leads-chip${(filterState.preset || "") === item.id ? " is-active" : ""}`}
-                onClick={() => applyFilters({ preset: item.id })}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+        <div className="kpi-lead-all-chips" role="group" aria-label="พรีเซ็ตช่วงเวลา">
+          {[
+            { id: "today", label: "วันนี้" },
+            { id: "week", label: "สัปดาห์นี้" },
+            { id: "month", label: "เดือนนี้" },
+            { id: "last30", label: "30 วัน" },
+            { id: "quarter", label: "ไตรมาสนี้" },
+            { id: "year", label: "ปีนี้" },
+            { id: "", label: "กำหนดเอง" },
+          ].map((item) => (
+            <button
+              key={item.id || "custom"}
+              type="button"
+              className={`kpi-lead-all-chip${(filterState.preset || "") === item.id ? " is-active" : ""}`}
+              onClick={() => applyFilters({ preset: item.id })}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
 
+        <div className="kpi-reports-filters">
           {!filterState.preset ? (
             <div className="kpi-reports-date-row">
-              <label>
-                จาก{" "}
+              <label className="kpi-lead-all-field">
+                จาก
                 <input
-                  className="crm-field"
                   type="date"
                   value={filterState.from}
                   onChange={(e) => applyFilters({ from: e.target.value, preset: "" })}
                 />
               </label>
-              <label>
-                ถึง{" "}
+              <label className="kpi-lead-all-field">
+                ถึง
                 <input
-                  className="crm-field"
                   type="date"
                   value={filterState.to}
                   onChange={(e) => applyFilters({ to: e.target.value, preset: "" })}
@@ -218,10 +322,9 @@ export function LeadReportsWorkspace({
             </div>
           ) : null}
 
-          <label>
-            พนักงานขาย{" "}
+          <label className="kpi-lead-all-field">
+            พนักงานขาย
             <select
-              className="crm-select"
               value={filterState.ownerId}
               onChange={(e) => applyFilters({ ownerId: e.target.value, teamId: "" })}
             >
@@ -233,10 +336,9 @@ export function LeadReportsWorkspace({
               ))}
             </select>
           </label>
-          <label>
-            ทีม{" "}
+          <label className="kpi-lead-all-field">
+            ทีม
             <select
-              className="crm-select"
               value={filterState.teamId}
               onChange={(e) => applyFilters({ teamId: e.target.value, ownerId: "" })}
             >
@@ -253,30 +355,30 @@ export function LeadReportsWorkspace({
               type="checkbox"
               checked={filterState.compare === "prev"}
               onChange={(e) => applyFilters({ compare: e.target.checked ? "prev" : "" })}
-            />{" "}
-            เทียบช่วงก่อนหน้า
+            />
+            <span>เทียบช่วงก่อนหน้า</span>
           </label>
         </div>
 
         <div className="kpi-reports-mode-row" role="group" aria-label="มุมมองตารางสรุป">
-          <span className="kpi-reports-mode-label">ตารางสรุป:</span>
+          <span className="kpi-reports-mode-label">ตารางสรุป</span>
           <button
             type="button"
-            className={`kpi-leads-chip${breakdownMode === "pipeline" ? " is-active" : ""}`}
+            className={`kpi-lead-all-chip${breakdownMode === "pipeline" ? " is-active" : ""}`}
             onClick={() => applyFilters({ breakdown: "pipeline" })}
           >
             Pipeline เปิดอยู่
           </button>
           <button
             type="button"
-            className={`kpi-leads-chip${breakdownMode === "new" ? " is-active" : ""}`}
+            className={`kpi-lead-all-chip${breakdownMode === "new" ? " is-active" : ""}`}
             onClick={() => applyFilters({ breakdown: "new" })}
           >
             ลีดใหม่ในช่วง
           </button>
           <span className="kpi-reports-mode-hint">
             {breakdownMode === "pipeline"
-              ? "แหล่ง/พนักงาน/บริการใช้ชุดเดียวกับมูลค่า Pipeline"
+              ? "แหล่ง / พนักงาน / บริการใช้ชุดเดียวกับมูลค่า Pipeline"
               : `นับเฉพาะลีดที่สร้าง ${periodHint}`}
           </span>
         </div>
@@ -284,7 +386,7 @@ export function LeadReportsWorkspace({
         <form action={saveLeadFilterPreset} className="kpi-reports-save-view">
           <input type="hidden" name="query" value={currentReportQuery()} />
           <input
-            className="crm-field"
+            className="kpi-lead-all-search-like"
             name="name"
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}
@@ -294,7 +396,7 @@ export function LeadReportsWorkspace({
           <PendingSubmitButton className="kpi-leads-btn-secondary">บันทึกมุมมอง</PendingSubmitButton>
           {presets.length ? (
             <select
-              className="crm-select"
+              className="kpi-lead-all-select-like"
               defaultValue=""
               onChange={(e) => {
                 const value = e.target.value;
@@ -311,6 +413,7 @@ export function LeadReportsWorkspace({
             </select>
           ) : null}
         </form>
+
         {presets.length ? (
           <ul className="kpi-leads-side-list kpi-reports-preset-list">
             {presets.map((preset) => (
@@ -330,93 +433,64 @@ export function LeadReportsWorkspace({
         ) : null}
 
         {defsOpen ? (
-          <ul className="kpi-leads-side-list" style={{ marginTop: "1rem" }}>
+          <ul className="kpi-reports-defs">
             {report.definitions.map((item) => (
-              <li key={item.id} className="kpi-leads-side-item">
+              <li key={item.id}>
                 <strong>{item.label}</strong>
-                <div className="kpi-leads-side-blurb">{item.formula}</div>
+                <span>{item.formula}</span>
               </li>
             ))}
           </ul>
         ) : null}
       </section>
 
-      <section className="kpi-leads-kpi" aria-label="สรุปตัวชี้วัด">
-        <Kpi
-          label="ลีดใหม่"
-          value={num(h.newLeads)}
-          hint="สร้างในช่วงที่เลือก"
-          compare={c ? { abs: deltaAbs(h.newLeads, c.newLeads), pct: deltaPct(h.newLeads, c.newLeads) } : null}
-        />
-        <Kpi
-          label="มูลค่า Pipeline"
-          value={formatBaht(h.pipelineValue)}
-          hint="ดีลเปิดทั้งหมด (ไม่ผูกช่วงสร้าง)"
-          compare={c ? { abs: deltaAbs(h.pipelineValue, c.pipelineValue), pct: deltaPct(h.pipelineValue, c.pipelineValue) } : null}
-        />
-        <Kpi
-          label="มูลค่าถ่วงน้ำหนัก"
-          value={formatBaht(h.weightedPipeline)}
-          hint="value × โอกาสปิด"
-          compare={
-            c
-              ? {
-                  abs: deltaAbs(h.weightedPipeline, c.weightedPipeline),
-                  pct: deltaPct(h.weightedPipeline, c.weightedPipeline),
-                }
-              : null
-          }
-        />
-        <Kpi
-          label="กุญแจห้อง"
-          value={num(h.roomKeys)}
-          hint="รวมใน Pipeline เปิด"
-          compare={c ? { abs: deltaAbs(h.roomKeys, c.roomKeys), pct: deltaPct(h.roomKeys, c.roomKeys) } : null}
-        />
-        <Kpi
-          label="รายได้ที่ปิดได้"
-          value={formatBaht(h.closedRevenue)}
-          hint="ปิดในช่วงที่เลือก"
-          compare={
-            c
-              ? { abs: deltaAbs(h.closedRevenue, c.closedRevenue), pct: deltaPct(h.closedRevenue, c.closedRevenue) }
-              : null
-          }
-        />
-        <Kpi
-          label="อัตราชนะ"
-          value={pct(h.winRate)}
-          hint={`${h.wonCount} ชนะ / ${h.lostCount} แพ้`}
-          compare={
-            c?.winRate != null && h.winRate != null
-              ? {
-                  abs: `${Math.round((h.winRate - c.winRate) * 100)} pt`,
-                  pct: deltaPct(h.winRate, c.winRate),
-                }
-              : null
-          }
-        />
-        <Kpi label="ลีด→ลูกค้า" value={pct(h.leadToClientRate)} hint="cohort ตามวันสร้าง" />
-        <Kpi
-          label="คาดการณ์ (มีวันตัดสินใจ)"
-          value={formatBaht(h.forecastDecision)}
-          hint={`เปิดถ่วงน้ำหนัก ${formatBaht(h.forecastOpenWeighted)}`}
-        />
+      <section className="kpi-lead-all-stats kpi-reports-stats" aria-label="สรุปตัวชี้วัด">
+        {kpiCards.map((item) => {
+          const tone =
+            item.compare?.pct == null
+              ? ""
+              : item.compare.pct.startsWith("+")
+                ? " is-up"
+                : item.compare.pct.startsWith("-")
+                  ? " is-down"
+                  : "";
+          return (
+            <div key={item.label} className={`kpi-lead-all-stat is-${item.tone} is-static${tone}`}>
+              <CrmStatCardTop
+                label={item.label}
+                icon={item.icon}
+                tone={item.iconTone}
+                labelClassName="kpi-lead-all-stat-label"
+              />
+              <strong className="kpi-lead-all-stat-value">{item.value}</strong>
+              <span className="kpi-lead-all-stat-hint">{item.hint}</span>
+              {item.compare && (item.compare.abs || item.compare.pct) ? (
+                <span className={`kpi-reports-delta${tone}`}>
+                  {[item.compare.pct, item.compare.abs].filter(Boolean).join(" · ")} เทียบช่วงก่อน
+                </span>
+              ) : null}
+            </div>
+          );
+        })}
       </section>
 
       <DayChart rows={report.byDay} />
 
-      <div className="kpi-leads-layout">
-        <div className="kpi-leads-main-stack">
+      <div className="kpi-reports-layout">
+        <div className="kpi-reports-main">
           <BreakdownPanel
             title="ตามขั้นขาย"
             subtitle="ดีลเปิดใน Pipeline"
+            icon="layers"
+            tone="sky"
             rows={report.byStage}
             linkForRow={(row) => leadAllHref({ stageId: row.key, archive: "active" })}
           />
           <BreakdownPanel
             title="ตามแหล่งที่มา"
             subtitle={breakdownMode === "pipeline" ? "Pipeline เปิดอยู่" : "ลีดใหม่ในช่วง"}
+            icon="megaphone"
+            tone="brand"
             rows={sourceRows}
             linkForRow={(row) =>
               leadAllHref({
@@ -432,6 +506,8 @@ export function LeadReportsWorkspace({
           <BreakdownPanel
             title="ตามพนักงานขาย"
             subtitle={breakdownMode === "pipeline" ? "Pipeline เปิดอยู่" : "ลีดใหม่ในช่วง"}
+            icon="users"
+            tone="amber"
             rows={ownerRows}
             linkForRow={(row) =>
               leadAllHref({
@@ -446,6 +522,8 @@ export function LeadReportsWorkspace({
           <BreakdownPanel
             title="ตามบริการ"
             subtitle={breakdownMode === "pipeline" ? "Pipeline เปิดอยู่" : "ลีดใหม่ในช่วง"}
+            icon="grid"
+            tone="violet"
             rows={serviceRows}
             linkForRow={(row) =>
               leadAllHref({
@@ -468,10 +546,10 @@ export function LeadReportsWorkspace({
 
           {detailsOpen ? (
             <>
-              <section className="kpi-leads-panel">
-                <header className="kpi-leads-panel-head">
-                  <h2>กิจกรรมตามคนและประเภท</h2>
-                </header>
+              <section className="kpi-lead-all-panel">
+                <div className="kpi-lead-all-panel-head">
+                  <CrmSectionHeading title="กิจกรรมตามคนและประเภท" icon="history" tone="sky" />
+                </div>
                 {report.activitiesByOwnerType.length === 0 ? (
                   <div className="kpi-leads-empty">ยังไม่มีกิจกรรมในช่วงนี้</div>
                 ) : (
@@ -498,35 +576,40 @@ export function LeadReportsWorkspace({
                 )}
               </section>
 
-              <section className="kpi-leads-panel">
-                <header className="kpi-leads-panel-head">
-                  <h2>แปลงขั้นขาย</h2>
-                </header>
+              <section className="kpi-lead-all-panel">
+                <div className="kpi-lead-all-panel-head">
+                  <CrmSectionHeading title="แปลงขั้นขาย" icon="layers" tone="brand" />
+                </div>
                 {report.stageMoves.length === 0 ? (
                   <div className="kpi-leads-empty">ยังไม่มีการเปลี่ยนขั้นในช่วงนี้</div>
                 ) : (
-                  <ul className="kpi-leads-side-list">
+                  <ul className="kpi-reports-flow-list">
                     {report.stageMoves.slice(0, 30).map((row) => (
-                      <li key={`${row.fromStageId}-${row.toStageId}`} className="kpi-leads-side-item">
-                        {row.fromLabel} → {row.toLabel}
-                        <strong style={{ marginLeft: "0.5rem" }}>{row.count}</strong>
+                      <li key={`${row.fromStageId}-${row.toStageId}`}>
+                        <span>
+                          {row.fromLabel} → {row.toLabel}
+                        </span>
+                        <strong>{row.count}</strong>
                       </li>
                     ))}
                   </ul>
                 )}
               </section>
 
-              <section className="kpi-leads-panel">
-                <header className="kpi-leads-panel-head">
-                  <h2>เหตุผลที่ไม่สำเร็จ</h2>
-                </header>
+              <section className="kpi-lead-all-panel">
+                <div className="kpi-lead-all-panel-head">
+                  <CrmSectionHeading title="เหตุผลที่ไม่สำเร็จ" icon="history" tone="rose" />
+                </div>
                 {report.lostReasons.length === 0 ? (
                   <div className="kpi-leads-empty">ยังไม่มีดีลที่ปิดไม่สำเร็จในช่วงนี้</div>
                 ) : (
-                  <ul className="kpi-leads-side-list">
+                  <ul className="kpi-reports-flow-list">
                     {report.lostReasons.map((row) => (
-                      <li key={row.reason} className="kpi-leads-side-item">
-                        {row.reason} · {row.count} ดีล · {formatBaht(row.value)}
+                      <li key={row.reason}>
+                        <span>
+                          {row.reason} · {row.count} ดีล
+                        </span>
+                        <strong>{formatBaht(row.value)}</strong>
                       </li>
                     ))}
                   </ul>
@@ -536,60 +619,69 @@ export function LeadReportsWorkspace({
           ) : null}
         </div>
 
-        <aside className="kpi-leads-side-stack" aria-label="อายุดีลและเป้าหมาย">
-          <section className="kpi-leads-panel">
-            <header className="kpi-leads-panel-head">
-              <h2>ไม่เคลื่อนไหว ≥ 7 วัน</h2>
-              <span>{report.headline.staleCount}</span>
-            </header>
+        <aside className="kpi-reports-side" aria-label="อายุดีลและเป้าหมาย">
+          <section className="kpi-lead-all-panel">
+            <div className="kpi-lead-all-panel-head">
+              <CrmSectionHeading
+                title="ไม่เคลื่อนไหว ≥ 7 วัน"
+                description={`${report.headline.staleCount} รายการ`}
+                icon="history"
+                tone="rose"
+              />
+            </div>
             {report.staleLeads.length === 0 ? (
               <div className="kpi-leads-empty">ไม่มีดีลค้าง</div>
             ) : (
-              <ul className="kpi-leads-side-list">
+              <ul className="kpi-reports-lead-list">
                 {report.staleLeads.map((lead) => (
-                  <li key={lead.id} className="kpi-leads-side-item">
+                  <li key={lead.id}>
                     <Link href={`/dashboard/leads/${lead.id}`}>
                       {lead.contactName || lead.businessName || lead.id}
                     </Link>
-                    <div className="kpi-leads-side-blurb">
+                    <span>
                       {lead.stageName} · {lead.ownerName} · ค้าง {lead.daysSinceMovement} วัน
-                    </div>
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
           </section>
 
-          <section className="kpi-leads-panel">
-            <header className="kpi-leads-panel-head">
-              <h2>เวลาในขั้น (สูงสุด)</h2>
-            </header>
+          <section className="kpi-lead-all-panel">
+            <div className="kpi-lead-all-panel-head">
+              <CrmSectionHeading title="เวลาในขั้น (สูงสุด)" icon="calendar" tone="amber" />
+            </div>
             {report.aging.length === 0 ? (
               <div className="kpi-leads-empty">ไม่มีดีลเปิด</div>
             ) : (
-              <ul className="kpi-leads-side-list">
+              <ul className="kpi-reports-lead-list">
                 {report.aging.slice(0, 12).map((lead) => (
-                  <li key={lead.id} className="kpi-leads-side-item">
+                  <li key={lead.id}>
                     <Link href={`/dashboard/leads/${lead.id}`}>
                       {lead.contactName || lead.businessName || lead.id}
                     </Link>
-                    <div className="kpi-leads-side-blurb">
+                    <span>
                       {lead.stageName} · ในขั้น {lead.daysInStage} วัน · อายุ {lead.ageDays} วัน
-                    </div>
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
           </section>
 
-          <section className="kpi-leads-panel">
-            <header className="kpi-leads-panel-head">
-              <h2>เป้าหมาย vs จริง</h2>
-            </header>
-            <p className="kpi-leads-side-blurb">
-              เป้าผูกกับช่วงวันที่กำหนด — ตั้งค่าได้ที่{" "}
-              <Link href="/dashboard/settings#sales-targets">Settings</Link>
-            </p>
+          <section className="kpi-lead-all-panel">
+            <div className="kpi-lead-all-panel-head">
+              <CrmSectionHeading
+                title="เป้าหมาย vs จริง"
+                description={
+                  <>
+                    ตั้งค่าได้ที่ <Link href="/dashboard/settings#sales-targets">Settings</Link>
+                  </>
+                }
+                icon="check"
+                tone="brand"
+              />
+            </div>
             <div className="kpi-leads-table-wrap">
               <table className="kpi-leads-table">
                 <thead>
@@ -649,65 +741,32 @@ export function LeadReportsWorkspace({
   );
 }
 
-function Kpi({
-  label,
-  value,
-  hint,
-  compare,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  compare?: { abs: string | null; pct: string | null } | null;
-}) {
-  const tone =
-    compare?.pct == null
-      ? ""
-      : compare.pct.startsWith("+")
-        ? " is-up"
-        : compare.pct.startsWith("-")
-          ? " is-down"
-          : "";
-  return (
-    <div className={`kpi-leads-stat is-static${tone}`}>
-      <span className="kpi-leads-stat-top">
-        <span className="kpi-leads-stat-label">{label}</span>
-      </span>
-      <strong className="kpi-leads-stat-value">{value}</strong>
-      <span className="kpi-leads-stat-hint">{hint}</span>
-      {compare && (compare.abs || compare.pct) ? (
-        <span className={`kpi-reports-delta${tone}`}>
-          {[compare.pct, compare.abs].filter(Boolean).join(" · ")} เทียบช่วงก่อน
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
 function BreakdownPanel({
   title,
   subtitle,
+  icon,
+  tone,
   rows,
   linkForRow,
 }: {
   title: string;
   subtitle?: string;
+  icon: CrmHeadingIconName;
+  tone: CrmHeadingTone;
   rows: ReportSnapshot["byStage"];
   linkForRow?: (row: ReportSnapshot["byStage"][number]) => string;
 }) {
+  const maxValue = Math.max(1, ...rows.map((row) => row.value || row.leads));
   return (
-    <section className="kpi-leads-panel">
-      <header className="kpi-leads-panel-head">
-        <div>
-          <h2>{title}</h2>
-          {subtitle ? <p className="kpi-leads-side-blurb">{subtitle}</p> : null}
-        </div>
-      </header>
+    <section className="kpi-lead-all-panel">
+      <div className="kpi-lead-all-panel-head">
+        <CrmSectionHeading title={title} description={subtitle} icon={icon} tone={tone} />
+      </div>
       {rows.length === 0 ? (
         <div className="kpi-leads-empty">ไม่มีข้อมูลในมุมมองนี้</div>
       ) : (
         <div className="kpi-leads-table-wrap">
-          <table className="kpi-leads-table">
+          <table className="kpi-leads-table kpi-reports-breakdown-table">
             <thead>
               <tr>
                 <th>รายการ</th>
@@ -721,13 +780,20 @@ function BreakdownPanel({
               {rows.slice(0, 40).map((row) => (
                 <tr key={row.key}>
                   <td>
-                    {linkForRow ? (
-                      <Link href={linkForRow(row)} className="kpi-leads-inline-link">
-                        {row.label}
-                      </Link>
-                    ) : (
-                      row.label
-                    )}
+                    <div className="kpi-reports-row-label">
+                      {linkForRow ? (
+                        <Link href={linkForRow(row)} className="kpi-leads-inline-link">
+                          {row.label}
+                        </Link>
+                      ) : (
+                        row.label
+                      )}
+                      <span
+                        className="kpi-reports-mini-bar"
+                        style={{ width: `${Math.max(8, ((row.value || row.leads) / maxValue) * 100)}%` }}
+                        aria-hidden="true"
+                      />
+                    </div>
                   </td>
                   <td>{row.leads}</td>
                   <td>{formatBaht(row.value)}</td>
@@ -744,71 +810,72 @@ function BreakdownPanel({
 }
 
 function DayChart({ rows }: { rows: ReportSnapshot["byDay"] }) {
-  if (!rows.length) {
-    return (
-      <section className="kpi-leads-panel" aria-label="แนวโน้มรายวัน">
-        <header className="kpi-leads-panel-head">
-          <h2>แนวโน้มรายวัน</h2>
-        </header>
-        <div className="kpi-leads-empty">ยังไม่มีลีดใหม่ / กิจกรรม / รายได้ปิดในช่วงนี้</div>
-      </section>
-    );
-  }
-
-  const max = Math.max(1, ...rows.map((row) => Math.max(row.leads, row.activities, row.closedRevenue > 0 ? 1 : 0)));
-
   return (
-    <section className="kpi-leads-panel" aria-label="แนวโน้มรายวัน">
-      <header className="kpi-leads-panel-head">
-        <h2>แนวโน้มรายวัน</h2>
-      </header>
-      <div className="kpi-reports-daychart" role="img" aria-label="กราฟลีดและกิจกรรมรายวัน">
-        {rows.map((row) => (
-          <div key={row.day} className="kpi-reports-daychart-col" title={`${row.day}: ลีด ${row.leads}`}>
-            <div className="kpi-reports-daychart-bars">
-              <span
-                className="kpi-reports-daychart-bar is-leads"
-                style={{ height: `${(row.leads / max) * 100}%` }}
-              />
-              <span
-                className="kpi-reports-daychart-bar is-activities"
-                style={{ height: `${(row.activities / max) * 100}%` }}
-              />
-            </div>
-            <span className="kpi-reports-daychart-label">{row.day.slice(5)}</span>
+    <section className="kpi-lead-all-panel" aria-label="แนวโน้มรายวัน">
+      <div className="kpi-lead-all-panel-head">
+        <CrmSectionHeading
+          title="แนวโน้มรายวัน"
+          description="ลีดใหม่และกิจกรรมในช่วงที่เลือก"
+          icon="chart"
+          tone="sky"
+        />
+      </div>
+      {!rows.length ? (
+        <div className="kpi-leads-empty">ยังไม่มีลีดใหม่ / กิจกรรม / รายได้ปิดในช่วงนี้</div>
+      ) : (
+        <>
+          <div className="kpi-reports-daychart" role="img" aria-label="กราฟลีดและกิจกรรมรายวัน">
+            {rows.map((row) => {
+              const max = Math.max(1, ...rows.map((r) => Math.max(r.leads, r.activities)));
+              return (
+                <div key={row.day} className="kpi-reports-daychart-col" title={`${row.day}: ลีด ${row.leads}`}>
+                  <div className="kpi-reports-daychart-bars">
+                    <span
+                      className="kpi-reports-daychart-bar is-leads"
+                      style={{ height: `${(row.leads / max) * 100}%` }}
+                    />
+                    <span
+                      className="kpi-reports-daychart-bar is-activities"
+                      style={{ height: `${(row.activities / max) * 100}%` }}
+                    />
+                  </div>
+                  <span className="kpi-reports-daychart-label">{row.day.slice(5)}</span>
+                </div>
+              );
+            })}
           </div>
-        ))}
-      </div>
-      <div className="kpi-reports-daychart-legend">
-        <span>
-          <i className="is-leads" /> ลีดใหม่
-        </span>
-        <span>
-          <i className="is-activities" /> กิจกรรม
-        </span>
-      </div>
-      <div className="kpi-leads-table-wrap">
-        <table className="kpi-leads-table">
-          <thead>
-            <tr>
-              <th>วัน</th>
-              <th>ลีดใหม่</th>
-              <th>กิจกรรม</th>
-              <th>รายได้ปิด</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={`t-${row.day}`}>
-                <td>{row.day}</td>
-                <td>{row.leads}</td>
-                <td>{row.activities}</td>
-                <td>{formatBaht(row.closedRevenue)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          <div className="kpi-reports-daychart-legend">
+            <span>
+              <i className="is-leads" /> ลีดใหม่
+            </span>
+            <span>
+              <i className="is-activities" /> กิจกรรม
+            </span>
+          </div>
+          <div className="kpi-leads-table-wrap">
+            <table className="kpi-leads-table">
+              <thead>
+                <tr>
+                  <th>วัน</th>
+                  <th>ลีดใหม่</th>
+                  <th>กิจกรรม</th>
+                  <th>รายได้ปิด</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={`t-${row.day}`}>
+                    <td>{row.day}</td>
+                    <td>{row.leads}</td>
+                    <td>{row.activities}</td>
+                    <td>{formatBaht(row.closedRevenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </section>
   );
 }
