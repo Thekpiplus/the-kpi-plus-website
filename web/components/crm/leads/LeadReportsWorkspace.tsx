@@ -13,6 +13,12 @@ import {
   type CrmHeadingIconName,
   type CrmHeadingTone,
 } from "@/components/crm/ui/CrmHeading";
+import {
+  IconExportCsv,
+  IconExportExcel,
+  IconExportPdf,
+  IconMetricDefs,
+} from "@/components/crm/leads/LeadExportIcons";
 import "./lead-all-a.css";
 
 function pct(value: number | null | undefined) {
@@ -259,22 +265,36 @@ export function LeadReportsWorkspace({
             href="/dashboard/leads/reports"
           />
           <div className="kpi-reports-export-row">
-            <a className="kpi-leads-btn-secondary" href={`/api/crm/leads/reports-export?${exportQs()}`}>
-              ส่งออก CSV
-            </a>
-            <a className="kpi-leads-btn-secondary" href={`/api/crm/leads/reports-export?${exportQs("excel")}`}>
-              ส่งออก Excel
+            <a
+              className="kpi-leads-btn-secondary has-icon is-export-csv"
+              href={`/api/crm/leads/reports-export?${exportQs()}`}
+            >
+              <IconExportCsv />
+              <span>ส่งออก CSV</span>
             </a>
             <a
-              className="kpi-leads-btn-secondary"
+              className="kpi-leads-btn-secondary has-icon is-export-excel"
+              href={`/api/crm/leads/reports-export?${exportQs("excel")}`}
+            >
+              <IconExportExcel />
+              <span>ส่งออก Excel</span>
+            </a>
+            <a
+              className="kpi-leads-btn-secondary has-icon is-export-pdf"
               href={`/api/crm/leads/reports-export?${exportQs("pdf")}`}
               target="_blank"
               rel="noreferrer"
             >
-              ส่งออก PDF
+              <IconExportPdf />
+              <span>ส่งออก PDF</span>
             </a>
-            <button type="button" className="kpi-leads-btn-secondary" onClick={() => setDefsOpen((v) => !v)}>
-              {defsOpen ? "ซ่อนนิยาม" : "นิยามตัวชี้วัด"}
+            <button
+              type="button"
+              className="kpi-leads-btn-secondary has-icon is-export-defs"
+              onClick={() => setDefsOpen((v) => !v)}
+            >
+              <IconMetricDefs />
+              <span>{defsOpen ? "ซ่อนนิยาม" : "นิยามตัวชี้วัด"}</span>
             </button>
           </div>
         </div>

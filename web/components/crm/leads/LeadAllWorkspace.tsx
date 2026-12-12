@@ -35,6 +35,11 @@ import {
   type CrmHeadingIconName,
   type CrmHeadingTone,
 } from "@/components/crm/ui/CrmHeading";
+import {
+  IconExportCsv,
+  IconExportExcel,
+  IconExportPdf,
+} from "@/components/crm/leads/LeadExportIcons";
 import "./lead-all-a.css";
 
 function phoneHref(phone: string) {
@@ -1174,14 +1179,22 @@ export function LeadAllWorkspace({
           >
             {showAdvanced ? "ซ่อนตัวกรองเพิ่ม" : "ตัวกรองเพิ่ม / ส่งออก"}
           </button>
-          <a className="kpi-leads-btn-secondary" href={exportHref("csv")}>
-            ส่งออก CSV
+          <a className="kpi-leads-btn-secondary has-icon is-export-csv" href={exportHref("csv")}>
+            <IconExportCsv />
+            <span>ส่งออก CSV</span>
           </a>
-          <a className="kpi-leads-btn-secondary" href={exportHref("excel")}>
-            ส่งออก Excel
+          <a className="kpi-leads-btn-secondary has-icon is-export-excel" href={exportHref("excel")}>
+            <IconExportExcel />
+            <span>ส่งออก Excel</span>
           </a>
-          <a className="kpi-leads-btn-secondary" href={exportHref("pdf")} target="_blank" rel="noreferrer">
-            ส่งออก PDF
+          <a
+            className="kpi-leads-btn-secondary has-icon is-export-pdf"
+            href={exportHref("pdf")}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <IconExportPdf />
+            <span>ส่งออก PDF</span>
           </a>
           {presets.length ? (
             <label className="kpi-lead-all-field">

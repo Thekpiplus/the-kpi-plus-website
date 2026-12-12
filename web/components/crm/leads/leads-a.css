@@ -427,9 +427,29 @@
   text-decoration: none;
 }
 
+.kpi-leads-btn-primary,
+.kpi-leads-a .kpi-button.crm-users-primary,
+.kpi-leads-btn-secondary,
+.kpi-leads-a .crm-users-secondary {
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
 .kpi-leads-btn-primary:hover,
 .kpi-leads-a .kpi-button.crm-users-primary:hover {
   background: var(--kpi-a-brand-hover);
+  box-shadow: 0 6px 16px rgba(138, 192, 22, 0.28);
+  transform: translateY(-1px);
+}
+
+.kpi-leads-btn-primary:active,
+.kpi-leads-a .kpi-button.crm-users-primary:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 1px 4px rgba(138, 192, 22, 0.2);
 }
 
 .kpi-leads-btn-secondary,
@@ -447,12 +467,84 @@
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
+  box-shadow: 0 1px 0 rgba(22, 32, 43, 0.04);
+}
+
+.kpi-leads-btn-primary.has-icon,
+.kpi-leads-btn-secondary.has-icon {
+  gap: 0.45rem;
+}
+
+.kpi-leads-btn-primary.has-icon svg,
+.kpi-leads-btn-secondary.has-icon svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Colored export actions */
+.kpi-leads-btn-secondary.is-export-csv {
+  border-color: color-mix(in srgb, #0b6660 28%, var(--kpi-a-border));
+  background: color-mix(in srgb, #0b6660 12%, #fff);
+  color: #0b1f33;
+}
+
+.kpi-leads-btn-secondary.is-export-csv:hover {
+  border-color: color-mix(in srgb, #0b6660 45%, var(--kpi-a-border));
+  background: color-mix(in srgb, #0b6660 20%, #fff);
+  color: #0b1f33;
+}
+
+.kpi-leads-btn-secondary.is-export-excel {
+  border-color: color-mix(in srgb, #217346 28%, var(--kpi-a-border));
+  background: color-mix(in srgb, #217346 14%, #fff);
+  color: #0b1f33;
+}
+
+.kpi-leads-btn-secondary.is-export-excel:hover {
+  border-color: color-mix(in srgb, #217346 48%, var(--kpi-a-border));
+  background: color-mix(in srgb, #217346 22%, #fff);
+  color: #0b1f33;
+}
+
+.kpi-leads-btn-secondary.is-export-pdf {
+  border-color: color-mix(in srgb, #b91c1c 26%, var(--kpi-a-border));
+  background: color-mix(in srgb, #b91c1c 12%, #fff);
+  color: #0b1f33;
+}
+
+.kpi-leads-btn-secondary.is-export-pdf:hover {
+  border-color: color-mix(in srgb, #b91c1c 42%, var(--kpi-a-border));
+  background: color-mix(in srgb, #b91c1c 18%, #fff);
+  color: #0b1f33;
+}
+
+.kpi-leads-btn-secondary.is-export-defs {
+  border-color: color-mix(in srgb, var(--kpi-a-sky) 35%, var(--kpi-a-border));
+  background: var(--kpi-a-sky-soft);
+  color: #0b1f33;
+}
+
+.kpi-leads-btn-secondary.is-export-defs:hover {
+  border-color: color-mix(in srgb, var(--kpi-a-sky) 55%, var(--kpi-a-border));
+  background: color-mix(in srgb, var(--kpi-a-sky) 22%, #fff);
+  color: #0b1f33;
 }
 
 .kpi-leads-btn-secondary:hover,
 .kpi-leads-a .crm-users-secondary:hover {
-  border-color: var(--kpi-a-hover-border);
-  background: var(--kpi-a-subtle);
+  border-color: color-mix(in srgb, var(--kpi-a-brand) 55%, var(--kpi-a-border));
+  background: var(--kpi-a-brand-soft);
+  color: var(--kpi-a-brand-ink);
+  box-shadow: 0 6px 14px rgba(22, 32, 43, 0.08);
+  transform: translateY(-1px);
+}
+
+.kpi-leads-btn-secondary:active,
+.kpi-leads-a .crm-users-secondary:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 1px 3px rgba(22, 32, 43, 0.08);
+  background: color-mix(in srgb, var(--kpi-a-brand) 18%, #fff);
 }
 
 .kpi-leads-btn-primary:focus-visible,
@@ -763,6 +855,26 @@
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.kpi-leads-chip:hover {
+  border-color: color-mix(in srgb, var(--kpi-a-brand) 50%, var(--kpi-a-border));
+  background: var(--kpi-a-brand-soft);
+  color: var(--kpi-a-brand-ink);
+  box-shadow: 0 4px 12px rgba(22, 32, 43, 0.08);
+  transform: translateY(-1px);
+}
+
+.kpi-leads-chip:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
 }
 
 .kpi-leads-chip strong {
@@ -774,6 +886,10 @@
   border-color: var(--kpi-a-hover-border);
   background: var(--kpi-a-brand-soft);
   color: var(--kpi-a-brand-ink);
+}
+
+.kpi-leads-chip.is-active:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kpi-a-brand) 35%, transparent);
 }
 
 .kpi-leads-group {
@@ -2057,14 +2173,65 @@
 @media (prefers-reduced-motion: reduce) {
   .kpi-leads-stat,
   .kpi-leads-row-action,
-  .kpi-leads-chip {
+  .kpi-leads-chip,
+  .kpi-leads-btn-primary,
+  .kpi-leads-btn-secondary,
+  .kpi-leads-a .kpi-button.crm-users-primary,
+  .kpi-leads-a .crm-users-secondary,
+  .kpi-reports-lead-list a,
+  .kpi-reports .kpi-leads-inline-link {
     transition: none;
+    transform: none;
+  }
+
+  .kpi-leads-btn-primary:hover,
+  .kpi-leads-btn-secondary:hover,
+  .kpi-leads-chip:hover,
+  .kpi-leads-a .kpi-button.crm-users-primary:hover,
+  .kpi-leads-a .crm-users-secondary:hover {
+    transform: none;
   }
 }
 
 /* Lead reports — align with Lead All theme */
 .kpi-reports {
   gap: clamp(0.9rem, 1.6vw, 1.25rem);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* Reports tables should fit the panel — no nested horizontal scrollbars */
+.kpi-reports .kpi-leads-table-wrap {
+  overflow-x: clip;
+  overflow-y: visible;
+  max-width: 100%;
+}
+
+.kpi-reports .kpi-leads-table {
+  min-width: 0;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.kpi-reports .kpi-leads-table th,
+.kpi-reports .kpi-leads-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.kpi-reports .kpi-leads-table th:nth-child(1),
+.kpi-reports .kpi-leads-table td:nth-child(1) {
+  width: 36%;
+}
+
+.kpi-reports .kpi-leads-table th:not(:first-child),
+.kpi-reports .kpi-leads-table td:not(:first-child) {
+  width: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .kpi-reports-export-row,
@@ -2137,9 +2304,12 @@
 
 .kpi-reports-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 0.9fr);
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.9fr);
   gap: clamp(0.9rem, 1.6vw, 1.25rem);
   align-items: start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .kpi-reports-main,
@@ -2147,6 +2317,7 @@
   display: grid;
   gap: clamp(0.9rem, 1.5vw, 1.15rem);
   min-width: 0;
+  max-width: 100%;
 }
 
 .kpi-reports-save-view .kpi-lead-all-search-like,
@@ -2197,8 +2368,11 @@
 
 .kpi-reports-progress {
   position: relative;
-  min-width: 4.75rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 5.5rem;
   height: 1.4rem;
+  margin-left: auto;
   border-radius: 999px;
   background: color-mix(in srgb, var(--kpi-a-border) 70%, #fff);
   overflow: hidden;
@@ -2235,7 +2409,7 @@
 .kpi-reports-daychart {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(1.65rem, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
   gap: 0.3rem;
   align-items: end;
   min-height: 8.5rem;
@@ -2244,7 +2418,8 @@
   border: 1px solid var(--kpi-a-border);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--kpi-a-brand) 8%, #fff) 0%, #fff 42%);
-  overflow-x: auto;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 .kpi-reports-daychart-col {
@@ -2274,9 +2449,12 @@
 }
 
 .kpi-reports-daychart-label {
+  max-width: 100%;
   font-size: 0.68rem;
   color: var(--kpi-a-muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kpi-reports-daychart-legend {
@@ -2348,14 +2526,32 @@
   gap: 0.2rem;
 }
 
-.kpi-reports-lead-list a {
+.kpi-reports-lead-list a,
+.kpi-reports .kpi-leads-inline-link {
   color: #0b6660;
   font-weight: 700;
   text-decoration: none;
+  border-radius: 0.25rem;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
-.kpi-reports-lead-list a:hover {
+.kpi-reports-lead-list a:hover,
+.kpi-reports .kpi-leads-inline-link:hover {
+  color: #084f4a;
   text-decoration: underline;
+  background: color-mix(in srgb, var(--kpi-a-brand) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--kpi-a-brand) 16%, transparent);
+}
+
+.kpi-reports-lead-list a:active,
+.kpi-reports .kpi-leads-inline-link:active {
+  background: color-mix(in srgb, var(--kpi-a-brand) 28%, transparent);
+}
+
+.kpi-reports-details-toggle:hover {
+  border-color: color-mix(in srgb, var(--kpi-a-brand) 55%, var(--kpi-a-border));
+  background: var(--kpi-a-brand-soft);
+  color: var(--kpi-a-brand-ink);
 }
 
 .kpi-reports-lead-list span,

@@ -42,11 +42,33 @@
   cursor: pointer;
   color: inherit;
   font: inherit;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
 }
 
 .kpi-lead-all-stat:hover {
   border-color: var(--kpi-a-hover-border);
+  box-shadow:
+    inset 0 4px 0 0 var(--stat-accent, var(--kpi-a-brand)),
+    0 6px 16px rgba(22, 32, 43, 0.08);
+  transform: translateY(-1px);
+}
+
+.kpi-lead-all-stat:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.kpi-lead-all-stat.is-static {
+  cursor: default;
+}
+
+.kpi-lead-all-stat.is-static:hover,
+.kpi-lead-all-stat.is-static:active {
+  transform: none;
+  box-shadow: inset 0 4px 0 0 var(--stat-accent, var(--kpi-a-brand));
 }
 
 .kpi-lead-all-stat.is-active {
@@ -271,6 +293,30 @@
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.kpi-lead-all-chip:hover {
+  border-color: color-mix(in srgb, var(--kpi-a-brand) 55%, var(--kpi-a-border));
+  background: var(--kpi-a-brand-soft);
+  color: var(--kpi-a-brand-ink);
+  box-shadow: 0 4px 12px rgba(22, 32, 43, 0.08);
+  transform: translateY(-1px);
+}
+
+.kpi-lead-all-chip:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+
+.kpi-lead-all-chip:focus-visible {
+  outline: 2px solid var(--kpi-a-brand);
+  outline-offset: 2px;
 }
 
 .kpi-lead-all-chip strong {
@@ -282,6 +328,13 @@
   background: var(--kpi-a-brand-soft);
   color: var(--kpi-a-brand-ink);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--kpi-a-brand) 35%, transparent);
+}
+
+.kpi-lead-all-chip.is-active:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--kpi-a-brand) 40%, transparent),
+    0 4px 12px rgba(22, 32, 43, 0.08);
 }
 
 .kpi-lead-all-filters {
@@ -1282,7 +1335,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kpi-lead-all-stat,
+  .kpi-lead-all-chip,
   .kpi-lead-all-expand svg {
     transition: none;
+    transform: none;
+  }
+
+  .kpi-lead-all-stat:hover,
+  .kpi-lead-all-stat:active,
+  .kpi-lead-all-chip:hover,
+  .kpi-lead-all-chip:active {
+    transform: none;
   }
 }
