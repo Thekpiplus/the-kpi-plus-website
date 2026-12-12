@@ -12,6 +12,7 @@ import { CrmSubNav, type CrmSubNavItem } from "@/components/crm/CrmSubNav";
 import { NewLeadModalProvider, NewLeadOpenButton } from "@/components/crm/ui/NewLeadModal";
 import { NewPartnerModalProvider } from "@/components/crm/ui/NewPartnerModal";
 import { ProfileMenu } from "@/components/crm/ui/ProfileMenu";
+import { CrmSmoothScroll } from "@/components/crm/CrmSmoothScroll";
 
 type Workspace = "home" | AdminModule;
 type NavKey = "home" | AdminModule | "settings";
@@ -1207,6 +1208,7 @@ export function CrmShell({
       </nav>
 
       <CrmCommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} items={commandItems} />
+      <CrmSmoothScroll />
     </div>
   );
 
