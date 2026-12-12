@@ -3,7 +3,16 @@ import { EmptyState } from "@/components/crm/ui/EmptyState";
 import { OverviewHero } from "@/components/crm/ui/OverviewHero";
 import { PendingSubmitButton } from "@/components/crm/ui/PendingSubmitButton";
 import { SettingsHubFilter, type SettingsHubItem } from "@/components/crm/ui/SettingsHubFilter";
-import { renameStage, retryFailedNotification } from "@/lib/crm/actions";
+import {
+  createStage,
+  deleteStage,
+  moveStageOrder,
+  retryFailedNotification,
+  submitCrmProductFeedback,
+  updateCrmProductFeedbackStatus,
+  updateStage,
+} from "@/lib/crm/actions";
+import { prisma } from "@/lib/crm/db";
 import { requireUser } from "@/lib/crm/auth";
 import { notificationEmail, smtpConfigured } from "@/lib/crm/mail";
 import {
@@ -12,8 +21,22 @@ import {
   hasModule,
   type AdminModule,
 } from "@/lib/crm/modules";
-import { failedNotifications, pipelineData } from "@/lib/crm/queries";
+import { failedNotifications, formatThaiDateTime, listCrmProductFeedback, pipelineData } from "@/lib/crm/queries";
 import { roleLabel } from "@/lib/crm/roles";
+
+const FEEDBACK_CATEGORY_LABEL: Record<string, string> = {
+  bug: "บั๊ก / ปัญหา",
+  idea: "ไอเดียปรับปรุง",
+  ux: "ใช้งานยาก / UX",
+  data: "ข้อมูลไม่ถูกต้อง",
+  other: "อื่น ๆ",
+};
+
+const FEEDBACK_STATUS_LABEL: Record<string, string> = {
+  open: "เปิด",
+  in_progress: "กำลังติดตาม",
+  done: "ปิดแล้ว",
+};
 
 /** Module settings pages that exist and persist via real APIs. */
 const MODULE_SETTINGS: Array<{
@@ -44,11 +67,14 @@ const MODULE_SETTINGS: Array<{
 ];
 
 export default async function SettingsPage() {
-  const [user, stages, notifications] = await Promise.all([
+  const [user, stages, stageLeadCounts, notifications, crmFeedback] = await Promise.all([
     requireUser(),
     pipelineData(),
+    prisma().lead.groupBy({ by: ["stageId"], _count: { _all: true } }),
     failedNotifications(),
+    listCrmProductFeedback(),
   ]);
+  const leadCountByStage = new Map(stageLeadCounts.map((row) => [row.stageId, row._count._all]));
 
   const manageUsers = canManageUsers(user);
   const notifyEmail = notificationEmail();
@@ -82,10 +108,17 @@ export default async function SettingsPage() {
       : []),
     {
       href: "#pipeline-stages",
-      title: "ชื่อขั้น Pipeline",
-      body: "แก้ไขชื่อขั้นภาษาไทย/อังกฤษแล้วกดบันทึกต่อขั้น",
+      title: "ขั้นขาย Pipeline",
+      body: "เพิ่ม เปลี่ยนชื่อ จัดลำดับ และทำเครื่องหมายชนะ/แพ้",
       meta: "ตั้งค่าระบบ",
       searchText: "pipeline ขั้น stage ชื่อขั้น",
+    },
+    {
+      href: "#crm-feedback",
+      title: "Feedback ต่อ CRM",
+      body: "ส่งความคิดเห็น บั๊ก หรือไอเดีย พร้อมหมวดและสถานะติดตาม",
+      meta: "ตั้งค่าระบบ",
+      searchText: "feedback crm ความคิดเห็น บั๊ก ไอเดีย",
     },
     {
       href: "#notifications",
@@ -183,6 +216,78 @@ export default async function SettingsPage() {
         </dl>
       </section>
 
+      <section id="crm-feedback" className="crm-settings-panel" aria-labelledby="crm-settings-feedback-heading">
+        <div className="crm-settings-panel-head">
+          <div>
+            <h2 id="crm-settings-feedback-heading">Feedback ต่อระบบ CRM</h2>
+            <p>สำหรับทีมภายใน — ไม่ผูกกับลีดลูกค้า · มีหมวด วันที่ และสถานะติดตาม</p>
+          </div>
+        </div>
+
+        <form className="crm-settings-feedback-form" action={submitCrmProductFeedback}>
+          <label className="crm-settings-field">
+            <span>หมวด</span>
+            <select className="crm-field" name="category" defaultValue="idea">
+              <option value="bug">บั๊ก / ปัญหา</option>
+              <option value="idea">ไอเดียปรับปรุง</option>
+              <option value="ux">ใช้งานยาก / UX</option>
+              <option value="data">ข้อมูลไม่ถูกต้อง</option>
+              <option value="other">อื่น ๆ</option>
+            </select>
+          </label>
+          <label className="crm-settings-field crm-settings-feedback-body">
+            <span>รายละเอียด</span>
+            <textarea
+              className="crm-field"
+              name="body"
+              rows={3}
+              required
+              placeholder="อธิบายสิ่งที่เจอ หรือสิ่งที่อยากให้ปรับปรุง"
+            />
+          </label>
+          <PendingSubmitButton className="kpi-button crm-users-primary" pendingLabel="กำลังส่ง…">
+            ส่ง Feedback
+          </PendingSubmitButton>
+        </form>
+
+        {crmFeedback.length === 0 ? (
+          <EmptyState title="ยังไม่มี Feedback" body="ส่งรายการแรกด้านบน" compact />
+        ) : (
+          <ul className="crm-settings-feedback-list">
+            {crmFeedback.map((item) => (
+              <li key={item.id} className="crm-settings-feedback-item">
+                <div className="crm-settings-feedback-main">
+                  <p className="crm-settings-feedback-meta">
+                    <span className="crm-settings-stage-flag">{FEEDBACK_CATEGORY_LABEL[item.category] || item.category}</span>
+                    <span className={`crm-settings-stage-flag is-status-${item.status}`}>
+                      {FEEDBACK_STATUS_LABEL[item.status] || item.status}
+                    </span>
+                    <span>
+                      {item.authorName} · {formatThaiDateTime(item.createdAt)}
+                    </span>
+                  </p>
+                  <p className="crm-settings-feedback-body-text">{item.body}</p>
+                </div>
+                <form className="crm-settings-feedback-status" action={updateCrmProductFeedbackStatus}>
+                  <input type="hidden" name="feedbackId" value={item.id} />
+                  <label className="crm-settings-field">
+                    <span>สถานะติดตาม</span>
+                    <select className="crm-field" name="status" defaultValue={item.status}>
+                      <option value="open">เปิด</option>
+                      <option value="in_progress">กำลังติดตาม</option>
+                      <option value="done">ปิดแล้ว</option>
+                    </select>
+                  </label>
+                  <PendingSubmitButton className="kpi-leads-btn-secondary" pendingLabel="…">
+                    อัปเดต
+                  </PendingSubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section id="notifications" className="crm-settings-panel" aria-labelledby="crm-settings-notify-heading">
         <div className="crm-settings-panel-head">
           <div>
@@ -248,8 +353,8 @@ export default async function SettingsPage() {
       <section id="pipeline-stages" className="crm-settings-panel" aria-labelledby="crm-settings-stages-heading">
         <div className="crm-settings-panel-head">
           <div>
-            <h2 id="crm-settings-stages-heading">ชื่อขั้น Pipeline</h2>
-            <p>แก้ไขแล้วกดบันทึกทีละขั้น — บันทึกลงฐานข้อมูลจริงผ่าน API เดิม</p>
+            <h2 id="crm-settings-stages-heading">ขั้นขาย Pipeline</h2>
+            <p>เพิ่ม เปลี่ยนชื่อ จัดลำดับ ทำเครื่องหมายชนะ/แพ้ และลบขั้นที่ไม่มีลีด</p>
           </div>
           {hasModule(user, "leads") ? (
             <Link href="/dashboard/pipeline" className="crm-settings-panel-link">
@@ -258,37 +363,112 @@ export default async function SettingsPage() {
           ) : null}
         </div>
 
+        <form className="crm-settings-stage-create" action={createStage}>
+          <h3 className="crm-settings-stage-create-title">เพิ่มขั้นใหม่</h3>
+          <label className="crm-settings-field">
+            <span>ชื่อภาษาไทย</span>
+            <input className="crm-field" name="nameTh" required placeholder="เช่น นัดเดโม" />
+          </label>
+          <label className="crm-settings-field">
+            <span>ชื่อภาษาอังกฤษ</span>
+            <input className="crm-field" name="name" placeholder="Demo scheduled" />
+          </label>
+          <label className="crm-settings-check">
+            <input type="checkbox" name="isWon" value="1" />
+            <span>ขั้นชนะ (Won)</span>
+          </label>
+          <label className="crm-settings-check">
+            <input type="checkbox" name="isLost" value="1" />
+            <span>ขั้นไม่สำเร็จ (Lost)</span>
+          </label>
+          <PendingSubmitButton className="kpi-button crm-users-primary" pendingLabel="กำลังเพิ่ม…">
+            เพิ่มขั้น
+          </PendingSubmitButton>
+        </form>
+
         {stages.length === 0 ? (
-          <EmptyState title="ยังไม่มีขั้นในระบบ" body="สร้างขั้นจาก Pipeline ก่อน" compact />
+          <EmptyState title="ยังไม่มีขั้นในระบบ" body="เพิ่มขั้นด้านบน หรือ seed จากระบบ" compact />
         ) : (
           <ul className="crm-settings-stage-list">
-            {stages.map((stage) => (
-              <li key={stage.id} className="crm-settings-stage-card">
-                <form
-                  className="crm-settings-stage-form"
-                  action={async (formData) => {
-                    "use server";
-                    await renameStage(
-                      stage.id,
-                      String(formData.get("nameTh") ?? ""),
-                      String(formData.get("name") ?? ""),
-                    );
-                  }}
-                >
-                  <label className="crm-settings-field">
-                    <span>ชื่อภาษาไทย</span>
-                    <input className="crm-field" name="nameTh" defaultValue={stage.nameTh} required />
-                  </label>
-                  <label className="crm-settings-field">
-                    <span>ชื่อภาษาอังกฤษ</span>
-                    <input className="crm-field" name="name" defaultValue={stage.name} required />
-                  </label>
-                  <PendingSubmitButton className="kpi-button crm-users-primary crm-settings-save" pendingLabel="กำลังบันทึก…">
-                    บันทึกชื่อขั้น
-                  </PendingSubmitButton>
-                </form>
-              </li>
-            ))}
+            {stages.map((stage, index) => {
+              const leadCount = leadCountByStage.get(stage.id) ?? 0;
+              return (
+                <li key={stage.id} className="crm-settings-stage-card">
+                  <div className="crm-settings-stage-meta">
+                    <span className="crm-settings-stage-order">#{index + 1}</span>
+                    <span className="crm-settings-stage-count">{leadCount} ลีด</span>
+                    {stage.isWon ? <span className="crm-settings-stage-flag is-won">Won</span> : null}
+                    {stage.isLost ? <span className="crm-settings-stage-flag is-lost">Lost</span> : null}
+                  </div>
+                  <form className="crm-settings-stage-form" action={updateStage}>
+                    <input type="hidden" name="stageId" value={stage.id} />
+                    <label className="crm-settings-field">
+                      <span>ชื่อภาษาไทย</span>
+                      <input className="crm-field" name="nameTh" defaultValue={stage.nameTh} required />
+                    </label>
+                    <label className="crm-settings-field">
+                      <span>ชื่อภาษาอังกฤษ</span>
+                      <input className="crm-field" name="name" defaultValue={stage.name} required />
+                    </label>
+                    <label className="crm-settings-check">
+                      <input type="checkbox" name="isWon" value="1" defaultChecked={stage.isWon} />
+                      <span>ขั้นชนะ</span>
+                    </label>
+                    <label className="crm-settings-check">
+                      <input type="checkbox" name="isLost" value="1" defaultChecked={stage.isLost} />
+                      <span>ขั้นไม่สำเร็จ</span>
+                    </label>
+                    <PendingSubmitButton
+                      className="kpi-button crm-users-primary crm-settings-save"
+                      pendingLabel="กำลังบันทึก…"
+                    >
+                      บันทึกขั้น
+                    </PendingSubmitButton>
+                  </form>
+                  <div className="crm-settings-stage-actions">
+                    <form action={moveStageOrder}>
+                      <input type="hidden" name="stageId" value={stage.id} />
+                      <input type="hidden" name="direction" value="up" />
+                      <PendingSubmitButton
+                        className="kpi-leads-btn-secondary"
+                        pendingLabel="…"
+                        disabled={index === 0}
+                      >
+                        ขึ้น
+                      </PendingSubmitButton>
+                    </form>
+                    <form action={moveStageOrder}>
+                      <input type="hidden" name="stageId" value={stage.id} />
+                      <input type="hidden" name="direction" value="down" />
+                      <PendingSubmitButton
+                        className="kpi-leads-btn-secondary"
+                        pendingLabel="…"
+                        disabled={index === stages.length - 1}
+                      >
+                        ลง
+                      </PendingSubmitButton>
+                    </form>
+                    <form action={deleteStage}>
+                      <input type="hidden" name="stageId" value={stage.id} />
+                      <PendingSubmitButton
+                        className="kpi-leads-btn-secondary"
+                        pendingLabel="กำลังลบ…"
+                        disabled={leadCount > 0 || stages.length <= 1}
+                        title={
+                          leadCount > 0
+                            ? "ย้ายลีดออกจากขั้นนี้ก่อนจึงจะลบได้"
+                            : stages.length <= 1
+                              ? "ต้องเหลืออย่างน้อย 1 ขั้น"
+                              : "ลบขั้นนี้"
+                        }
+                      >
+                        ลบ
+                      </PendingSubmitButton>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

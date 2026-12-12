@@ -2,7 +2,7 @@ import { ACTIVITY_LABEL } from "@/lib/crm/constants";
 import type { ActivityKindTone } from "@/components/crm/activities/activity-tones";
 import { KIND_FILL } from "@/components/crm/activities/activity-tones";
 
-export type ActivityStatusFilter = "open" | "overdue" | "today" | "upcoming";
+export type ActivityStatusFilter = "open" | "overdue" | "today" | "upcoming" | "done";
 export type ActivityDayFilter = "all" | "overdue" | "anytime" | "0" | "1" | "2" | "3" | "4" | "5" | "6";
 export type ActivityKindFilter = "all" | ActivityKindTone;
 
@@ -25,6 +25,7 @@ export type ActivityCard = {
   dayOffset: number | null;
   isOld: boolean;
   typeRaw: string;
+  completed?: boolean;
 };
 
 export const KIND_META: Record<ActivityKindTone, { label: string }> = {
@@ -188,7 +189,15 @@ export function shortCode(id: string) {
 }
 
 export function parseStatus(value: string | undefined): ActivityStatusFilter {
-  if (value === "overdue" || value === "today" || value === "upcoming" || value === "open") return value;
+  if (
+    value === "overdue" ||
+    value === "today" ||
+    value === "upcoming" ||
+    value === "open" ||
+    value === "done"
+  ) {
+    return value;
+  }
   return "open";
 }
 

@@ -11,7 +11,9 @@ import {
   type CrmHeadingTone,
 } from "@/components/crm/ui/CrmHeading";
 import {
+  daysBetween,
   formatBaht,
+  formatDaysInSystem,
   type PipelineBoardView,
   type PipelineDeal,
   type PipelineSort,
@@ -46,6 +48,16 @@ function formatWhen(iso: string | null) {
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Asia/Bangkok",
+  }).format(new Date(iso));
+}
+
+function formatDay(iso: string | null) {
+  if (!iso) return "—";
+  return new Intl.DateTimeFormat("th-TH", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
     timeZone: "Asia/Bangkok",
   }).format(new Date(iso));
 }
@@ -403,15 +415,35 @@ export function PipelineWorkspace({
           </div>
           <div>
             <dt>โอกาสปิด</dt>
-            <dd>{deal.chance}%</dd>
+            <dd>
+              {deal.chance}%
+              {deal.closeProbability == null ? " · ตามขั้น" : ""}
+            </dd>
+          </div>
+          <div>
+            <dt>วันคาดปิด</dt>
+            <dd>{formatDay(deal.decisionDate)}</dd>
           </div>
           <div>
             <dt>ผู้ดูแล</dt>
             <dd>{deal.ownerName}</dd>
           </div>
           <div>
-            <dt>ติดต่อครั้งถัดไป</dt>
-            <dd>{formatWhen(deal.nextActivityAt)}</dd>
+            <dt>งานถัดไป</dt>
+            <dd>
+              {deal.nextActionTitle ? `${deal.nextActionTitle} · ` : ""}
+              {formatWhen(deal.nextActivityAt)}
+            </dd>
+          </div>
+          <div>
+            <dt>อยู่ในระบบ</dt>
+            <dd>
+              {formatDay(deal.createdAt)} · {formatDaysInSystem(daysBetween(deal.createdAt))}
+            </dd>
+          </div>
+          <div>
+            <dt>อยู่ในขั้นนี้</dt>
+            <dd>{formatDaysInSystem(daysBetween(deal.stageEnteredAt))}</dd>
           </div>
           <div>
             <dt>อัปเดตล่าสุด</dt>
@@ -422,7 +454,9 @@ export function PipelineWorkspace({
         <ol className="kpi-pipe-timeline">
           <li>
             <strong>ขั้นปัจจุบัน</strong>
-            <span>{deal.stageName}</span>
+            <span>
+              {deal.stageName} · {formatDaysInSystem(daysBetween(deal.stageEnteredAt))}
+            </span>
           </li>
           <li>
             <strong>แหล่งที่มา</strong>
@@ -804,6 +838,7 @@ export function PipelineWorkspace({
                   <col className="is-num" />
                   <col className="is-chance" />
                   <col className="is-when" />
+                  <col className="is-when" />
                   <col className="is-actions" />
                 </colgroup>
                 <thead>
@@ -824,7 +859,10 @@ export function PipelineWorkspace({
                       โอกาสปิด
                     </th>
                     <th scope="col" className="is-when">
-                      ติดต่อครั้งถัดไป
+                      งานถัดไป
+                    </th>
+                    <th scope="col" className="is-when">
+                      อายุ / ในขั้น
                     </th>
                     <th scope="col" className="is-actions">
                       จัดการ
@@ -834,12 +872,17 @@ export function PipelineWorkspace({
                 <tbody>
                   {filtered.map((deal) => {
                     const open = openId === deal.id;
+                    const ageDays = daysBetween(deal.createdAt);
+                    const dwellDays = daysBetween(deal.stageEnteredAt);
                     return (
                       <Fragment key={deal.id}>
                         <tr className={deal.risk === "high" ? "is-risk" : undefined}>
                           <td data-label="ผู้ติดต่อ" className="is-contact">
                             <strong>{deal.contactName}</strong>
                             <span>{deal.businessName || "—"}</span>
+                            {deal.decisionDate ? (
+                              <span className="kpi-pipe-sub">คาดปิด {formatDay(deal.decisionDate)}</span>
+                            ) : null}
                           </td>
                           <td data-label="ขั้นตอนนี้" className="is-stage">
                             <span className="kpi-pipe-stage-pill">{deal.stageName}</span>
@@ -854,8 +897,13 @@ export function PipelineWorkspace({
                             <span>{deal.chance}%</span>
                             <i style={{ width: `${deal.chance}%` }} aria-hidden="true" />
                           </td>
-                          <td data-label="ติดต่อครั้งถัดไป" className="is-when">
-                            {formatWhen(deal.nextActivityAt)}
+                          <td data-label="งานถัดไป" className="is-when">
+                            {deal.nextActionTitle ? <strong>{deal.nextActionTitle}</strong> : null}
+                            <span>{formatWhen(deal.nextActivityAt)}</span>
+                          </td>
+                          <td data-label="อายุ / ในขั้น" className="is-when">
+                            <strong>{formatDaysInSystem(ageDays)}</strong>
+                            <span>ในขั้น {formatDaysInSystem(dwellDays)}</span>
                           </td>
                           <td data-label="จัดการ" className="is-actions">
                             <button
@@ -873,7 +921,7 @@ export function PipelineWorkspace({
                         </tr>
                         {open ? (
                           <tr className="kpi-pipe-detail-row">
-                            <td colSpan={7}>
+                            <td colSpan={8}>
                               <DetailPanel deal={deal} />
                             </td>
                           </tr>
@@ -933,8 +981,16 @@ export function PipelineWorkspace({
                               <span>
                                 {formatBaht(deal.estimatedValue)} · โอกาส {deal.chance}%
                               </span>
+                              <span>
+                                ในระบบ {formatDaysInSystem(daysBetween(deal.createdAt))} · ในขั้น{" "}
+                                {formatDaysInSystem(daysBetween(deal.stageEnteredAt))}
+                              </span>
                               <span>ดูแลโดย {deal.ownerName}</span>
-                              <span>นัด {formatWhen(deal.nextActivityAt)}</span>
+                              <span>
+                                {deal.nextActionTitle ? `${deal.nextActionTitle} · ` : "นัด "}
+                                {formatWhen(deal.nextActivityAt)}
+                              </span>
+                              {deal.decisionDate ? <span>คาดปิด {formatDay(deal.decisionDate)}</span> : null}
                             </button>
                             <div className="kpi-pipe-card-actions">
                               {next && !deal.isWon && !deal.isLost ? (

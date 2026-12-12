@@ -511,6 +511,7 @@ export function LeadAllWorkspace({
         actFd.set("title", title);
         actFd.set("dueAt", new Date(`${nextDate}T${nextTime || "09:00"}:00`).toISOString());
         actFd.set("notes", note);
+        if (lead.ownerId) actFd.set("ownerId", lead.ownerId);
         await scheduleActivity(actFd);
       }
     });

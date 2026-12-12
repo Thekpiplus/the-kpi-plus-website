@@ -774,6 +774,14 @@
   font-size: 1rem;
 }
 
+.kpi-pipe-table td.is-contact .kpi-pipe-sub {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--kpi-a-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .kpi-pipe-table td.is-contact span {
   color: var(--kpi-a-muted);
   font-size: 0.875rem;

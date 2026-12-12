@@ -6,6 +6,7 @@ export type PendingReason =
   | "overdue"
   | "dueToday"
   | "awaiting"
+  | "stale"
   | "neverContacted"
   | "unassigned";
 
@@ -14,6 +15,7 @@ export const PENDING_REASON_FILL: Record<PendingReason, string> = {
   overdue: "#e11d48",
   dueToday: "#a2dc25",
   awaiting: "#0ea5e9",
+  stale: "#f59e0b",
   neverContacted: "#ebe722",
   unassigned: "#7c3aed",
 };
@@ -35,10 +37,16 @@ export const PENDING_REASON_META: Record<
     fill: PENDING_REASON_FILL.dueToday,
   },
   awaiting: {
-    label: "รอลูกค้าตอบกลับ",
+    label: "ยังไม่มีงานถัดไป",
     tone: "sky",
     hint: "ยังไม่มีนัดถัดไปชัดเจน",
     fill: PENDING_REASON_FILL.awaiting,
+  },
+  stale: {
+    label: "เงียบเกิน 7 วัน",
+    tone: "sun",
+    hint: "ติดต่อล่าสุดนานเกินหนึ่งสัปดาห์",
+    fill: PENDING_REASON_FILL.stale,
   },
   neverContacted: {
     label: "ยังไม่เคยติดต่อ",
@@ -53,6 +61,15 @@ export const PENDING_REASON_META: Record<
     fill: PENDING_REASON_FILL.unassigned,
   },
 };
+
+function isStaleLead(lead: LeadAllRow) {
+  if (lead.archivedAt || lead.isWon || lead.isLost || lead.noFollowUp) return false;
+  if (lead.nextActivityAt) return false;
+  if (!lead.lastContactAt) return false;
+  const last = new Date(lead.lastContactAt).getTime();
+  if (!Number.isFinite(last)) return false;
+  return Date.now() - last >= 7 * 86_400_000;
+}
 
 export const PENDING_SCOPE_META: Record<PendingScope, { label: string; short: string }> = {
   all: { label: "ทุกช่องทาง", short: "ทุกช่องทาง" },
@@ -96,8 +113,9 @@ export function leadHasPendingReason(lead: LeadAllRow, reason: PendingReason) {
     case "dueToday":
       return lead.status === "dueToday";
     case "awaiting":
-      // TODO: ให้ server ส่ง reason เพื่อความตรงกับรายงาน
-      return lead.status === "awaiting";
+      return lead.status === "awaiting" && !isStaleLead(lead);
+    case "stale":
+      return isStaleLead(lead);
     case "neverContacted":
       return !lead.lastContactAt;
     case "unassigned":
@@ -164,6 +182,7 @@ export function parsePendingReason(value: string | undefined): PendingReason | "
     value === "overdue" ||
     value === "dueToday" ||
     value === "awaiting" ||
+    value === "stale" ||
     value === "neverContacted" ||
     value === "unassigned"
   ) {

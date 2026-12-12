@@ -183,6 +183,12 @@ export function deriveLeadStatus(input: {
   if (!input.noFollowUp && !input.nextActivityAt && !input.outcome) return "awaiting";
   if (!input.lastContactAt && input.stageIndex <= 2) return "awaiting";
 
+  // Stale: contacted before, but silent for 7+ days and no open next action.
+  if (!input.noFollowUp && !input.nextActivityAt && input.lastContactAt) {
+    const last = new Date(input.lastContactAt).getTime();
+    if (Number.isFinite(last) && now.getTime() - last >= 7 * 86_400_000) return "awaiting";
+  }
+
   return "ok";
 }
 

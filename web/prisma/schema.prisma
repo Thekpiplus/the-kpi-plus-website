@@ -121,7 +121,9 @@ model Lead {
   utm              String     @default("{}")
   locale           String     @default("th")
   estimatedValue   Float?
+  closeProbability Int?
   decisionDate     DateTime?
+  stageEnteredAt   DateTime?
   lastContactAt    DateTime?
   nextActivityAt   DateTime?
   outcome          String     @default("")
@@ -166,13 +168,30 @@ model Activity {
 }
 
 model LeadEvent {
+  id               String   @id @default(cuid())
+  leadId           String
+  lead             Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId           String?
+  type             String
+  detail           String
+  fromStageId      String?
+  toStageId        String?
+  visibility       String   @default("internal")
+  mentionedUserIds String   @default("[]")
+  createdAt        DateTime @default(now())
+}
+
+model CrmProductFeedback {
   id        String   @id @default(cuid())
-  leadId    String
-  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  userId    String?
-  type      String
-  detail    String
+  authorId  String
+  category  String
+  body      String   @db.Text
+  status    String   @default("open")
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([authorId])
 }
 
 model Notification {

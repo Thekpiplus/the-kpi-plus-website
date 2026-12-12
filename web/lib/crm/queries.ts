@@ -34,6 +34,26 @@ export async function staffDirectory() {
   });
 }
 
+export async function listCrmProductFeedback(take = 40) {
+  const rows = await prisma().crmProductFeedback.findMany({
+    orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+    take,
+  });
+  const authorIds = [...new Set(rows.map((row) => row.authorId).filter(Boolean))];
+  const authors =
+    authorIds.length > 0
+      ? await prisma().user.findMany({
+          where: { id: { in: authorIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+  const nameById = new Map(authors.map((item) => [item.id, item.name]));
+  return rows.map((row) => ({
+    ...row,
+    authorName: nameById.get(row.authorId) || "ทีม",
+  }));
+}
+
 export async function listUsers(filters: { q?: string; role?: string } = {}) {
   const q = filters.q?.trim();
   const roleValues = roleQueryValues(filters.role);
@@ -230,8 +250,11 @@ export async function todayLists() {
     },
   } as const;
 
+  const weekEnd = new Date(end);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+
   // Cap each list — unbounded Activity scans were stalling /dashboard/work under load.
-  const [overdue, dueToday, firstResponse, newLeads] = await Promise.all([
+  const [overdue, dueToday, upcoming, firstResponse, newLeads, noNext] = await Promise.all([
     db.activity.findMany({
       where: { status: "open", dueAt: { lt: start }, lead: activeLead },
       include: leadInclude,
@@ -240,6 +263,12 @@ export async function todayLists() {
     }),
     db.activity.findMany({
       where: { status: "open", dueAt: { gte: start, lte: end }, lead: activeLead },
+      include: leadInclude,
+      orderBy: { dueAt: "asc" },
+      take: 60,
+    }),
+    db.activity.findMany({
+      where: { status: "open", dueAt: { gt: end, lte: weekEnd }, lead: activeLead },
       include: leadInclude,
       orderBy: { dueAt: "asc" },
       take: 60,
@@ -260,19 +289,42 @@ export async function todayLists() {
         source: true,
         lastContactAt: true,
         createdAt: true,
+        ownerId: true,
         stage: { select: { id: true, nameTh: true, sortOrder: true } },
       },
       orderBy: { createdAt: "desc" },
       take: 24,
+    }),
+    db.lead.findMany({
+      where: {
+        ...activeLead,
+        nextActivityAt: null,
+        noFollowUp: false,
+        outcome: "",
+        stage: { isWon: false, isLost: false },
+      },
+      select: {
+        id: true,
+        contactName: true,
+        businessName: true,
+        formName: true,
+        source: true,
+        lastContactAt: true,
+        createdAt: true,
+        ownerId: true,
+        stage: { select: { id: true, nameTh: true, sortOrder: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 40,
     }),
   ]);
 
   return {
     overdue,
     dueToday,
-    upcoming: [] as typeof overdue,
+    upcoming,
     firstResponse,
-    noNext: [] as typeof newLeads,
+    noNext,
     newLeads,
   };
 }
@@ -391,7 +443,66 @@ export async function openActivities() {
       },
     },
     orderBy: { dueAt: "asc" },
+    take: 200,
   });
+}
+
+export async function recentCompletedActivities(take = 40) {
+  const active = archiveWhere(await leadIdsByArchive("active"));
+  const since = new Date();
+  since.setDate(since.getDate() - 14);
+  return prisma().activity.findMany({
+    where: {
+      status: "done",
+      completedAt: { gte: since },
+      lead: active,
+    },
+    include: {
+      lead: {
+        include: { stage: true },
+      },
+    },
+    orderBy: { completedAt: "desc" },
+    take,
+  });
+}
+
+/** Open overdue + due-today activities for one staff owner (in-app alerts). */
+export async function ownerDueActivities(ownerId: string) {
+  const db = prisma();
+  const now = new Date();
+  const start = startOfDay(now);
+  const end = endOfDay(now);
+  const activeLead = { archivedAt: null };
+  const [overdue, dueToday] = await Promise.all([
+    db.activity.findMany({
+      where: {
+        status: "open",
+        ownerId,
+        dueAt: { lt: start },
+        lead: activeLead,
+      },
+      include: {
+        lead: { select: { id: true, contactName: true, businessName: true } },
+      },
+      orderBy: { dueAt: "asc" },
+      take: 20,
+    }),
+    db.activity.findMany({
+      where: {
+        status: "open",
+        ownerId,
+        dueAt: { gte: start, lte: end },
+        lead: activeLead,
+      },
+      include: {
+        lead: { select: { id: true, contactName: true, businessName: true } },
+      },
+      orderBy: { dueAt: "asc" },
+      take: 20,
+    }),
+  ]);
+  return { overdue, dueToday };
 }
 
 export async function failedNotifications() {

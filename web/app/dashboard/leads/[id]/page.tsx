@@ -3,10 +3,16 @@ import { notFound } from "next/navigation";
 import { CrmSelect } from "@/components/crm/CrmSelect";
 import { LeadArchiveButton } from "@/components/crm/LeadArchiveButton";
 import { LeadServicesField } from "@/components/crm/LeadServicesField";
+import { LeadNoteForm } from "@/components/crm/LeadNoteForm";
 import { LeadStageForm } from "@/components/crm/LeadStageForm";
-import { addNoteFromForm, completeActivity, scheduleActivity, updateLead } from "@/lib/crm/actions";
+import { completeActivity, scheduleActivity, updateLead } from "@/lib/crm/actions";
 import { ACTIVITY_LABEL, ACTIVITY_TYPES } from "@/lib/crm/constants";
 import { formInterestLine, formLabel, parseLeadFormDetails } from "@/lib/crm/form-details";
+import {
+  daysBetween,
+  formatDaysInSystem,
+  resolveCloseChance,
+} from "@/components/crm/pipeline/pipeline-types-ui";
 import { formatMoney, formatThaiDateTime, leadById, pipelineData, staffDirectory } from "@/lib/crm/queries";
 import { sourceLabel } from "@/lib/crm/sources";
 import { creditLeadToPartner, recordPayment } from "@/lib/partners/actions";
@@ -45,6 +51,20 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         : lead.priority === "low"
           ? "ต่ำ"
           : "ปกติ";
+  const stageIndex = Math.max(
+    1,
+    stages.findIndex((stage) => stage.id === lead.stageId) + 1,
+  );
+  const closeChance = resolveCloseChance({
+    closeProbability: lead.closeProbability,
+    stageIndex,
+    isWon: Boolean(lead.stage.isWon),
+    isLost: Boolean(lead.stage.isLost),
+  });
+  const ageDays = daysBetween(lead.createdAt.toISOString());
+  const dwellDays = daysBetween((lead.stageEnteredAt ?? lead.createdAt).toISOString());
+  const ownersById = Object.fromEntries(owners.map((item) => [item.id, item.name]));
+  const stageNameById = Object.fromEntries(stages.map((stage) => [stage.id, stage.nameTh]));
 
   type TimelineItem = {
     id: string;
@@ -52,8 +72,28 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     kind: "activity" | "event";
     title: string;
     detail: string;
+    visibility?: "internal" | "client";
     activity?: (typeof lead.activities)[number];
   };
+
+  function parseMentioned(raw: string | null | undefined) {
+    try {
+      const parsed = JSON.parse(raw || "[]") as unknown;
+      return Array.isArray(parsed) ? parsed.map(String).filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  const eventTitle = (type: string) => {
+    if (type === "stage_change") return "เปลี่ยนขั้น";
+    if (type === "note") return "บันทึก / คอมเมนต์";
+    if (type === "created") return "สร้างลีด";
+    if (type === "updated") return "อัปเดตข้อมูล";
+    if (type === "assigned") return "มอบหมาย";
+    return type;
+  };
+
   const timeline: TimelineItem[] = [
     ...lead.activities.map((activity) => ({
       id: `activity-${activity.id}`,
@@ -63,6 +103,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
       detail: [
         activity.status === "open" ? "เปิดอยู่" : "เสร็จแล้ว",
         formatThaiDateTime(activity.dueAt),
+        activity.ownerId ? `มอบหมาย: ${ownersById[activity.ownerId] || "ทีม"}` : null,
         activity.notes,
         activity.outcome,
       ]
@@ -70,13 +111,31 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         .join(" · "),
       activity,
     })),
-    ...lead.events.map((event) => ({
-      id: `event-${event.id}`,
-      at: event.createdAt,
-      kind: "event" as const,
-      title: event.type,
-      detail: event.detail,
-    })),
+    ...lead.events.map((event) => {
+      const actor = event.userId ? ownersById[event.userId] : null;
+      const fromName = event.fromStageId ? stageNameById[event.fromStageId] : null;
+      const toName = event.toStageId ? stageNameById[event.toStageId] : null;
+      const mentioned = parseMentioned(event.mentionedUserIds)
+        .map((id) => ownersById[id])
+        .filter(Boolean);
+      const movement =
+        event.type === "stage_change" && fromName && toName ? `${fromName} → ${toName}` : event.detail;
+      const visibility = event.visibility === "client" ? ("client" as const) : ("internal" as const);
+      return {
+        id: `event-${event.id}`,
+        at: event.createdAt,
+        kind: "event" as const,
+        title: eventTitle(event.type),
+        detail: [
+          movement,
+          actor ? `โดย ${actor}` : null,
+          mentioned.length ? `แท็ก: ${mentioned.join(", ")}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        visibility: event.type === "note" ? visibility : undefined,
+      };
+    }),
   ].sort((a, b) => b.at.getTime() - a.at.getTime());
 
   return (
@@ -114,7 +173,8 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           </p>
         ) : null}
         <p className="mt-2 text-sm text-[#555555]">
-          ส่งเมื่อ {formatThaiDateTime(lead.createdAt)}
+          ส่งเมื่อ {formatThaiDateTime(lead.createdAt)} · อยู่ในระบบ {formatDaysInSystem(ageDays)} · อยู่ในขั้นนี้{" "}
+          {formatDaysInSystem(dwellDays)} · โอกาสปิด {closeChance}%
           {lead.phone || lead.email ? ` · ${[lead.phone, lead.email].filter(Boolean).join(" · ")}` : ""}
         </p>
         {lead.archivedAt ? (
@@ -150,16 +210,11 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             leadName={lead.contactName || lead.businessName || "ลีดนี้"}
           />
         </div>
-        <form action={addNoteFromForm} className="mt-4 grid max-w-lg gap-2">
-          <input type="hidden" name="leadId" value={lead.id} />
-          <label className="text-sm font-bold text-[#3B3B3B]">
-            บันทึกการคุยครั้งนี้
-            <textarea className="crm-field" name="note" rows={3} required placeholder="คุยอะไรไปแล้ว ต้องทำอะไรต่อ" />
-          </label>
-          <button className="kpi-button" type="submit">
-            บันทึกการคุย
-          </button>
-        </form>
+        <LeadNoteForm
+          leadId={lead.id}
+          staff={owners.map((item) => ({ id: item.id, name: item.name }))}
+          submitLabel="บันทึกการคุย"
+        />
         <LeadStageForm
           leadId={lead.id}
           stageId={lead.stageId}
@@ -229,6 +284,18 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <label className="text-sm font-bold">
               งบประมาณ / มูลค่าโดยประมาณ
               <input className="crm-field" name="estimatedValue" type="number" min="0" defaultValue={lead.estimatedValue ?? ""} />
+            </label>
+            <label className="text-sm font-bold">
+              โอกาสปิด (%)
+              <input
+                className="crm-field"
+                name="closeProbability"
+                type="number"
+                min="0"
+                max="100"
+                defaultValue={lead.closeProbability ?? ""}
+                placeholder={`ค่าเริ่มตามขั้น ≈ ${closeChance}`}
+              />
             </label>
             <label className="text-sm font-bold">
               จำนวนห้อง
@@ -309,6 +376,15 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
               <input className="crm-field" type="datetime-local" name="dueAt" required />
             </label>
             <label className="text-sm font-bold">
+              มอบหมายให้
+              <CrmSelect
+                name="ownerId"
+                aria-label="มอบหมายงานให้"
+                defaultValue={lead.ownerId || owners[0]?.id || ""}
+                options={owners.map((item) => ({ value: item.id, label: item.name }))}
+              />
+            </label>
+            <label className="text-sm font-bold">
               บันทึก
               <textarea className="crm-field" name="notes" rows={3} />
             </label>
@@ -321,23 +397,31 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
       <section className="crm-card">
         <h2 className="text-xl font-extrabold">ไทม์ไลน์</h2>
-        <p className="mt-1 text-sm text-[#555555]">โทร · ข้อความ · นัด · อีเมล · บันทึก · เปลี่ยนสถานะ รวมตามเวลา</p>
-        <form className="mt-3" action={addNoteFromForm}>
-          <input type="hidden" name="leadId" value={lead.id} />
-          <textarea className="crm-field" name="note" rows={3} required placeholder="คุยอะไรไปแล้ว ต้องทำอะไรต่อ" />
-          <button className="kpi-button mt-3" type="submit">
-            เพิ่มบันทึก
-          </button>
-        </form>
+        <p className="mt-1 text-sm text-[#555555]">โทร · ข้อความ · นัด · อีเมล · คอมเมนต์ · เปลี่ยนสถานะ รวมตามเวลา</p>
+        <LeadNoteForm
+          leadId={lead.id}
+          staff={owners.map((item) => ({ id: item.id, name: item.name }))}
+          compact
+        />
         <ul className="mt-4 grid gap-4">
           {timeline.length === 0 ? <li className="text-sm">ยังไม่มีรายการในไทม์ไลน์</li> : null}
           {timeline.map((item) => (
             <li key={item.id} className="rounded-xl border border-[#E3E8EB] bg-[#FAFCF7] p-3">
               <p className="text-xs font-bold uppercase tracking-wide text-[#0B6660]">
                 {item.kind === "activity" ? "กิจกรรม" : "บันทึกระบบ"} · {formatThaiDateTime(item.at)}
+                {item.visibility === "internal" ? (
+                  <span className="ml-2 rounded-full bg-[#F4F4F4] px-2 py-0.5 text-[0.65rem] font-extrabold text-[#3B3B3B]">
+                    ภายใน
+                  </span>
+                ) : null}
+                {item.visibility === "client" ? (
+                  <span className="ml-2 rounded-full bg-[#F2F8E2] px-2 py-0.5 text-[0.65rem] font-extrabold text-[#1a3a02]">
+                    สำหรับลูกค้า
+                  </span>
+                ) : null}
               </p>
               <p className="mt-1 font-semibold text-[#3B3B3B]">{item.title}</p>
-              {item.detail ? <p className="mt-1 text-sm text-[#555555]">{item.detail}</p> : null}
+              {item.detail ? <p className="mt-1 whitespace-pre-wrap text-sm text-[#555555]">{item.detail}</p> : null}
               {item.activity && item.activity.status === "open" ? (
                 <form action={completeActivity} className="mt-2 grid gap-2">
                   <input type="hidden" name="activityId" value={item.activity.id} />

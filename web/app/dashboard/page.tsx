@@ -7,7 +7,13 @@ import { greetingForHour } from "@/components/crm/ui/OverviewHero";
 import { requireUser } from "@/lib/crm/auth";
 import { buildDashboardHome } from "@/lib/crm/dashboard-feed";
 import { hasModule } from "@/lib/crm/modules";
-import { formatRelativeThai, leadOriginCounts, recentLeadEvents, todayLists } from "@/lib/crm/queries";
+import {
+  formatRelativeThai,
+  leadOriginCounts,
+  ownerDueActivities,
+  recentLeadEvents,
+  todayLists,
+} from "@/lib/crm/queries";
 import { roleLabel } from "@/lib/crm/roles";
 import { b2bOpsOverview } from "@/lib/b2b-ops/queries";
 import { cmsOverview } from "@/lib/cms/queries";
@@ -64,11 +70,18 @@ async function DashboardHome({
   const canTraining = hasModule(user, "training");
   const canSolutions = hasModule(user, "solutions");
 
-  const [lists, webLeads, partnerApps, cmsDrafts, resEscalated, b2bDue, trainingDue, solutionsApproval, leadEvents] =
+  const [lists, webLeads, partnerApps, cmsDrafts, resEscalated, b2bDue, trainingDue, solutionsApproval, leadEvents, myDue] =
     await Promise.all([
       canLeads
         ? todayLists()
-        : Promise.resolve({ overdue: [], dueToday: [], firstResponse: [], newLeads: [] }),
+        : Promise.resolve({
+            overdue: [],
+            dueToday: [],
+            upcoming: [],
+            firstResponse: [],
+            noNext: [],
+            newLeads: [],
+          }),
       canLeads ? safeCount(async () => (await leadOriginCounts()).web) : 0,
       canPartners ? safeCount(async () => (await partnerOverview()).applications) : 0,
       canCms ? safeCount(async () => (await cmsOverview()).drafts) : 0,
@@ -77,7 +90,11 @@ async function DashboardHome({
       canTraining ? safeCount(async () => (await trainingOpsOverview(user)).due) : 0,
       canSolutions ? safeCount(async () => (await solutionsOpsOverview()).needsApproval) : 0,
       canLeads ? recentLeadEvents(6).catch(() => []) : Promise.resolve([]),
+      canLeads
+        ? ownerDueActivities(user.id).catch(() => ({ overdue: [], dueToday: [] }))
+        : Promise.resolve({ overdue: [], dueToday: [] }),
     ]);
+  const myDueTotal = myDue.overdue.length + myDue.dueToday.length;
 
   const home = buildDashboardHome(
     {
@@ -152,6 +169,15 @@ async function DashboardHome({
         primaryAction={primaryAction}
         secondaryAction={secondaryAction}
       />
+
+      {canLeads && myDueTotal > 0 ? (
+        <p className="kpi-dash-a-alert" role="status">
+          งานของคุณถึงกำหนดแล้ว — เกินกำหนด {myDue.overdue.length} · วันนี้ {myDue.dueToday.length}{" "}
+          <Link href="/dashboard/work?filter=overdue" className="kpi-dash-a-alert-link">
+            เปิดคิวงาน
+          </Link>
+        </p>
+      ) : null}
 
       <KpiStrip items={home.kpis} />
 

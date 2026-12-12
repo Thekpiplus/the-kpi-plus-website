@@ -6,7 +6,7 @@ import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import { PendingSubmitButton } from "@/components/crm/ui/PendingSubmitButton";
 import { completeActivity } from "@/lib/crm/actions";
 
-export type WorkTodayFilter = "all" | "overdue" | "today" | "first" | "new";
+export type WorkTodayFilter = "all" | "overdue" | "today" | "upcoming" | "noNext" | "first" | "new";
 
 export type WorkTodayItem = {
   key: string;
@@ -18,8 +18,9 @@ export type WorkTodayItem = {
   channel: string;
   lastContactLabel: string;
   dueLabel?: string;
-  status: "overdue" | "today" | "first" | "new";
+  status: "overdue" | "today" | "upcoming" | "noNext" | "first" | "new";
   title?: string;
+  mine?: boolean;
 };
 
 /** @deprecated Use WorkTodayFilter */
@@ -46,15 +47,26 @@ const OUTCOMES = [
 const STATUS_LABEL: Record<WorkTodayItem["status"], string> = {
   overdue: "เกินกำหนด",
   today: "วันนี้",
+  upcoming: "กำลังจะถึง",
+  noNext: "ยังไม่มีงานถัดไป",
   first: "รอตอบ",
   new: "ลีดใหม่",
 };
 
-const GROUP_ORDER: WorkTodayItem["status"][] = ["overdue", "today", "first", "new"];
+const GROUP_ORDER: WorkTodayItem["status"][] = [
+  "overdue",
+  "today",
+  "upcoming",
+  "noNext",
+  "first",
+  "new",
+];
 
 const GROUP_TITLE: Record<WorkTodayItem["status"], string> = {
   overdue: "เกินกำหนด",
   today: "ถึงกำหนดวันนี้",
+  upcoming: "กำลังจะถึง (7 วัน)",
+  noNext: "ลีดที่ยังไม่มีงานถัดไป",
   first: "รอตอบกลับ",
   new: "ลีดใหม่",
 };
@@ -173,6 +185,8 @@ export function WorkTodayBoard({
     { id: "all", label: "ทั้งหมด" },
     { id: "overdue", label: "เกินกำหนด" },
     { id: "today", label: "ถึงกำหนดวันนี้" },
+    { id: "upcoming", label: "กำลังจะถึง" },
+    { id: "noNext", label: "ยังไม่มีงานถัดไป" },
     { id: "first", label: "รอตอบกลับ" },
     { id: "new", label: "ลีดใหม่" },
   ];

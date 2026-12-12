@@ -8,14 +8,19 @@ export type PipelineDeal = {
   ownerName: string;
   estimatedValue: number | null;
   roomCount: number | null;
+  closeProbability: number | null;
+  decisionDate: string | null;
   nextActivityAt: string | null;
+  nextActionTitle: string | null;
+  createdAt: string;
+  stageEnteredAt: string | null;
   updatedAt: string;
   stageId: string;
   stageName: string;
   stageIndex: number;
   isWon: boolean;
   isLost: boolean;
-  /** Heuristic close chance from stage — TODO: bind real field when API has it */
+  /** Stored closeProbability when set; otherwise stage heuristic */
   chance: number;
   risk: "high" | "medium" | "low";
 };
@@ -47,6 +52,32 @@ export function chanceForStage(stageIndex: number, isWon: boolean, isLost: boole
   if (isWon) return 100;
   if (isLost) return 0;
   return CHANCE_BY_STAGE[stageIndex] ?? 25;
+}
+
+export function resolveCloseChance(input: {
+  closeProbability: number | null | undefined;
+  stageIndex: number;
+  isWon: boolean;
+  isLost: boolean;
+}) {
+  if (input.closeProbability != null && Number.isFinite(input.closeProbability)) {
+    return Math.max(0, Math.min(100, Math.round(input.closeProbability)));
+  }
+  return chanceForStage(input.stageIndex, input.isWon, input.isLost);
+}
+
+export function daysBetween(fromIso: string | null | undefined, to = new Date()) {
+  if (!fromIso) return null;
+  const from = new Date(fromIso).getTime();
+  if (!Number.isFinite(from)) return null;
+  return Math.max(0, Math.floor((to.getTime() - from) / 86_400_000));
+}
+
+export function formatDaysInSystem(days: number | null) {
+  if (days == null) return "—";
+  if (days === 0) return "วันนี้";
+  if (days === 1) return "1 วัน";
+  return `${days.toLocaleString("th-TH")} วัน`;
 }
 
 export function riskForDeal(input: {

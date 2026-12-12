@@ -70,6 +70,7 @@ export async function intakeWebsiteLead(input: WebsiteLeadInput) {
       services: JSON.stringify(service ? [service] : []),
       roomCount,
       roomKeys: roomCount,
+      stageEnteredAt: now,
       source: "website_form",
       formName: input.form,
       pageUrl: input.pageUrl ?? "",

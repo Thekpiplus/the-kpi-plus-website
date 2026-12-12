@@ -3,8 +3,8 @@ import { LeadsPageChrome } from "@/components/crm/leads/LeadsPageChrome";
 import { PipelineWorkspace } from "@/components/crm/pipeline/PipelineWorkspace";
 import { roomRollup } from "@/components/crm/leads/lead-all-types";
 import {
-  chanceForStage,
   formatBaht,
+  resolveCloseChance,
   riskForDeal,
   type PipelineBoardView,
   type PipelineDeal,
@@ -67,6 +67,15 @@ export default async function PipelinePage({
       const updatedIso = lead.updatedAt
         ? new Date(lead.updatedAt).toISOString()
         : new Date().toISOString();
+      const createdIso = lead.createdAt
+        ? new Date(lead.createdAt).toISOString()
+        : updatedIso;
+      const stageEnteredIso = lead.stageEnteredAt
+        ? new Date(lead.stageEnteredAt).toISOString()
+        : createdIso;
+      const decisionIso = lead.decisionDate ? new Date(lead.decisionDate).toISOString() : null;
+      const nextActionTitle = lead.activities?.[0]?.title?.trim() || null;
+      const closeProbability = lead.closeProbability ?? null;
       return {
         id: lead.id,
         contactName: lead.contactName,
@@ -77,14 +86,24 @@ export default async function PipelinePage({
         ownerName: lead.ownerName?.trim() || "ยังไม่มอบหมาย",
         estimatedValue: lead.estimatedValue,
         roomCount: lead.roomCount ?? null,
+        closeProbability,
+        decisionDate: decisionIso,
         nextActivityAt: nextIso,
+        nextActionTitle,
+        createdAt: createdIso,
+        stageEnteredAt: stageEnteredIso,
         updatedAt: updatedIso,
         stageId: stage.id,
         stageName: stage.nameTh,
         stageIndex,
         isWon: stage.isWon,
         isLost: stage.isLost,
-        chance: chanceForStage(stageIndex, stage.isWon, stage.isLost),
+        chance: resolveCloseChance({
+          closeProbability,
+          stageIndex,
+          isWon: stage.isWon,
+          isLost: stage.isLost,
+        }),
         risk: riskForDeal({
           nextActivityAt: nextIso,
           isWon: stage.isWon,

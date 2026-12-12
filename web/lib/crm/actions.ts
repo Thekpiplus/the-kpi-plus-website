@@ -67,6 +67,14 @@ function leadQualificationFromForm(formData: FormData) {
   };
 }
 
+function parseCloseProbability(formData: FormData) {
+  const raw = String(formData.get("closeProbability") ?? "").trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
 export async function moveLeadStage(leadId: string, stageId: string, reason = "") {
   const user = await requireUser();
   const db = prisma();
@@ -79,24 +87,33 @@ export async function moveLeadStage(leadId: string, stageId: string, reason = ""
   if (stage.isLost && !trimmedReason) {
     return { ok: false as const, error: "lost_reason_required" as const };
   }
+  const stageChanged = lead.stageId !== stage.id;
+  const now = new Date();
   await db.lead.update({
     where: { id: leadId },
     data: {
       stageId,
       outcome: stage.isWon ? "won" : stage.isLost ? "lost" : "",
       outcomeReason: stage.isLost ? trimmedReason : "",
+      ...(stageChanged ? { stageEnteredAt: now } : {}),
+      ...(stage.isWon ? { closeProbability: 100 } : {}),
+      ...(stage.isLost ? { closeProbability: 0 } : {}),
     },
   });
-  await db.leadEvent.create({
-    data: {
-      leadId,
-      userId: user.id,
-      type: "stage_change",
-      detail: stage.isLost
-        ? `${lead.stage.nameTh} → ${stage.nameTh} · ${trimmedReason}`
-        : `${lead.stage.nameTh} → ${stage.nameTh}`,
-    },
-  });
+  if (stageChanged) {
+    await db.leadEvent.create({
+      data: {
+        leadId,
+        userId: user.id,
+        type: "stage_change",
+        fromStageId: lead.stageId,
+        toStageId: stage.id,
+        detail: stage.isLost
+          ? `${lead.stage.nameTh} → ${stage.nameTh} · ${trimmedReason}`
+          : `${lead.stage.nameTh} → ${stage.nameTh}`,
+      },
+    });
+  }
   if (lead.referralId) {
     try {
       await db.referral.update({
@@ -171,6 +188,7 @@ export async function createManualLead(formData: FormData) {
 
   const services = parseServicesFromForm(formData);
   const ownerId = String(formData.get("ownerId") ?? "") || user.id;
+  const now = new Date();
   const lead = await db.lead.create({
     data: {
       stageId: stage.id,
@@ -189,7 +207,9 @@ export async function createManualLead(formData: FormData) {
       formName: "manual",
       message: String(formData.get("notes") ?? ""),
       estimatedValue: formData.get("estimatedValue") ? Number(formData.get("estimatedValue")) : null,
+      closeProbability: parseCloseProbability(formData),
       decisionDate: formData.get("decisionDate") ? new Date(String(formData.get("decisionDate"))) : null,
+      stageEnteredAt: now,
       partnerId: String(formData.get("partnerId") ?? "") || null,
       referredAt: formData.get("referredAt") ? new Date(String(formData.get("referredAt"))) : null,
       creditNote: String(formData.get("creditNote") ?? ""),
@@ -269,6 +289,7 @@ export async function updateLead(formData: FormData) {
       ...qualification,
       ownerId: String(formData.get("ownerId") ?? "") || null,
       estimatedValue: formData.get("estimatedValue") ? Number(formData.get("estimatedValue")) : null,
+      closeProbability: parseCloseProbability(formData),
       decisionDate: formData.get("decisionDate") ? new Date(String(formData.get("decisionDate"))) : null,
       message: String(formData.get("message") ?? ""),
     },
@@ -371,18 +392,138 @@ export async function archiveLeadFromPipeline(formData: FormData) {
   await archiveLeadFromList(formData);
 }
 
-export async function addNote(leadId: string, note: string) {
+function parseMentionedUserIds(formData: FormData) {
+  const seen = new Set<string>();
+  const ids: string[] = [];
+  const push = (raw: string) => {
+    const id = raw.trim();
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    ids.push(id);
+  };
+  for (const entry of formData.getAll("mentionedUserIds")) push(String(entry ?? ""));
+  push(String(formData.get("mentionedUserId") ?? ""));
+  return ids;
+}
+
+function parseNoteVisibility(formData: FormData) {
+  const value = String(formData.get("visibility") ?? "internal").trim().toLowerCase();
+  return value === "client" ? "client" : "internal";
+}
+
+export async function addNote(leadId: string, note: string, options?: {
+  visibility?: "internal" | "client";
+  mentionedUserIds?: string[];
+}) {
   const user = await requireUser();
-  if (!note.trim()) return;
-  await prisma().leadEvent.create({
-    data: { leadId, userId: user.id, type: "note", detail: note.trim() },
-  });
+  const detail = note.trim();
+  if (!leadId || !detail) return;
+  const visibility = options?.visibility === "client" ? "client" : "internal";
+  const mentionedUserIds = [...new Set((options?.mentionedUserIds ?? []).filter(Boolean))];
+  const db = prisma();
+
+  if (mentionedUserIds.length) {
+    const valid = await db.user.findMany({
+      where: { id: { in: mentionedUserIds }, role: { notIn: ["partner", "partners"] } },
+      select: { id: true, name: true },
+    });
+    const validIds = valid.map((item) => item.id);
+    const names = valid.map((item) => item.name).filter(Boolean);
+    await db.leadEvent.create({
+      data: {
+        leadId,
+        userId: user.id,
+        type: "note",
+        detail: names.length ? `${detail}\n@${names.join(" @")}` : detail,
+        visibility,
+        mentionedUserIds: JSON.stringify(validIds),
+      },
+    });
+    const due = new Date();
+    due.setDate(due.getDate() + 1);
+    for (const mentioned of valid) {
+      await db.activity.create({
+        data: {
+          leadId,
+          ownerId: mentioned.id,
+          type: "task",
+          title: `ตอบคอมเมนต์จาก ${user.name}`,
+          dueAt: due,
+          notes: detail.slice(0, 500),
+        },
+      });
+    }
+    const earliestOpen = await db.activity.findFirst({
+      where: { leadId, status: "open" },
+      orderBy: { dueAt: "asc" },
+      select: { dueAt: true },
+    });
+    if (earliestOpen) {
+      await db.lead.update({ where: { id: leadId }, data: { nextActivityAt: earliestOpen.dueAt } });
+    }
+  } else {
+    await db.leadEvent.create({
+      data: {
+        leadId,
+        userId: user.id,
+        type: "note",
+        detail,
+        visibility,
+        mentionedUserIds: "[]",
+      },
+    });
+  }
+
   revalidatePath("/dashboard/leads");
   revalidatePath(`/dashboard/leads/${leadId}`);
+  revalidatePath("/dashboard/work");
+  revalidatePath("/dashboard/activities");
+  revalidatePath("/dashboard/pipeline");
 }
 
 export async function addNoteFromForm(formData: FormData) {
-  await addNote(String(formData.get("leadId") ?? ""), String(formData.get("note") ?? ""));
+  await addNote(String(formData.get("leadId") ?? ""), String(formData.get("note") ?? ""), {
+    visibility: parseNoteVisibility(formData),
+    mentionedUserIds: parseMentionedUserIds(formData),
+  });
+}
+
+const CRM_FEEDBACK_CATEGORIES = new Set([
+  "bug",
+  "idea",
+  "ux",
+  "data",
+  "other",
+]);
+
+const CRM_FEEDBACK_STATUSES = new Set(["open", "in_progress", "done"]);
+
+export async function submitCrmProductFeedback(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const category = String(formData.get("category") ?? "other").trim().toLowerCase();
+  const body = String(formData.get("body") ?? "").trim();
+  if (!body) return;
+  await prisma().crmProductFeedback.create({
+    data: {
+      authorId: user.id,
+      category: CRM_FEEDBACK_CATEGORIES.has(category) ? category : "other",
+      body,
+      status: "open",
+    },
+  });
+  revalidatePath("/dashboard/settings");
+}
+
+export async function updateCrmProductFeedbackStatus(formData: FormData): Promise<void> {
+  await requireUser();
+  const id = String(formData.get("feedbackId") ?? "");
+  const status = String(formData.get("status") ?? "").trim().toLowerCase();
+  if (!id || !CRM_FEEDBACK_STATUSES.has(status)) return;
+  await prisma().crmProductFeedback.update({
+    where: { id },
+    data: { status },
+  });
+  revalidatePath("/dashboard/settings");
 }
 
 export async function scheduleActivity(formData: FormData) {
@@ -393,11 +534,20 @@ export async function scheduleActivity(formData: FormData) {
   if (!leadId || !dueAt || !ACTIVITY_TYPES.includes(type as (typeof ACTIVITY_TYPES)[number])) {
     return;
   }
+  const requestedOwner = String(formData.get("ownerId") ?? "").trim();
   const db = prisma();
+  let ownerId = user.id;
+  if (requestedOwner) {
+    const assignee = await db.user.findFirst({
+      where: { id: requestedOwner, role: { notIn: ["partner", "partners"] } },
+      select: { id: true },
+    });
+    if (assignee) ownerId = assignee.id;
+  }
   const activity = await db.activity.create({
     data: {
       leadId,
-      ownerId: user.id,
+      ownerId,
       type,
       title: String(formData.get("title") ?? type),
       dueAt: new Date(dueAt),
@@ -453,10 +603,19 @@ export async function completeActivity(formData: FormData) {
       data: { nextActivityAt: null, noFollowUp: true, noFollowUpReason },
     });
   } else if (nextDue) {
+    const nextOwnerRaw = String(formData.get("ownerId") ?? "").trim();
+    let nextOwnerId = activity.ownerId || user.id;
+    if (nextOwnerRaw) {
+      const assignee = await db.user.findFirst({
+        where: { id: nextOwnerRaw, role: { notIn: ["partner", "partners"] } },
+        select: { id: true },
+      });
+      if (assignee) nextOwnerId = assignee.id;
+    }
     await db.activity.create({
       data: {
         leadId: activity.leadId,
-        ownerId: user.id,
+        ownerId: nextOwnerId,
         type: nextType,
         title: String(formData.get("nextTitle") ?? "Follow-up"),
         dueAt: new Date(nextDue),
@@ -494,6 +653,92 @@ export async function renameStage(id: string, nameTh: string, name: string) {
   await prisma().stage.update({ where: { id }, data: { nameTh, name } });
   revalidatePath("/dashboard/pipeline");
   revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard/leads");
+}
+
+export async function createStage(formData: FormData): Promise<void> {
+  await requireUser();
+  const nameTh = String(formData.get("nameTh") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim() || nameTh;
+  if (!nameTh) return;
+  const db = prisma();
+  const max = await db.stage.aggregate({ _max: { sortOrder: true } });
+  const sortOrder = (max._max.sortOrder ?? 0) + 1;
+  const isWon = formData.get("isWon") === "1";
+  const isLost = formData.get("isLost") === "1";
+  await db.stage.create({
+    data: {
+      name,
+      nameTh,
+      sortOrder,
+      isWon: isWon && !isLost,
+      isLost: isLost && !isWon,
+    },
+  });
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard/leads");
+}
+
+export async function updateStage(formData: FormData): Promise<void> {
+  await requireUser();
+  const id = String(formData.get("stageId") ?? "");
+  if (!id) return;
+  const nameTh = String(formData.get("nameTh") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim() || nameTh;
+  if (!nameTh) return;
+  const isWon = formData.get("isWon") === "1";
+  const isLost = formData.get("isLost") === "1";
+  await prisma().stage.update({
+    where: { id },
+    data: {
+      name,
+      nameTh,
+      isWon: isWon && !isLost,
+      isLost: isLost && !isWon,
+    },
+  });
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard/leads");
+}
+
+export async function deleteStage(formData: FormData): Promise<void> {
+  await requireUser();
+  const id = String(formData.get("stageId") ?? "");
+  if (!id) return;
+  const db = prisma();
+  const [leadCount, stageCount] = await Promise.all([
+    db.lead.count({ where: { stageId: id } }),
+    db.stage.count(),
+  ]);
+  if (leadCount > 0 || stageCount <= 1) return;
+  await db.stage.delete({ where: { id } });
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard/leads");
+}
+
+export async function moveStageOrder(formData: FormData): Promise<void> {
+  await requireUser();
+  const id = String(formData.get("stageId") ?? "");
+  const direction = String(formData.get("direction") ?? "");
+  if (!id || (direction !== "up" && direction !== "down")) return;
+  const db = prisma();
+  const stages = await db.stage.findMany({ orderBy: { sortOrder: "asc" } });
+  const index = stages.findIndex((stage) => stage.id === id);
+  if (index < 0) return;
+  const swapWith = direction === "up" ? index - 1 : index + 1;
+  if (swapWith < 0 || swapWith >= stages.length) return;
+  const a = stages[index];
+  const b = stages[swapWith];
+  await db.$transaction([
+    db.stage.update({ where: { id: a.id }, data: { sortOrder: b.sortOrder } }),
+    db.stage.update({ where: { id: b.id }, data: { sortOrder: a.sortOrder } }),
+  ]);
+  revalidatePath("/dashboard/pipeline");
+  revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard/leads");
 }
 
 export async function currentSessionUser() {

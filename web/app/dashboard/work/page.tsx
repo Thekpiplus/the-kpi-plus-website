@@ -9,9 +9,11 @@ import {
 import { CrmSectionHeading } from "@/components/crm/ui/CrmHeading";
 import { NewLeadOpenButton } from "@/components/crm/ui/NewLeadModal";
 import { formatLeadEventTitle } from "@/lib/crm/dashboard-feed";
+import { requireUser } from "@/lib/crm/auth";
 import {
   formatRelativeThai,
   formatThaiDateTime,
+  ownerDueActivities,
   recentLeadEvents,
   todayLists,
 } from "@/lib/crm/queries";
@@ -30,7 +32,16 @@ function formatThaiDateToday(value = new Date()) {
 }
 
 function parseFilter(value?: string): WorkTodayFilter {
-  if (value === "overdue" || value === "today" || value === "first" || value === "new") return value;
+  if (
+    value === "overdue" ||
+    value === "today" ||
+    value === "upcoming" ||
+    value === "noNext" ||
+    value === "first" ||
+    value === "new"
+  ) {
+    return value;
+  }
   return "all";
 }
 
@@ -98,6 +109,10 @@ function emptyLists(): TodayLists {
   };
 }
 
+function activityOwnerId(item: { ownerId?: string | null }) {
+  return item.ownerId || "";
+}
+
 async function loadTodayLists(): Promise<{ lists: TodayLists; degraded: boolean }> {
   try {
     const lists = await Promise.race([
@@ -149,10 +164,12 @@ export default async function WorkHomePage({
   const params = await searchParams;
   const filter = parseFilter(params.filter);
   const q = params.q?.trim() ?? "";
+  const user = await requireUser();
 
-  const [{ lists, degraded }, events] = await Promise.all([
+  const [{ lists, degraded }, events, myDue] = await Promise.all([
     loadTodayLists(),
     recentLeadEvents(8).catch(() => [] as Awaited<ReturnType<typeof recentLeadEvents>>),
+    ownerDueActivities(user.id).catch(() => ({ overdue: [], dueToday: [] })),
   ]);
 
   const seen = new Set<string>();
@@ -177,6 +194,7 @@ export default async function WorkHomePage({
       dueLabel: formatThaiDateTime(item.dueAt),
       status: "overdue",
       title: item.title,
+      mine: activityOwnerId(item) === user.id,
     });
   }
 
@@ -193,6 +211,38 @@ export default async function WorkHomePage({
       dueLabel: formatThaiDateTime(item.dueAt),
       status: "today",
       title: item.title,
+      mine: activityOwnerId(item) === user.id,
+    });
+  }
+
+  for (const item of lists.upcoming) {
+    pushItem({
+      key: `upcoming-${item.id}`,
+      activityId: item.id,
+      leadId: item.lead.id,
+      contactName: item.lead.contactName,
+      businessName: item.lead.businessName || item.lead.formName || "ไม่มีชื่อกิจการ",
+      scope: item.lead.stage?.nameTh || item.title,
+      channel: sourceLabel(item.lead.source),
+      lastContactLabel: formatRelativeThai(item.lead.lastContactAt),
+      dueLabel: formatThaiDateTime(item.dueAt),
+      status: "upcoming",
+      title: item.title,
+      mine: activityOwnerId(item) === user.id,
+    });
+  }
+
+  for (const lead of lists.noNext) {
+    pushItem({
+      key: `nonext-${lead.id}`,
+      leadId: lead.id,
+      contactName: lead.contactName,
+      businessName: lead.businessName || lead.formName || "ไม่มีชื่อกิจการ",
+      scope: lead.stage?.nameTh || "ยังไม่มีงานถัดไป",
+      channel: sourceLabel(lead.source),
+      lastContactLabel: formatRelativeThai(lead.lastContactAt || lead.createdAt),
+      status: "noNext",
+      mine: lead.ownerId === user.id,
     });
   }
 
@@ -208,6 +258,7 @@ export default async function WorkHomePage({
       lastContactLabel: formatRelativeThai(item.lead.lastContactAt || item.createdAt),
       status: "first",
       title: item.title,
+      mine: activityOwnerId(item) === user.id,
     });
   }
 
@@ -221,6 +272,7 @@ export default async function WorkHomePage({
       channel: sourceLabel(lead.source),
       lastContactLabel: formatRelativeThai(lead.lastContactAt || lead.createdAt),
       status: "new",
+      mine: lead.ownerId === user.id,
     });
   }
 
@@ -228,12 +280,25 @@ export default async function WorkHomePage({
     all: items.length,
     overdue: items.filter((item) => item.status === "overdue").length,
     today: items.filter((item) => item.status === "today").length,
+    upcoming: items.filter((item) => item.status === "upcoming").length,
+    noNext: items.filter((item) => item.status === "noNext").length,
     first: items.filter((item) => item.status === "first").length,
     new: items.filter((item) => item.status === "new").length,
   };
 
+  const myDueCount = myDue.overdue.length + myDue.dueToday.length;
   const todayLabel = formatThaiDateToday();
   const notices: ReactNode[] = [];
+  if (myDueCount > 0) {
+    notices.push(
+      <span key="mine">
+        คุณมีงานที่ต้องทำ {myDue.overdue.length} เกินกำหนด · {myDue.dueToday.length} วันนี้{" "}
+        <Link href="/dashboard/work?filter=overdue" className="kpi-leads-inline-link">
+          ดูงานของฉัน
+        </Link>
+      </span>,
+    );
+  }
   if (params.saved === "1") {
     notices.push("บันทึกผลการติดตามแล้ว — รายการจะอัปเดตตามคิวงาน");
   }

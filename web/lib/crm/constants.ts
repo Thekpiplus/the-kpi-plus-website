@@ -173,9 +173,11 @@ export const ACTIVITY_LABEL: Record<(typeof ACTIVITY_TYPES)[number], string> = {
 export const LOST_REASONS = [
   "ราคาไม่ตรง",
   "เลือกคู่แข่ง",
-  "ยังไม่พร้อม",
+  "ยังไม่พร้อม / เลื่อนออกไป",
+  "ตัดคุณสมบัติ / ไม่เข้าเงื่อนไข",
   "ติดต่อไม่ได้",
   "ไม่เข้าเงื่อนไขบริการ",
+  "งบประมาณไม่พอ",
   "อื่น ๆ",
 ] as const;
 

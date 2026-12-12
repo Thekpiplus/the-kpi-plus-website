@@ -7,14 +7,24 @@ export function PendingSubmitButton({
   children,
   pendingLabel = "กำลังบันทึก…",
   className,
+  disabled = false,
+  title,
 }: {
   children: ReactNode;
   pendingLabel?: string;
   className?: string;
+  disabled?: boolean;
+  title?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} disabled={pending} aria-busy={pending}>
+    <button
+      type="submit"
+      className={className}
+      disabled={pending || disabled}
+      aria-busy={pending}
+      title={title}
+    >
       {pending ? pendingLabel : children}
     </button>
   );

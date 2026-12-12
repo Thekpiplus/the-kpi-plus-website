@@ -51,13 +51,21 @@ function phoneHref(phone: string) {
   return digits ? `tel:${digits}` : "";
 }
 
-export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
+export function ActivitiesWorkspace({
+  items,
+  completedItems = [],
+  staff = [],
+}: {
+  items: ActivityCard[];
+  completedItems?: ActivityCard[];
+  staff?: { id: string; name: string }[];
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [openFormId, setOpenFormId] = useState<string | null>(null);
   const [doneIds, setDoneIds] = useState<string[]>([]);
-  const [doneItems, setDoneItems] = useState<ActivityCard[]>([]);
+  const [sessionDone, setSessionDone] = useState<ActivityCard[]>([]);
   const [doneOpen, setDoneOpen] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
   const [errorById, setErrorById] = useState<Record<string, string>>({});
@@ -69,14 +77,27 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
   const urlQ = searchParams.get("q") ?? "";
 
   const openItems = useMemo(
-    () => items.filter((item) => !doneIds.includes(item.id)),
+    () => items.filter((item) => !doneIds.includes(item.id) && !item.completed),
     [doneIds, items],
   );
+  const doneItems = useMemo(() => {
+    const fromDb = completedItems.filter((item) => !sessionDone.some((row) => row.id === item.id));
+    return [...sessionDone, ...fromDb];
+  }, [completedItems, sessionDone]);
   const meta = useMemo(() => buildActivityMeta(openItems), [openItems]);
-  const visible = useMemo(
-    () => filterActivityCards(openItems, { status, day, kind, q: query }),
-    [day, kind, openItems, query, status],
-  );
+  const visible = useMemo(() => {
+    if (status === "done") {
+      const needle = query.trim().toLowerCase();
+      return doneItems.filter((item) => {
+        if (kind !== "all" && item.kind !== kind) return false;
+        if (!needle) return true;
+        const hay =
+          `${item.title} ${item.detail} ${item.contactName} ${item.businessName} ${item.phone} ${item.kindLabel}`.toLowerCase();
+        return hay.includes(needle);
+      });
+    }
+    return filterActivityCards(openItems, { status, day, kind, q: query });
+  }, [day, doneItems, kind, openItems, query, status]);
 
   const todayStart = startOfDayBangkok();
   const kindChips = useMemo(
@@ -127,7 +148,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
 
   function markDoneLocal(item: ActivityCard, message: string) {
     setDoneIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
-    setDoneItems((prev) => (prev.some((row) => row.id === item.id) ? prev : [item, ...prev]));
+    setSessionDone((prev) => (prev.some((row) => row.id === item.id) ? prev : [item, ...prev]));
     setOpenFormId(null);
     setDoneOpen(true);
     setNotice(message);
@@ -191,9 +212,10 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
     );
     startTransition(async () => {
       try {
+        if (staff[0]?.id) payload.set("ownerId", staff[0].id);
         await scheduleActivity(payload);
         setDoneIds((prev) => prev.filter((id) => id !== item.id));
-        setDoneItems((prev) => prev.filter((row) => row.id !== item.id));
+        setSessionDone((prev) => prev.filter((row) => row.id !== item.id));
         setNotice(`ยกเลิกแล้ว — งาน “${item.title}” กลับเข้าคิว`);
         router.refresh();
       } catch {
@@ -279,6 +301,15 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
                 tone: "upcoming",
                 icon: "spark" as CrmHeadingIconName,
                 iconTone: "violet" as CrmHeadingTone,
+              },
+              {
+                id: "done" as const,
+                label: "เสร็จแล้ว",
+                count: doneItems.length,
+                hint: "14 วันล่าสุด",
+                tone: "open",
+                icon: "check" as CrmHeadingIconName,
+                iconTone: "brand" as CrmHeadingTone,
               },
             ] as const
           ).map((card) => (
@@ -443,7 +474,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
                   </p>
 
                   <div className="kpi-act-card-footer">
-                    {callHref ? (
+                    {callHref && status !== "done" ? (
                       <a
                         className={`kpi-act-call-btn${dueUrgent ? " is-priority" : ""}`}
                         href={callHref}
@@ -451,25 +482,33 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
                         โทร
                       </a>
                     ) : null}
-                    <button
-                      type="button"
-                      className={`kpi-act-record-btn${formOpen ? " is-open" : ""}`}
-                      aria-expanded={formOpen}
-                      disabled={pending}
-                      onClick={() => setOpenFormId(formOpen ? null : item.id)}
-                    >
-                      {formOpen ? "ปิดฟอร์ม" : "บันทึกผล"}
-                    </button>
-                    <button
-                      type="button"
-                      className="kpi-act-done-btn"
-                      disabled={pending}
-                      onClick={() => completeQuick(item)}
-                    >
-                      ทำเสร็จ
-                    </button>
+                    {status === "done" ? (
+                      <Link href={`/dashboard/leads/${item.leadId}`} className="kpi-leads-btn-secondary">
+                        เปิดลีด
+                      </Link>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className={`kpi-act-record-btn${formOpen ? " is-open" : ""}`}
+                          aria-expanded={formOpen}
+                          disabled={pending}
+                          onClick={() => setOpenFormId(formOpen ? null : item.id)}
+                        >
+                          {formOpen ? "ปิดฟอร์ม" : "บันทึกผล"}
+                        </button>
+                        <button
+                          type="button"
+                          className="kpi-act-done-btn"
+                          disabled={pending}
+                          onClick={() => completeQuick(item)}
+                        >
+                          ทำเสร็จ
+                        </button>
+                      </>
+                    )}
                   </div>
-                  {formOpen ? (
+                  {status !== "done" && formOpen ? (
                     <ActivityFollowUpForm
                       defaultTitle={`ติดตาม${KIND_META[item.kind].label}`}
                       error={errorById[item.id]}
@@ -477,7 +516,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
                       onSubmit={(formData) => completeWithForm(item, formData)}
                     />
                   ) : null}
-                  {errorById[item.id] && !formOpen ? (
+                  {status !== "done" && errorById[item.id] && !formOpen ? (
                     <p className="kpi-act-alert" role="alert">
                       {errorById[item.id]}
                     </p>
@@ -495,7 +534,7 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
             aria-expanded={doneOpen}
             onClick={() => setDoneOpen((prev) => !prev)}
           >
-            เสร็จแล้ววันนี้ <strong className="num">{doneItems.length}</strong> งาน
+            เสร็จแล้ว <strong className="num">{doneItems.length}</strong> งาน
           </button>
           {doneOpen && doneItems.length > 0 ? (
             <ul className="kpi-act-done-list">
@@ -504,17 +543,23 @@ export function ActivitiesWorkspace({ items }: { items: ActivityCard[] }) {
                   <div>
                     <strong>{item.contactName}</strong>
                     <span>
-                      {item.title} · {item.businessName}
+                      {item.title} · {item.businessName} · {item.ownerName} · {item.dueLabel}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    className="kpi-leads-btn-secondary"
-                    disabled={pending}
-                    onClick={() => undoDone(item)}
-                  >
-                    ยกเลิก
-                  </button>
+                  {sessionDone.some((row) => row.id === item.id) ? (
+                    <button
+                      type="button"
+                      className="kpi-leads-btn-secondary"
+                      disabled={pending}
+                      onClick={() => undoDone(item)}
+                    >
+                      ยกเลิก
+                    </button>
+                  ) : (
+                    <Link href={`/dashboard/leads/${item.leadId}`} className="kpi-leads-btn-secondary">
+                      เปิดลีด
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
