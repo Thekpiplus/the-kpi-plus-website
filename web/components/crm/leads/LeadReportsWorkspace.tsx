@@ -703,7 +703,7 @@ export function LeadReportsWorkspace({
               />
             </div>
             <div className="kpi-leads-table-wrap">
-              <table className="kpi-leads-table">
+              <table className="kpi-leads-table kpi-reports-targets-table">
                 <thead>
                   <tr>
                     <th>ขอบเขต</th>

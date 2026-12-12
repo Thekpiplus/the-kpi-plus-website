@@ -2245,6 +2245,12 @@
   align-items: end;
 }
 
+.kpi-reports-filters .kpi-lead-all-field {
+  flex: 1 1 12rem;
+  min-width: min(100%, 11.5rem);
+  max-width: 18rem;
+}
+
 .kpi-reports-mode-row {
   align-items: center;
   padding: 0.75rem 0.9rem;
@@ -2577,7 +2583,44 @@
 }
 
 @media (max-width: 720px) {
+  .kpi-reports .kpi-lead-all-panel-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kpi-reports-export-row {
+    width: 100%;
+  }
+
+  .kpi-reports-export-row .kpi-leads-btn-secondary {
+    flex: 1 1 calc(50% - 0.4rem);
+    min-width: 9.5rem;
+    justify-content: center;
+  }
+
+  .kpi-reports-filters {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .kpi-reports-filters .kpi-lead-all-field,
+  .kpi-reports-date-row,
+  .kpi-reports-date-row .kpi-lead-all-field,
+  .kpi-reports-check {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .kpi-reports-mode-row {
+    align-items: flex-start;
+  }
+
   .kpi-reports-mode-hint {
+    width: 100%;
+  }
+
+  .kpi-reports-save-view {
     width: 100%;
   }
 
@@ -2585,5 +2628,43 @@
   .kpi-reports-save-view .kpi-lead-all-select-like {
     min-width: 100%;
     flex: 1 1 100%;
+  }
+
+  .kpi-reports .kpi-leads-table {
+    font-size: 0.8125rem;
+  }
+
+  .kpi-reports .kpi-leads-table th,
+  .kpi-reports .kpi-leads-table td {
+    padding: 0.55rem 0.45rem;
+  }
+
+  /* Keep mobile tables readable: drop secondary numeric columns */
+  .kpi-reports-breakdown-table th:nth-child(4),
+  .kpi-reports-breakdown-table td:nth-child(4),
+  .kpi-reports-breakdown-table th:nth-child(5),
+  .kpi-reports-breakdown-table td:nth-child(5) {
+    display: none;
+  }
+
+  .kpi-reports-breakdown-table th:nth-child(1),
+  .kpi-reports-breakdown-table td:nth-child(1) {
+    width: 52%;
+  }
+}
+
+@media (max-width: 420px) {
+  .kpi-reports-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-reports-export-row .kpi-leads-btn-secondary {
+    flex: 1 1 100%;
+  }
+
+  /* Targets: keep metric / actual / progress; hide scope label */
+  .kpi-reports-targets-table th:nth-child(1),
+  .kpi-reports-targets-table td:nth-child(1) {
+    display: none;
   }
 }
