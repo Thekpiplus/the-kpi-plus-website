@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { logoutAction } from "@/lib/crm/actions";
-import { ADMIN_MODULES, MODULE_LABEL, MODULE_PATH, type AdminModule } from "@/lib/crm/modules";
+import { ADMIN_MODULES, MODULE_PATH, type AdminModule } from "@/lib/crm/modules";
 import { cmsRailLinks, cmsSubNavItems, isCmsPath } from "@/lib/cms/nav";
-import { CrmCommandPalette, type CommandPaletteItem } from "@/components/crm/CrmCommandPalette";
 import { CrmThemeToggle } from "@/components/crm/CrmThemeToggle";
 import { CrmSubNav, type CrmSubNavItem } from "@/components/crm/CrmSubNav";
 import { NewLeadModalProvider, NewLeadOpenButton } from "@/components/crm/ui/NewLeadModal";
@@ -295,24 +294,24 @@ const seoLinks: ContextLink[] = [
 
 const cmsLinks: ContextLink[] = cmsSubNavItems();
 
-/** Shorter module titles for the context subnav (sidebar keeps full NAV_LABEL). */
+/** Short module titles — shared by rail and subnav chrome. */
 const SUBNAV_MODULE_LABEL: Record<Exclude<Workspace, "home">, string> = {
   leads: "ลีด",
-  partners: "Partner Management",
-  reservations: "Reservations",
-  b2b: "B2B Sales",
+  partners: "พาร์ตเนอร์",
+  reservations: "จอง",
+  b2b: "B2B",
   ads: "Google Ads",
   meta: "Meta Ads",
   seo: "Local Search",
-  website: "Website",
+  website: "เว็บไซต์",
   conversion: "Direct Booking",
-  management: "Hotel Management",
+  management: "Hotel Mgmt",
   systems: "Hotel Systems",
   hotel_ai: "Hotel AI",
-  training: "Hotel Training",
-  hotel_marketing: "Hotel Marketing",
-  solutions: "Hotel Solutions",
-  users: "Users",
+  training: "Training",
+  hotel_marketing: "Marketing",
+  solutions: "Solutions",
+  users: "ผู้ใช้",
   cms: "CMS",
 };
 
@@ -338,28 +337,36 @@ const contextByWorkspace: Record<Exclude<Workspace, "home">, ContextLink[]> = {
 
 const NAV_LABEL: Record<NavKey, string> = {
   home: "หน้าหลัก",
-  leads: "Lead Management",
-  partners: "Partner Management",
-  reservations: "Reservation Operations",
-  b2b: "B2B Sales Operations",
-  ads: "Google Ads Operations",
-  meta: "Meta Ads Operations",
-  seo: "Local Search Operations",
-  website: "Website Operations",
-  conversion: "Direct Booking Operations",
-  management: "Hotel Management Operations",
-  systems: "Hotel Systems Operations",
-  hotel_ai: "Hotel AI & Automation Workflow",
-  training: "Hotel Training Operations",
-  hotel_marketing: "Hotel Marketing Editorial Operations",
-  solutions: "Hotel Solutions",
-  users: "Users Management",
-  cms: "ภาพรวม CMS",
+  leads: SUBNAV_MODULE_LABEL.leads,
+  partners: SUBNAV_MODULE_LABEL.partners,
+  reservations: SUBNAV_MODULE_LABEL.reservations,
+  b2b: SUBNAV_MODULE_LABEL.b2b,
+  ads: SUBNAV_MODULE_LABEL.ads,
+  meta: SUBNAV_MODULE_LABEL.meta,
+  seo: SUBNAV_MODULE_LABEL.seo,
+  website: SUBNAV_MODULE_LABEL.website,
+  conversion: SUBNAV_MODULE_LABEL.conversion,
+  management: SUBNAV_MODULE_LABEL.management,
+  systems: SUBNAV_MODULE_LABEL.systems,
+  hotel_ai: SUBNAV_MODULE_LABEL.hotel_ai,
+  training: SUBNAV_MODULE_LABEL.training,
+  hotel_marketing: SUBNAV_MODULE_LABEL.hotel_marketing,
+  solutions: SUBNAV_MODULE_LABEL.solutions,
+  users: SUBNAV_MODULE_LABEL.users,
+  cms: SUBNAV_MODULE_LABEL.cms,
   settings: "ตั้งค่า",
 };
 
 /** Sidebar groups — only existing routes/modules; no invented menu items. */
 type NavSectionId = "sales" | "hotel" | "marketing" | "content" | "system";
+
+const SECTION_SHORT: Record<NavSectionId, string> = {
+  sales: "ขาย",
+  hotel: "โรงแรม",
+  marketing: "การตลาด",
+  content: "คอนเทนต์",
+  system: "ระบบ",
+};
 
 const NAV_SECTIONS: { id: NavSectionId; label: string; items: NavKey[] }[] = [
   { id: "sales", label: "การขายและลูกค้า", items: ["leads", "partners", "b2b"] },
@@ -567,6 +574,41 @@ function IconAi() {
   );
 }
 
+function IconBooking() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 4.5h10A1.5 1.5 0 0 1 18.5 6v13.2L12 16.2l-6.5 3V6A1.5 1.5 0 0 1 7 4.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9.2 10.2 11 12l3.8-3.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconTraining() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 9.5 12 5.5l7.5 4-7.5 4-7.5-4Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M7.5 11.2v4.3c0 .8 2 2.5 4.5 2.5s4.5-1.7 4.5-2.5v-4.3M19.5 9.8v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconMegaphone() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 14.5v-5l12-3.5v12l-12-3.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9.5 14.8V18a1.5 1.5 0 0 0 1.7 1.5c.9-.1 1.8-.8 2.3-1.7M16.5 8.2v7.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconSolutions() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M9.5 4.5h5v3.2l2.2 2.1H19.5v5h-2.8l-2.2 2.2v2.7h-5v-2.7L7.3 14.8H4.5v-5h2.8L9.5 7.7V4.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 const NAV_ICON: Record<NavKey, () => ReactNode> = {
   home: IconHome,
   leads: IconLeads,
@@ -577,28 +619,74 @@ const NAV_ICON: Record<NavKey, () => ReactNode> = {
   meta: IconMeta,
   seo: IconSeo,
   website: IconWebsite,
-  conversion: IconHotel,
+  conversion: IconBooking,
   management: IconHotel,
   systems: IconSystems,
   hotel_ai: IconAi,
-  training: IconLeads,
-  hotel_marketing: IconCms,
-  solutions: IconCms,
+  training: IconTraining,
+  hotel_marketing: IconMegaphone,
+  solutions: IconSolutions,
   users: IconUsers,
   cms: IconCms,
   settings: IconSettings,
 };
 
-/** Quick links for mobile/tablet bottom bar — filtered by permissions, max 4 + More. */
+/** Fallback order for mobile/tablet bottom bar — filtered by permissions, max 4 + More. */
 const BOTTOM_NAV_PRIORITY: NavKey[] = [
   "home",
   "leads",
   "partners",
   "reservations",
   "cms",
+  "ads",
+  "meta",
+  "seo",
   "users",
   "b2b",
+  "conversion",
+  "systems",
 ];
+
+const BOTTOM_RECENTS_KEY = "crm-bottom-nav-recents";
+
+function readBottomRecents(): NavKey[] {
+  try {
+    const raw = window.localStorage.getItem(BOTTOM_RECENTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is NavKey => typeof item === "string" && item in NAV_LABEL);
+  } catch {
+    return [];
+  }
+}
+
+function pushBottomRecent(key: NavKey) {
+  if (key === "home" || key === "settings") return;
+  try {
+    const next = [key, ...readBottomRecents().filter((item) => item !== key)].slice(0, 8);
+    window.localStorage.setItem(BOTTOM_RECENTS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+}
+
+function pickBottomNavKeys(allowedSet: Set<NavKey>, current: NavKey, recents: NavKey[]): NavKey[] {
+  const slots: NavKey[] = [];
+  const tryAdd = (key: NavKey) => {
+    if (slots.length >= 4) return;
+    if (!allowedSet.has(key)) return;
+    if (slots.includes(key)) return;
+    slots.push(key);
+  };
+
+  tryAdd("home");
+  if (current !== "home" && current !== "settings") tryAdd(current);
+  for (const key of recents) tryAdd(key);
+  for (const key of BOTTOM_NAV_PRIORITY) tryAdd(key);
+  for (const key of allowedSet) tryAdd(key);
+  return slots;
+}
 
 const BOTTOM_NAV_SHORT: Record<NavKey, string> = {
   home: "หน้าหลัก",
@@ -740,11 +828,11 @@ export function CrmShell({
       ? null
       : sectionIdForNavKey(workspace);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
   const [sectionOpen, setSectionOpen] = useState<Partial<Record<NavSectionId, boolean>>>({});
   const [sectionsReady, setSectionsReady] = useState(false);
   const [railExpanded, setRailExpanded] = useState(true);
   const [railReady, setRailReady] = useState(false);
+  const [bottomRecents, setBottomRecents] = useState<NavKey[]>([]);
   const drawerId = useId();
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -757,38 +845,26 @@ export function CrmShell({
   const newPartnerOpen = searchParams.get("newPartner") === "1";
   const newPartnerError = searchParams.get("error") || undefined;
 
-  const commandItems = useMemo<CommandPaletteItem[]>(() => {
-    const home: CommandPaletteItem = {
-      id: "home",
-      label: "หน้าหลัก",
-      blurb: "แดชบอร์ดภาพรวม",
-      href: "/dashboard",
-      code: "HOME",
-    };
-    const mods = allowed.map((module) => ({
-      id: module,
-      label: MODULE_LABEL[module],
-      blurb: NAV_LABEL[module] || MODULE_LABEL[module],
-      href: MODULE_PATH[module],
-      code: module.toUpperCase().replace("_", " "),
-    }));
-    const extras: CommandPaletteItem[] = [
-      { id: "settings", label: "ตั้งค่า", blurb: "การตั้งค่าระบบ", href: "/dashboard/settings", code: "SETTINGS" },
-      { id: "profile", label: "โปรไฟล์", blurb: "ข้อมูลบัญชีผู้ใช้", href: "/dashboard/profile", code: "PROFILE" },
-    ];
-    return [home, ...mods, ...extras];
-  }, [allowed]);
-
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem("crm-rail-expanded");
       if (stored === "0") setRailExpanded(false);
       if (stored === "1") setRailExpanded(true);
+      setBottomRecents(readBottomRecents());
     } catch {
       // ignore
     }
     setRailReady(true);
   }, []);
+
+  useEffect(() => {
+    if (workspace === "home") return;
+    if (!allowedSet.has(workspace)) return;
+    pushBottomRecent(workspace);
+    setBottomRecents(readBottomRecents());
+    // Only re-record when the active module changes, not when the allow-list identity changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [workspace, pathname]);
 
   useEffect(() => {
     if (!railReady) return;
@@ -831,21 +907,7 @@ export function CrmShell({
 
   useEffect(() => {
     setDrawerOpen(false);
-    setCommandOpen(false);
   }, [pathname, search]);
-
-  useEffect(() => {
-    function onKey(event: globalThis.KeyboardEvent) {
-      const meta = event.metaKey || event.ctrlKey;
-      if (meta && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setCommandOpen((value) => !value);
-        setDrawerOpen(false);
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -923,7 +985,10 @@ export function CrmShell({
                 title={section.label}
                 onClick={() => toggleSection(section.id, containsCurrent)}
               >
-                <span className="crm-rail-section-label">{section.label}</span>
+                <span className="crm-rail-section-label">
+                  <span className="crm-rail-section-label-full">{section.label}</span>
+                  <span className="crm-rail-section-label-short">{SECTION_SHORT[section.id]}</span>
+                </span>
                 <span className={`crm-rail-section-chevron${open ? " is-open" : ""}`} aria-hidden="true">
                   <IconChevron />
                 </span>
@@ -931,12 +996,24 @@ export function CrmShell({
               <div
                 id={panelId}
                 className={`crm-rail-section-panel${open ? " is-open" : ""}`}
-                hidden={!open && expandedChrome}
+                hidden={!open}
                 role="group"
                 aria-label={section.label}
               >
                 {visibleItems.map((item) => {
                   if (item === "cms") {
+                    if (!expandedChrome) {
+                      return (
+                        <RailLink
+                          key="cms"
+                          href={navHref("cms")}
+                          navKey="cms"
+                          current={isCmsPath(pathname)}
+                          nested
+                          onNavigate={onNavigate}
+                        />
+                      );
+                    }
                     return (
                       <div key="cms" className={`crm-rail-cms-block${isCmsPath(pathname) ? " is-current" : ""}`}>
                         {cmsRailLinks().map((link) => {
@@ -1130,16 +1207,6 @@ export function CrmShell({
               <span className="crm-menu-toggle-label">เมนูระบบ</span>
             </button>
           </div>
-          <button
-            type="button"
-            className="crm-app-search"
-            title="ค้นหาเมนูหรือคำสั่ง"
-            aria-label="ค้นหาข้อมูล เมนู หรือคำสั่ง"
-            onClick={() => setCommandOpen(true)}
-          >
-            <span aria-hidden="true">⌕</span>
-            <span className="crm-app-search-placeholder">ค้นหาข้อมูล เมนู หรือคำสั่ง…</span>
-          </button>
           <div className="crm-app-top-right">
             <CrmThemeToggle className="crm-top-theme" />
             <ProfileMenu
@@ -1173,9 +1240,11 @@ export function CrmShell({
       </div>
 
       <nav className="crm-bottom-nav" aria-label="เมนูนำทางล่าง">
-        {BOTTOM_NAV_PRIORITY.filter((key) => allowedSet.has(key))
-          .slice(0, 4)
-          .map((key) => {
+        {pickBottomNavKeys(
+          allowedSet,
+          workspace === "home" ? "home" : workspace,
+          bottomRecents,
+        ).map((key) => {
             const Icon = NAV_ICON[key];
             const current = isNavKeyCurrent(key, workspace, pathname);
             return (
@@ -1207,7 +1276,6 @@ export function CrmShell({
         </button>
       </nav>
 
-      <CrmCommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} items={commandItems} />
       <CrmSmoothScroll />
     </div>
   );

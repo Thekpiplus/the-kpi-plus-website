@@ -1742,6 +1742,10 @@ html[data-crm-theme="dark"] .crm-shell .crm-auth-logo,
   overflow-wrap: anywhere;
 }
 
+.crm-rail-section-label-short {
+  display: none;
+}
+
 .crm-rail-section-chevron {
   display: grid;
   place-items: center;
@@ -2076,16 +2080,62 @@ html[data-crm-theme="dark"] .crm-shell .crm-auth-logo,
   text-decoration: none;
 }
 
+/* Collapsed rail keeps accordion grouping — compact section chips, no icon dump */
 .crm-rail:not(.is-expanded) .crm-rail-section-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: 2.85rem;
+  min-height: 1.85rem;
+  margin: 0.45rem auto 0.2rem;
+  padding: 0.28rem 0.2rem;
+  border-left-width: 0;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--crm-rail-muted);
+}
+
+.crm-rail:not(.is-expanded) .crm-rail-section-toggle.is-current {
+  background: rgba(162, 220, 37, 0.14);
+  color: #f4f7ff;
+}
+
+.crm-rail:not(.is-expanded) .crm-rail-section-label {
+  display: grid;
+  justify-items: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.crm-rail:not(.is-expanded) .crm-rail-section-label-full {
+  display: none;
+}
+
+.crm-rail:not(.is-expanded) .crm-rail-section-label-short {
+  display: block;
+}
+
+.crm-rail:not(.is-expanded) .crm-rail-section-chevron {
   display: none;
 }
 
 .crm-rail:not(.is-expanded) .crm-rail-section-panel {
-  display: grid !important;
+  display: grid;
+  gap: 0.3rem;
 }
 
 .crm-rail:not(.is-expanded) .crm-rail-section-panel[hidden] {
-  display: grid !important;
+  display: none !important;
+}
+
+.crm-rail:not(.is-expanded) .crm-rail-group + .crm-rail-group {
+  margin-top: 0.15rem;
+  padding-top: 0.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 /* Expanded rail */
@@ -2127,6 +2177,14 @@ html[data-crm-theme="dark"] .crm-shell .crm-auth-logo,
 .crm-rail.is-expanded .crm-rail-support,
 .crm-rail.is-expanded .crm-rail-workspace {
   display: grid;
+}
+
+.crm-rail.is-expanded .crm-rail-section-label-full {
+  display: inline;
+}
+
+.crm-rail.is-expanded .crm-rail-section-label-short {
+  display: none;
 }
 
 .crm-rail.is-expanded .crm-rail-logout-btn {

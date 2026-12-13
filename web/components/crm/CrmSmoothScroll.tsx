@@ -29,7 +29,7 @@ export function CrmSmoothScroll() {
     });
 
     const nestedSelector =
-      ".crm-rail-nav, .crm-drawer-nav, .crm-drawer-panel, .crm-modal-body, [class*='-table-wrap'], .crm-pipe-board, .crm-command-list";
+      ".crm-rail-nav, .crm-drawer-nav, .crm-drawer-panel, .crm-modal-body, [class*='-table-wrap'], .crm-pipe-board";
 
     let markRaf = 0;
     const markNested = () => {
