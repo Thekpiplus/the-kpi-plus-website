@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@/components/Analytics";
 import { ConsentDefaults } from "@/components/ConsentDefaults";
 import { GoogleTagManager } from "@/components/GoogleTagManager";
+import { WEBMCP_REGISTER_SCRIPT } from "@/lib/agents/webmcp-script";
 import { getGtmContainerId } from "@/lib/tracking";
 import "./globals.css";
 
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
   alternates: {
     types: {
       "application/rss+xml": "https://thekpiplus.com/insights/rss.xml",
+      "text/markdown": "https://thekpiplus.com/",
+      "text/plain": "https://thekpiplus.com/llms.txt",
     },
   },
 };
@@ -56,6 +59,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
+        <link rel="describedby" href="/llms.txt" />
+        <script dangerouslySetInnerHTML={{ __html: WEBMCP_REGISTER_SCRIPT }} />
       </head>
       <body>
         <GoogleTagManager id={gtmId} />

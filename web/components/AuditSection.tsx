@@ -201,13 +201,20 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
               <ContactLinks locale={locale} />
             </div>
           ) : (
-            <form className="kpi-audit-form" onSubmit={onSubmit} noValidate>
+            <form
+              className="kpi-audit-form"
+              onSubmit={onSubmit}
+              noValidate
+              toolname="request_hotel_performance_audit"
+              tooldescription="Send a hotel performance audit request to The KPI Plus. A person should review the details before submit."
+            >
               <p className="kpi-audit-group">{t.groupHotel}</p>
               <div className="kpi-audit-row">
                 <Field label={t.name} error={errors.name} htmlFor={`${formId}-name`} requiredMark>
                   <input
                     id={`${formId}-name`}
                     name="name"
+                    toolparamdescription="Contact person name"
                     autoComplete="name"
                     className="kpi-field"
                     value={state.name}
@@ -222,6 +229,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                   <select
                     id={`${formId}-role`}
                     name="role"
+                    toolparamdescription="Role at the hotel"
                     className="kpi-field"
                     value={state.role}
                     aria-required="true"
@@ -246,6 +254,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                   <input
                     id={`${formId}-hotel`}
                     name="hotel"
+                    toolparamdescription="Hotel or business name"
                     className="kpi-field"
                     value={state.hotel}
                     aria-required="true"
@@ -259,6 +268,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                   <input
                     id={`${formId}-rooms`}
                     name="rooms"
+                    toolparamdescription="Approximate number of rooms"
                     inputMode="numeric"
                     className="kpi-field"
                     value={state.rooms}
@@ -270,6 +280,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                 <input
                   id={`${formId}-province`}
                   name="province"
+                  toolparamdescription="Province where the hotel is located"
                   className="kpi-field"
                   value={state.province}
                   aria-required="true"
@@ -321,6 +332,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                 <textarea
                   id={`${formId}-details`}
                   name="details"
+                  toolparamdescription="What the hotel wants help with"
                   className="kpi-field"
                   placeholder={t.detailsPlaceholder}
                   value={state.details}
@@ -337,6 +349,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                   <input
                     id={`${formId}-phone`}
                     name="phone"
+                    toolparamdescription="Phone number"
                     type="tel"
                     autoComplete="tel"
                     className="kpi-field"
@@ -351,6 +364,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                   <input
                     id={`${formId}-line`}
                     name="lineId"
+                    toolparamdescription="LINE ID"
                     className="kpi-field"
                     value={state.lineId}
                     aria-invalid={Boolean(errors.contact)}
@@ -364,6 +378,7 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
                 <input
                   id={`${formId}-email`}
                   name="email"
+                  toolparamdescription="Email address"
                   type="email"
                   autoComplete="email"
                   className="kpi-field"
