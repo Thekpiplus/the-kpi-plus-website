@@ -77,6 +77,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
   return (
     <form
       className="kpi-card grid gap-4 p-6 sm:p-8"
+      toolname="send_contact_enquiry"
+      tooldescription="Send a contact enquiry to The KPI Plus about hotel revenue, marketing, or operations."
       onSubmit={async (event) => {
         event.preventDefault();
         setError(false);

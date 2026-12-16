@@ -42,8 +42,14 @@ const nextConfig: NextConfig = {
       key: "Cache-Control",
       value: "public, max-age=31536000, immutable",
     };
+    const homepageLink = {
+      key: "Link",
+      value:
+        '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json", </>; rel="alternate"; type="text/markdown"',
+    };
     return [
-      { source: "/:path*", headers: security },
+      { source: "/:path*", headers: [...security, { key: "Vary", value: "Accept" }] },
+      { source: "/", headers: [homepageLink] },
       { source: "/media/:path*", headers: [immutableYear] },
       { source: "/brand/:path*", headers: [immutableYear] },
       { source: "/fonts/:path*", headers: [immutableYear] },
