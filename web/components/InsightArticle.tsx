@@ -917,21 +917,17 @@ export function InsightArticle({
               {services.length ? (
                 <aside className="kpi-article-services">
                   <h2>{t.services}</h2>
-                  <ul className={services.some((item) => item.why) ? "kpi-article-service-cards" : undefined}>
+                  <ul className="kpi-article-service-cards">
                     {services.map((item) => (
-                      <li key={item.href} className={item.why ? "kpi-article-service-card" : undefined}>
-                        {item.why ? (
-                          <Link href={item.href} className="kpi-article-service-card-link">
-                            <span className="kpi-article-service-card-label">{item.label}</span>
-                            <span className="kpi-article-service-card-why">{item.why}</span>
-                            <span className="kpi-article-service-card-cta">
-                              {locale === "th" ? "ดูบริการ" : "View service"}
-                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            </span>
-                          </Link>
-                        ) : (
-                          <Link href={item.href}>{item.label}</Link>
-                        )}
+                      <li key={item.href} className="kpi-article-service-card">
+                        <Link href={item.href} className="kpi-article-service-card-link">
+                          <span className="kpi-article-service-card-label">{item.label}</span>
+                          {item.why ? <span className="kpi-article-service-card-why">{item.why}</span> : null}
+                          <span className="kpi-article-service-card-cta">
+                            {locale === "th" ? "ดูบริการ" : "View service"}
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
