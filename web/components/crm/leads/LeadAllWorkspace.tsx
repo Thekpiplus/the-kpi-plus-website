@@ -44,6 +44,7 @@ import {
   IconExportExcel,
   IconExportPdf,
 } from "@/components/crm/leads/LeadExportIcons";
+import { LeadDueCalendar } from "@/components/crm/leads/LeadDueCalendar";
 import "./lead-all-a.css";
 
 function phoneHref(phone: string) {
@@ -655,16 +656,13 @@ export function LeadAllWorkspace({
   function renderDuePicker(lead: LeadAllRow) {
     const archived = Boolean(lead.archivedAt);
     return (
-      <label className="kpi-lead-all-due-pick">
-        <input
-          type="date"
-          value={leadDateInputValue(lead.nextActivityAt)}
-          disabled={pending || archived}
-          aria-label={`เลือกวันนัดถัดไปของ ${lead.contactName}`}
-          onClick={(event) => event.stopPropagation()}
-          onChange={(event) => scheduleNextContact(lead, event.target.value)}
-        />
-      </label>
+      <LeadDueCalendar
+        className="kpi-lead-all-due-pick"
+        value={leadDateInputValue(lead.nextActivityAt)}
+        disabled={pending || archived}
+        aria-label={`เลือกวันนัดถัดไปของ ${lead.contactName}`}
+        onChange={(dateValue) => scheduleNextContact(lead, dateValue)}
+      />
     );
   }
 
@@ -920,7 +918,11 @@ export function LeadAllWorkspace({
             </label>
             <label className="kpi-lead-all-field">
               นัดครั้งถัดไป
-              <input name="nextDate" type="date" disabled={archived || pending} />
+              <LeadDueCalendar
+                name="nextDate"
+                disabled={archived || pending}
+                aria-label={`เลือกวันนัดครั้งถัดไปของ ${lead.contactName}`}
+              />
             </label>
             <label className="kpi-lead-all-field">
               เวลา
