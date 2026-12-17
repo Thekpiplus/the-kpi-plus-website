@@ -7759,7 +7759,7 @@
   overflow: hidden;
   width: 100%;
   max-width: 22.5rem; /* ~360px */
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 9;
   background: #f4f4f4;
 }
 

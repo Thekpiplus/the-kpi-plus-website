@@ -58,8 +58,8 @@ export function InsightCover({
       status={media.status}
       displayWidth={media.displayWidth}
       displayHeight={media.displayHeight}
-      sourceWidth={useCompactCover ? (isRelated ? 1200 : 1200) : media.sourceWidth}
-      sourceHeight={useCompactCover ? (isRelated ? 800 : 675) : media.sourceHeight}
+      sourceWidth={useCompactCover ? 1600 : media.sourceWidth}
+      sourceHeight={useCompactCover ? 900 : media.sourceHeight}
       lazy={variant !== "featured"}
       priority={variant === "featured"}
       /* Featured article heroes fill the reading column (same width as H1 / takeaway / prose). */

@@ -7,7 +7,7 @@ export type InsightImageFit = "cover" | "contain";
 export type InsightImageStatus = "real" | "approved" | "sample" | "placeholder";
 export type InsightMediaVariant = "featured" | "card" | "related" | "guide";
 
-/** Preferred related/card cover path: /public/images/insights/covers/{slug}.webp (1200×800, display ~360×240, 3:2). */
+/** Preferred related/card cover path: /public/images/insights/covers/{slug}.webp (1600×900, display ~360×203, 16:9). */
 export function insightCoverFilePath(slug: string) {
   return `/images/insights/covers/${slug}.webp`;
 }
@@ -352,7 +352,7 @@ export function displaySizeForVariant(slot: InsightMediaSlot, variant: InsightMe
     /* Match --kpi-article-measure (46rem / 736px) so hero aligns with H1 / takeaway / prose */
     return { width: 736, height: 414 };
   }
-  if (variant === "related") return { width: 360, height: 240 };
+  if (variant === "related") return { width: 360, height: 203 };
   if (variant === "guide") return { width: slot.displayWidth, height: slot.displayHeight };
   return { width: 380, height: 214 };
 }
@@ -382,8 +382,8 @@ export function resolveInsightMedia(
     status,
     displayWidth: display.width,
     displayHeight: display.height,
-    sourceWidth: useRelatedCoverMetrics ? 1200 : slot.sourceWidth,
-    sourceHeight: useRelatedCoverMetrics ? 800 : slot.sourceHeight,
+    sourceWidth: useRelatedCoverMetrics ? 1600 : slot.sourceWidth,
+    sourceHeight: useRelatedCoverMetrics ? 900 : slot.sourceHeight,
     hasAsset,
     hasExplicitCover,
     showSampleLabel: hasExplicitCover
