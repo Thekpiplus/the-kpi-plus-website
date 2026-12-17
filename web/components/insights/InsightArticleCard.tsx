@@ -2,12 +2,12 @@ import Link from "next/link";
 import { ArrowUpRight } from "@/components/Icons";
 import { InsightArticleMeta } from "@/components/insights/InsightArticleMeta";
 import { InsightCover } from "@/components/insights/InsightCover";
-import { insightExcerpt, insightsIndexCopy, type InsightPost } from "@/lib/insights";
+import { insightCategory, insightExcerpt, insightTitle, insightsIndexCopy, type InsightPost } from "@/lib/insights";
 import { existingHref, type Locale } from "@/lib/seo";
 
 export function InsightArticleCard({ post, locale }: { post: InsightPost; locale: Locale }) {
   const t = insightsIndexCopy[locale];
-  const category = post.category[locale];
+  const category = insightCategory(post, locale);
   const latinCategory = !/[\u0E00-\u0E7F]/.test(category);
   const titleId = `insight-card-title-${post.slug}`;
 
@@ -22,7 +22,7 @@ export function InsightArticleCard({ post, locale }: { post: InsightPost; locale
         <div className="kpi-insight-card-body">
           <p className={`kpi-insight-category${latinCategory ? " kpi-latin" : ""}`}>{category}</p>
           <h3 id={titleId} className="kpi-insight-card-title">
-            {post.title[locale]}
+            {insightTitle(post, locale)}
           </h3>
           <p className="kpi-insight-summary">{insightExcerpt(post, locale)}</p>
           <InsightArticleMeta post={post} locale={locale} />

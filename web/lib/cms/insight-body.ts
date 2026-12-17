@@ -81,11 +81,7 @@ async function restoreTruncatedInsightBodiesOnce() {
     if (!cmsInsightBodyLooksBroken(String(row.body ?? ""), markdownBlocks)) continue;
     const nextBody = restoredInsightBodyFromMarkdown(slug);
     if (!nextBody || nextBody.length < 200) continue;
-    await db.$executeRawUnsafe(
-      "UPDATE `CmsDocument` SET `body` = ?, `updatedAt` = CURRENT_TIMESTAMP(3) WHERE `id` = ?",
-      nextBody,
-      row.id,
-    );
+    await db.$executeRawUnsafe("UPDATE `CmsDocument` SET `body` = ? WHERE `id` = ?", nextBody, row.id);
     restored += 1;
   }
   return restored;

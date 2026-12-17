@@ -1333,13 +1333,40 @@ export type InsightTopicId = (typeof INSIGHT_TOPIC_IDS)[number];
 export type InsightTopicFilterId = Exclude<InsightTopicId, "all">;
 
 /** Editorial nav labels. Matching still uses existing InsightPost.category values. */
-export const INSIGHT_TOPIC_LABELS: Record<InsightTopicFilterId, string> = {
-  revenue: "Revenue Management",
-  marketing: "Hotel Marketing",
-  booking: "OTA / Direct Booking",
-  seo: "SEO / SEM",
-  tech: "Technology & AI",
+export const INSIGHT_TOPIC_LABELS: Record<Locale, Record<InsightTopicFilterId, string>> = {
+  th: {
+    revenue: "การบริหารรายได้",
+    marketing: "การตลาดโรงแรม",
+    booking: "OTA / การจองตรง",
+    seo: "SEO / SEM",
+    tech: "เทคโนโลยีและ AI",
+  },
+  en: {
+    revenue: "Revenue Management",
+    marketing: "Hotel Marketing",
+    booking: "OTA / Direct Booking",
+    seo: "SEO / SEM",
+    tech: "Technology & AI",
+  },
+  ru: {
+    revenue: "Управление доходом",
+    marketing: "Маркетинг отеля",
+    booking: "OTA / Direct Booking",
+    seo: "SEO / SEM",
+    tech: "Технологии и ИИ",
+  },
+  zh: {
+    revenue: "收益管理",
+    marketing: "飯店行銷",
+    booking: "OTA / Direct Booking",
+    seo: "SEO / SEM",
+    tech: "酒店科技與 AI",
+  },
 };
+
+export function insightTopicLabel(topic: InsightTopicFilterId, locale: Locale) {
+  return INSIGHT_TOPIC_LABELS[locale][topic];
+}
 
 const TOPIC_FROM_TH_CATEGORY: Record<string, InsightTopicFilterId> = {
   การบริหารรายได้: "revenue",
@@ -1398,7 +1425,7 @@ export function postsForInsightTopic(posts: InsightPost[], topic: InsightTopicId
 export const INSIGHT_SORT_IDS = ["relevant", "latest"] as const;
 export type InsightSortId = (typeof INSIGHT_SORT_IDS)[number];
 
-export const INSIGHT_PAGE_SIZE = 8;
+export const INSIGHT_PAGE_SIZE = 24;
 export const INSIGHT_SEARCH_MIN = 8;
 
 export type InsightIndexQuery = {
@@ -1464,7 +1491,15 @@ export function insightCardImage(post: InsightPost) {
 }
 
 export function insightExcerpt(post: InsightPost, locale: Locale) {
-  return post.excerpt[locale] || post.excerpt.th;
+  return post.excerpt[locale] || post.excerpt.en || post.excerpt.th;
+}
+
+export function insightTitle(post: InsightPost, locale: Locale) {
+  return post.title[locale] || post.title.en || post.title.th;
+}
+
+export function insightCategory(post: InsightPost, locale: Locale) {
+  return post.category[locale] || post.category.en || post.category.th;
 }
 
 export function insightUpdatedAt(post: InsightPost) {
@@ -1506,7 +1541,7 @@ export const insightsIndexCopy = {
     sortRelevant: "เกี่ยวข้อง",
     sortLatest: "ล่าสุด",
     searchLabel: "ค้นหาบทความ",
-    searchPlaceholder: "ค้นหาจากชื่อบทความ",
+    searchPlaceholder: "ค้นหาบทความ",
     searchSubmit: "ค้นหา",
     emptyTopic: "ยังไม่พบบทความในหมวดนี้",
     emptySearch: "ยังไม่พบบทความที่ตรงกับการค้นหา",
@@ -1824,10 +1859,10 @@ export function relatedInsights(hrefOrPost: string | InsightPost, limit = 3) {
     const bySlug = new Map(pool.map((post) => [post.slug, post]));
     const picked = ids
       .map((id) => byId.get(id) ?? bySlug.get(id))
-      .filter((post): post is InsightPost => post != null && post.id !== current.id);
+      .filter((post): post is InsightPost => post != null && post.slug !== current.slug && post.id !== current.id);
     return picked.slice(0, limit);
   }
-  const others = pool.filter((post) => post.id !== current.id);
+  const others = pool.filter((post) => post.slug !== current.slug && post.id !== current.id);
   const same = others.filter((post) => post.category.th === current.category.th);
   const rest = others.filter((post) => post.category.th !== current.category.th);
   return [...same, ...rest].slice(0, limit);
@@ -1883,8 +1918,9 @@ export function insightBody(blocks: HandoffBlock[]) {
     if (block.type === "h2" && BODY_STOP.has(block.text)) break;
     if ((block.type === "p" || block.type === "h3") && isMetaText(block.text)) continue;
     if (block.type === "p") {
-      if (seenParagraphs.has(block.text)) continue;
-      seenParagraphs.add(block.text);
+      const paragraph = block.text.trim();
+      if (seenParagraphs.has(paragraph)) continue;
+      seenParagraphs.add(paragraph);
     }
     if (block.type === "link" && (isMetaText(block.text) || block.text === "ขอรับการวิเคราะห์โรงแรม")) continue;
     if (block.type === "image" && !seenH2) continue;

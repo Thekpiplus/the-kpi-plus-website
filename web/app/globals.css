@@ -12733,6 +12733,24 @@ body.kpi-mobile-nav-open .kpi-shell {
   outline-offset: 2px;
 }
 
+@media (max-width: 47.99rem) {
+  .kpi-insight-topics-scroller {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0.15rem;
+  }
+
+  .kpi-insight-search {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100%;
+  }
+
+  .kpi-insight-search input[type="search"] {
+    min-width: 0;
+  }
+}
+
 
 
 

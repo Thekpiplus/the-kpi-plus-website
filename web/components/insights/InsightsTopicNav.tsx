@@ -2,8 +2,8 @@ import Link from "next/link";
 import { InsightsIndexSearch } from "@/components/insights/InsightsIndexSearch";
 import {
   INSIGHT_TOPIC_IDS,
-  INSIGHT_TOPIC_LABELS,
   insightIndexHref,
+  insightTopicLabel,
   insightsIndexCopy,
   type InsightSortId,
   type InsightTopicId,
@@ -66,8 +66,8 @@ export function InsightsTopicNav({
 
             const href = insightIndexHref(insightsHref, { ...query, topic: item.id, page: 1 });
             const active = activeTopic === item.id;
-            const label = item.id === "all" ? t.allTopics : INSIGHT_TOPIC_LABELS[item.id];
-            const latin = item.id !== "all" || !isTh;
+            const label = item.id === "all" ? t.allTopics : insightTopicLabel(item.id, locale);
+            const latin = !isTh || item.id === "seo" || !/[\u0E00-\u0E7F]/.test(label);
             return (
               <li key={`topic-${item.id}`}>
                 <Link

@@ -31,18 +31,34 @@ export function unwrapCmsBody(raw: string): string {
   return current;
 }
 
+function dedupeConsecutiveParagraphs(blocks: HandoffBlock[]) {
+  const out: HandoffBlock[] = [];
+  for (const block of blocks) {
+    const previous = out[out.length - 1];
+    if (
+      block.type === "p" &&
+      previous?.type === "p" &&
+      previous.text.trim() === block.text.trim()
+    ) {
+      continue;
+    }
+    out.push(block);
+  }
+  return out;
+}
+
 export function parseCmsBody(raw: string): HandoffBlock[] {
   const trimmed = unwrapCmsBody(raw);
   if (!trimmed) return [];
   if (trimmed.startsWith("[")) {
     try {
       const parsed = JSON.parse(trimmed) as unknown;
-      if (isBlockArray(parsed)) return parsed;
+      if (isBlockArray(parsed)) return dedupeConsecutiveParagraphs(parsed);
     } catch {
       // Fall through to markdown.
     }
   }
-  return parseMain(raw);
+  return dedupeConsecutiveParagraphs(parseMain(raw));
 }
 
 export function blocksToMarkdown(blocks: HandoffBlock[]) {

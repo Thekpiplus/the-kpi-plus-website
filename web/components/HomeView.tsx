@@ -4,7 +4,7 @@ import { ArrowUpRight } from "@/components/Icons";
 import { AuditSectionHost } from "@/components/AuditSection";
 import { SiteShell } from "@/components/SiteShell";
 import { getStoredInsightOrder, resolveInsightOrder, sortByInsightOrder } from "@/lib/cms/insight-order";
-import { cmsInsightPosts } from "@/lib/cms/public";
+import { cmsInsightPosts, mergeCmsInsightPost } from "@/lib/cms/public";
 import { hiddenInsightSlugs } from "@/lib/cms/queries";
 import { insightPosts, insightsIndexCopy, isPublishedInsight } from "@/lib/insights";
 import { homeCopy } from "@/lib/localized-ui";
@@ -231,7 +231,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
   const hidden = new Set(await hiddenInsightSlugs());
   const extraPosts = await cmsInsightPosts().catch(() => []);
   const bySlug = new Map(insightPosts.map((post) => [post.slug, post]));
-  for (const post of extraPosts) bySlug.set(post.slug, post);
+  for (const post of extraPosts) bySlug.set(post.slug, mergeCmsInsightPost(post, bySlug.get(post.slug)));
   const visible = [...bySlug.values()].filter(
     (post) => isPublishedInsight(post) && existingHref(post.href, locale) && !hidden.has(post.slug),
   );

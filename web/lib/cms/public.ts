@@ -1,45 +1,212 @@
-import { insightPosts, isPublishedInsight, type InsightPost } from "@/lib/insights";
+import { loadHandoff, type HandoffBlock } from "@/lib/handoff";
+import {
+  estimateInsightReadingMinutes,
+  insightBody,
+  insightBySlug,
+  insightPosts,
+  isPublishedInsight,
+  type InsightPost,
+} from "@/lib/insights";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { existingPublicSrc, parseInsightImageMeta } from "@/lib/insights-media";
 import { SITE, barePath, localeFromPath, type Locale } from "@/lib/seo";
-import { documentPath, estimateMinutes, parseCmsBody } from "./body";
+import { documentPath, parseCmsBody } from "./body";
+import {
+  hotelMarketingBlocksFromContent,
+  hotelMarketingContentIsRenderable,
+  hotelMarketingInsightPostFromContent,
+} from "./hotel-marketing-insight-public";
+import { isHotelMarketingCmsBody, parseHotelMarketingInsightBody } from "./hotel-marketing-insight";
+import { cmsInsightBodyLooksBroken } from "./insight-body";
 import { pageDocumentBySlug, publishedDocumentByPath, publishedDocuments } from "./queries";
 import type { CmsDocumentRow } from "./types";
 
-function localeCopy(value: string): Record<Locale, string> {
-  return { th: value, en: value, ru: value, zh: value };
+function publicFileExists(src: string) {
+  try {
+    return existsSync(join(process.cwd(), "public", src.replace(/^\//, "")));
+  } catch {
+    return false;
+  }
+}
+
+function dedicatedInsightCover(src: string | undefined | null) {
+  const next = usableInsightCover(src);
+  return next.startsWith("/images/blog/") ? next : "";
+}
+
+function usableInsightCover(src: string | undefined | null) {
+  const raw = src?.trim() ?? "";
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const next = raw.startsWith("/") ? raw : `/${raw}`;
+  if (publicFileExists(next)) return next;
+  const webp = next.replace(/\.jpe?g$/i, ".webp");
+  if (webp !== next && publicFileExists(webp)) return webp;
+  return existingPublicSrc(next, { allowReused: true }) && publicFileExists(next) ? next : "";
+}
+
+function markdownInsightBlocks(slug: string): HandoffBlock[] {
+  try {
+    return loadHandoff(`/insights/${slug}`);
+  } catch {
+    return [];
+  }
+}
+
+function localizedCopy(
+  thValue: string,
+  fallback: Record<Locale, string> | undefined,
+  cmsLocale: string,
+): Record<Locale, string> {
+  const th = thValue.trim() || fallback?.th || "";
+  const en = fallback?.en?.trim() || (cmsLocale === "en" ? thValue.trim() : "") || fallback?.en || "";
+  return {
+    th,
+    en,
+    ru: fallback?.ru?.trim() || en,
+    zh: fallback?.zh?.trim() || en,
+  };
+}
+
+function englishInsightBlocks(slug: string): HandoffBlock[] {
+  try {
+    return loadHandoff(`/en/insights/${slug}`);
+  } catch {
+    return [];
+  }
+}
+
+function articleReadingMinutes(blocks: HandoffBlock[], fallback = 1) {
+  return estimateInsightReadingMinutes(insightBody(blocks)) || fallback;
+}
+
+/** Same reading-time source as the public article page for this locale. */
+export function publicInsightReadingMinutes(
+  post: Pick<InsightPost, "slug" | "content" | "readingTimeMinutes">,
+  locale: Locale = "th",
+) {
+  if (locale !== "th") {
+    const english = englishInsightBlocks(post.slug);
+    if (english.length) return articleReadingMinutes(english, post.readingTimeMinutes || 1);
+  }
+  const markdown = markdownInsightBlocks(post.slug);
+  const body = post.content?.trim() ?? "";
+  if (body && isHotelMarketingCmsBody(body)) {
+    const content = parseHotelMarketingInsightBody(body);
+    if (content?.readingTimeMinutes) return content.readingTimeMinutes;
+    if (content) {
+      const blocks = hotelMarketingBlocksFromContent(content, "th");
+      if (hotelMarketingContentIsRenderable(content, blocks)) {
+        return articleReadingMinutes(blocks, post.readingTimeMinutes || 1);
+      }
+    }
+  } else if (body && !cmsInsightBodyLooksBroken(body, markdown)) {
+    return articleReadingMinutes(parseCmsBody(body), post.readingTimeMinutes || 1);
+  }
+  if (markdown.length) return articleReadingMinutes(markdown, post.readingTimeMinutes || 1);
+  return post.readingTimeMinutes || 1;
+}
+
+function listingReadingMinutes(doc: CmsDocumentRow, fallback?: InsightPost) {
+  return publicInsightReadingMinutes(
+    {
+      slug: doc.slug,
+      content: doc.body,
+      readingTimeMinutes: fallback?.readingTimeMinutes || 1,
+    },
+    "th",
+  );
+}
+
+export function mergeCmsInsightPost(cms: InsightPost, fallback?: InsightPost | null): InsightPost {
+  if (!fallback) return cms;
+  const cmsCover = dedicatedInsightCover(cms.coverImage) || (!fallback.coverImage?.startsWith("/images/blog/") ? usableInsightCover(cms.coverImage) : "");
+  return {
+    ...fallback,
+    ...cms,
+    id: fallback.id,
+    publishedAt: fallback.publishedAt,
+    updatedAt: fallback.updatedAt,
+    readingTimeMinutes: cms.readingTimeMinutes || fallback.readingTimeMinutes,
+    title: {
+      th: cms.title.th || fallback.title.th,
+      en: fallback.title.en || cms.title.en,
+      ru: fallback.title.ru || fallback.title.en || cms.title.ru,
+      zh: fallback.title.zh || fallback.title.en || cms.title.zh,
+    },
+    excerpt: {
+      th: cms.excerpt.th || fallback.excerpt.th,
+      en: fallback.excerpt.en || cms.excerpt.en,
+      ru: fallback.excerpt.ru || fallback.excerpt.en || cms.excerpt.ru,
+      zh: fallback.excerpt.zh || fallback.excerpt.en || cms.excerpt.zh,
+    },
+    category: {
+      th: cms.category.th || fallback.category.th,
+      en: fallback.category.en || cms.category.en,
+      ru: fallback.category.ru || fallback.category.en || cms.category.ru,
+      zh: fallback.category.zh || fallback.category.en || cms.category.zh,
+    },
+    coverImage: cmsCover || fallback.coverImage || "",
+    coverImageAlt: cmsCover ? cms.coverImageAlt?.trim() || fallback.coverImageAlt || "" : fallback.coverImageAlt || cms.coverImageAlt || "",
+    coverImageFit: cmsCover ? cms.coverImageFit ?? fallback.coverImageFit : fallback.coverImageFit,
+    coverImageStatus: cmsCover ? cms.coverImageStatus : fallback.coverImageStatus,
+    coverImagePosition: cms.coverImagePosition ?? fallback.coverImagePosition,
+    sampleVisual: cmsCover ? cms.sampleVisual : fallback.sampleVisual,
+  };
 }
 
 export function documentToInsight(doc: CmsDocumentRow): InsightPost {
+  const fallback = insightBySlug(doc.slug);
+  if (isHotelMarketingCmsBody(doc.body)) {
+    const content = parseHotelMarketingInsightBody(doc.body);
+    if (content) {
+      return mergeCmsInsightPost(
+        { ...hotelMarketingInsightPostFromContent(content, doc), content: doc.body },
+        fallback,
+      );
+    }
+  }
   const href = documentPath(doc);
-  const publishedAt = (doc.publishedAt ?? doc.createdAt).toISOString().slice(0, 10);
-  const updatedAt = doc.updatedAt.toISOString().slice(0, 10);
-  const title = localeCopy(doc.title);
-  const excerpt = localeCopy(doc.excerpt || doc.metaDescription || doc.title);
-  const category = localeCopy(doc.category || "บทความ");
-  const coverImage = doc.featuredImage?.trim() ?? "";
+  const cmsPublishedAt = (doc.publishedAt ?? doc.createdAt).toISOString().slice(0, 10);
+  const cmsUpdatedAt = doc.updatedAt.toISOString().slice(0, 10);
+  const publishedAt = fallback?.publishedAt || cmsPublishedAt;
+  const updatedAt = fallback?.updatedAt || (cmsUpdatedAt !== publishedAt ? cmsUpdatedAt : undefined);
+  const title = localizedCopy(doc.title, fallback?.title, doc.locale);
+  const excerpt = localizedCopy(doc.excerpt || doc.metaDescription || doc.title, fallback?.excerpt, doc.locale);
+  const category = localizedCopy(doc.category || fallback?.category.th || "บทความ", fallback?.category, doc.locale);
+  const cmsCover =
+    dedicatedInsightCover(doc.featuredImage) ||
+    (!fallback?.coverImage?.startsWith("/images/blog/") ? usableInsightCover(doc.featuredImage) : "");
+  const coverImage = cmsCover || fallback?.coverImage || "";
   const media = parseInsightImageMeta(doc.tags);
   // Explicit CMS cover should render as a real asset even if status was left on Placeholder.
-  const coverImageStatus =
-    coverImage && media.imageStatus === "placeholder" ? "real" : media.imageStatus;
+  const coverImageStatus = cmsCover
+    ? media.imageStatus === "placeholder"
+      ? "real"
+      : media.imageStatus
+    : fallback?.coverImageStatus ?? media.imageStatus;
   return {
-    id: doc.id || doc.slug,
+    id: fallback?.id || doc.slug || doc.id,
     slug: doc.slug,
     href,
     publishedAt,
-    updatedAt: updatedAt !== publishedAt ? updatedAt : undefined,
-    readingTimeMinutes: estimateMinutes(parseCmsBody(doc.body)),
+    updatedAt: updatedAt && updatedAt !== publishedAt ? updatedAt : undefined,
+    readingTimeMinutes: listingReadingMinutes(doc, fallback),
     coverImage,
-    coverImageAlt: doc.imageAlt || doc.title,
+    coverImageAlt: cmsCover ? doc.imageAlt || doc.title : fallback?.coverImageAlt || doc.imageAlt || doc.title,
     coverImageFit: media.imageFit,
     coverImageStatus,
-    authorName: doc.author?.trim() || undefined,
+    authorName: doc.author?.trim() || fallback?.authorName,
     authorRole: media.authorRole,
     reviewerName: media.reviewerName,
-    sources: media.sources,
-    relatedArticleIds: media.relatedArticleIds,
-    isFeatured: media.isFeatured,
+    sources: media.sources ?? fallback?.sources,
+    relatedArticleIds: media.relatedArticleIds ?? fallback?.relatedArticleIds,
+    isFeatured: media.isFeatured ?? fallback?.isFeatured,
     isPublished: isCmsPageLive(doc),
-    sampleVisual: !coverImage && (media.imageStatus === "sample" || media.imageStatus === "placeholder"),
+    sampleVisual: cmsCover
+      ? !coverImage && (media.imageStatus === "sample" || media.imageStatus === "placeholder")
+      : fallback?.sampleVisual ?? (!coverImage && (media.imageStatus === "sample" || media.imageStatus === "placeholder")),
     content: doc.body,
     category,
     title,
@@ -54,8 +221,9 @@ export async function cmsInsightPosts() {
 
 export async function allInsightPosts() {
   const extra = await cmsInsightPosts();
-  const seen = new Set(insightPosts.map((post) => post.slug));
-  return [...insightPosts, ...extra.filter((post) => !seen.has(post.slug))].filter(isPublishedInsight);
+  const bySlug = new Map(insightPosts.map((post) => [post.slug, post]));
+  for (const post of extra) bySlug.set(post.slug, mergeCmsInsightPost(post, bySlug.get(post.slug)));
+  return [...bySlug.values()].filter(isPublishedInsight);
 }
 
 export function isCmsPageLive(doc: CmsDocumentRow) {

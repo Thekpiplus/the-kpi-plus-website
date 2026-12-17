@@ -11,8 +11,10 @@ import {
   INSIGHT_PAGE_SIZE,
   INSIGHT_SEARCH_MIN,
   insightAuthor,
+  insightCategory,
   insightExcerpt,
   insightIndexHref,
+  insightTitle,
   insightPosts,
   insightsIndexCopy,
   isPublishedInsight,
@@ -25,6 +27,7 @@ import {
   sortInsightPosts,
   type InsightPost,
 } from "@/lib/insights";
+import { mergeCmsInsightPost, publicInsightReadingMinutes } from "@/lib/cms/public";
 import { getStoredInsightOrder, resolveInsightOrder, sortByInsightOrder } from "@/lib/cms/insight-order";
 import { hiddenInsightSlugs } from "@/lib/cms/queries";
 import { blogSchema } from "@/lib/schema";
@@ -78,24 +81,14 @@ export async function InsightsIndexView({
   const hidden = new Set(await hiddenInsightSlugs());
   const bySlug = new Map(insightPosts.map((post) => [post.slug, post]));
   for (const post of extraPosts) {
-    const previous = bySlug.get(post.slug);
-    bySlug.set(post.slug, {
-      ...previous,
-      ...post,
-      // Keep the static cover when CMS has no featured image yet.
-      coverImage: post.coverImage?.trim() || previous?.coverImage || "",
-      coverImageAlt: post.coverImageAlt?.trim() || previous?.coverImageAlt || "",
-      coverImageFit: post.coverImageFit ?? previous?.coverImageFit,
-      coverImageStatus: post.coverImage?.trim()
-        ? post.coverImageStatus
-        : previous?.coverImageStatus ?? post.coverImageStatus,
-      coverImagePosition: post.coverImagePosition ?? previous?.coverImagePosition,
-      sampleVisual: post.coverImage?.trim()
-        ? post.sampleVisual
-        : previous?.sampleVisual ?? post.sampleVisual,
-    });
+    bySlug.set(post.slug, mergeCmsInsightPost(post, bySlug.get(post.slug)));
   }
-  const visible = [...bySlug.values()].filter((post) => isPublishedInsight(post) && !hidden.has(post.slug));
+  const visible = [...bySlug.values()]
+    .filter((post) => isPublishedInsight(post) && !hidden.has(post.slug))
+    .map((post) => ({
+      ...post,
+      readingTimeMinutes: publicInsightReadingMinutes(post, locale),
+    }));
   const storedOrder = await getStoredInsightOrder();
   const editorial =
     storedOrder.length > 0
@@ -154,9 +147,9 @@ export async function InsightsIndexView({
               >
                 <InsightFeaturedVisual post={featured} locale={locale} />
                 <div className="kpi-insight-featured-body">
-                  <p className="kpi-insight-category">{featured.category[locale]}</p>
+                  <p className="kpi-insight-category">{insightCategory(featured, locale)}</p>
                   <h3 id="insight-featured-title" className="kpi-insight-featured-title">
-                    {featured.title[locale]}
+                    {insightTitle(featured, locale)}
                   </h3>
                   <p className="kpi-insight-summary kpi-insight-featured-summary">{insightExcerpt(featured, locale)}</p>
                   <FeaturedMeta post={featured} locale={locale} />

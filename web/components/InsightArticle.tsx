@@ -548,11 +548,9 @@ function ArticleBlocks({
           index = cursor;
           continue;
         }
-        if (cms) {
-          pendingVisual = cmsVisual(entry, `cms-start-${index}`);
-          index = cursor - 1;
-          continue;
-        }
+        if (cms) pendingVisual = cmsVisual(entry, `cms-start-${index}`);
+        index = cursor - 1;
+        continue;
       }
 
       if (isRole(block.text, "conclusion", isSummaryHeading)) {
