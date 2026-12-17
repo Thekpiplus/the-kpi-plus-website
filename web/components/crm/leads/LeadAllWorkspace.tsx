@@ -8,16 +8,20 @@ import {
   changeLeadStage,
   scheduleActivity,
   setLeadArchiveQuiet,
+  setLeadNextContact,
   updateLead,
   addNoteFromForm,
   deleteLeadFilterPreset,
   saveLeadFilterPreset,
 } from "@/lib/crm/actions";
 import {
+  bangkokDueIso,
   formatLeadDay,
   formatLeadDueLabel,
   formatLeadValue,
   formatLeadWhen,
+  leadDateInputValue,
+  leadTimeInputValue,
   LEAD_PRIORITY_LABEL,
   leadPriorityLabel,
   stageToneClass,
@@ -634,6 +638,34 @@ export function LeadAllWorkspace({
       await updateLead(formData);
       setEditingId(null);
     });
+  }
+
+  function scheduleNextContact(lead: LeadAllRow, dateValue: string) {
+    const dueAt = bangkokDueIso(dateValue, leadTimeInputValue(lead.nextActivityAt));
+    if (!dueAt || lead.archivedAt) return;
+    if (leadDateInputValue(lead.nextActivityAt) === dateValue) return;
+    const fd = new FormData();
+    fd.set("leadId", lead.id);
+    fd.set("dueAt", dueAt);
+    runAction(`ตั้งนัดถัดไป “${lead.contactName}” แล้ว`, async () => {
+      await setLeadNextContact(fd);
+    });
+  }
+
+  function renderDuePicker(lead: LeadAllRow) {
+    const archived = Boolean(lead.archivedAt);
+    return (
+      <label className="kpi-lead-all-due-pick">
+        <input
+          type="date"
+          value={leadDateInputValue(lead.nextActivityAt)}
+          disabled={pending || archived}
+          aria-label={`เลือกวันนัดถัดไปของ ${lead.contactName}`}
+          onClick={(event) => event.stopPropagation()}
+          onChange={(event) => scheduleNextContact(lead, event.target.value)}
+        />
+      </label>
+    );
   }
 
   function saveFollowUp(lead: LeadAllRow, formData: FormData) {
@@ -1706,6 +1738,7 @@ export function LeadAllWorkspace({
                                 <span className="kpi-lead-all-due-flag is-today">วันนี้</span>
                               ) : null}
                               <strong>{formatLeadDueLabel(lead.nextActivityAt, lead.status)}</strong>
+                              {renderDuePicker(lead)}
                               <span>อัปเดต {formatLeadDay(lead.updatedAt)}</span>
                             </div>
                           </td>
@@ -1865,6 +1898,7 @@ export function LeadAllWorkspace({
                             <span className="kpi-lead-all-due-flag is-today">วันนี้</span>
                           ) : null}
                           <strong>{formatLeadDueLabel(lead.nextActivityAt, lead.status)}</strong>
+                          {renderDuePicker(lead)}
                         </dd>
                       </div>
                     </dl>

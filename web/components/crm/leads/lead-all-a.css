@@ -472,7 +472,7 @@
 }
 
 .kpi-lead-all-table col.is-due {
-  width: 14%;
+  width: 16%;
 }
 
 .kpi-lead-all-table col.is-actions {
@@ -748,6 +748,37 @@
 
 .kpi-lead-all-due.is-due-today strong {
   color: #9a6700;
+}
+
+.kpi-lead-all-due-pick {
+  display: block;
+  min-width: 0;
+}
+
+.kpi-lead-all-due-pick input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.05rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--kpi-a-border);
+  border-radius: var(--kpi-a-radius-sm);
+  background: #fff;
+  color: var(--kpi-a-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.kpi-lead-all-due-pick input:focus {
+  outline: 2px solid var(--kpi-a-brand);
+  outline-offset: 1px;
+}
+
+.kpi-lead-all-due-pick input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .kpi-lead-all-table tbody tr.is-overdue > td {

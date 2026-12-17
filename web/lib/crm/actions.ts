@@ -7,6 +7,7 @@ import { ACTIVITY_TYPES } from "./constants";
 import { currentUser, logout, requireUser } from "./auth";
 import { prisma } from "./db";
 import { retryNotification } from "./intake";
+import { leadsAccessScope } from "./leads-access";
 import { crmExt } from "./prisma-ext";
 import { normalizePhone } from "./security";
 
@@ -667,6 +668,70 @@ export async function scheduleActivity(formData: FormData) {
   revalidatePath("/dashboard/work");
   revalidatePath("/dashboard/leads");
   revalidatePath("/dashboard/activities");
+  revalidatePath(`/dashboard/leads/${leadId}`);
+}
+
+export async function setLeadNextContact(formData: FormData) {
+  const user = await requireUser();
+  const leadId = String(formData.get("leadId") ?? "").trim();
+  const dueAt = String(formData.get("dueAt") ?? "").trim();
+  if (!leadId || !dueAt) return;
+  const due = new Date(dueAt);
+  if (Number.isNaN(due.getTime())) return;
+
+  const db = prisma();
+  const lead = await db.lead.findUnique({
+    where: { id: leadId },
+    select: { id: true, ownerId: true, archivedAt: true },
+  });
+  if (!lead || lead.archivedAt) return;
+
+  const scope = await leadsAccessScope(user);
+  if (scope.mode === "owners") {
+    const allowed =
+      lead.ownerId == null ? scope.ownerIds.includes(null) : scope.ownerIds.includes(lead.ownerId);
+    if (!allowed) return;
+  }
+
+  const open = await db.activity.findFirst({
+    where: { leadId, status: "open" },
+    orderBy: { dueAt: "asc" },
+  });
+  if (open) {
+    await db.activity.update({
+      where: { id: open.id },
+      data: { dueAt: due },
+    });
+  } else {
+    await db.activity.create({
+      data: {
+        leadId,
+        ownerId: lead.ownerId || user.id,
+        type: "call",
+        title: "ติดตามผล",
+        dueAt: due,
+      },
+    });
+  }
+
+  await db.lead.update({
+    where: { id: leadId },
+    data: { nextActivityAt: due, noFollowUp: false, noFollowUpReason: "" },
+  });
+  await db.leadEvent.create({
+    data: {
+      leadId,
+      userId: user.id,
+      type: open ? "activity_rescheduled" : "activity_created",
+      detail: `นัดติดต่อถัดไป · ${due.toISOString()}`,
+    },
+  });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/work");
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/activities");
+  revalidatePath("/dashboard/pipeline");
   revalidatePath(`/dashboard/leads/${leadId}`);
 }
 

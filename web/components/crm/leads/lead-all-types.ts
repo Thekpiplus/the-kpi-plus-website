@@ -125,6 +125,36 @@ function bangkokCalendarDay(isoOrDate: string | Date) {
   }).format(typeof isoOrDate === "string" ? new Date(isoOrDate) : isoOrDate);
 }
 
+export function leadDateInputValue(iso: string | null | undefined) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return bangkokCalendarDay(date);
+}
+
+export function leadTimeInputValue(iso: string | null | undefined) {
+  if (!iso) return "09:00";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "09:00";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Bangkok",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const hour = parts.find((part) => part.type === "hour")?.value ?? "09";
+  const minute = parts.find((part) => part.type === "minute")?.value ?? "00";
+  return `${hour}:${minute}`;
+}
+
+export function bangkokDueIso(dateValue: string, timeValue = "09:00") {
+  const date = dateValue.trim();
+  const time = timeValue.trim() || "09:00";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return "";
+  const due = new Date(`${date}T${time}:00+07:00`);
+  return Number.isNaN(due.getTime()) ? "" : due.toISOString();
+}
+
 function bangkokDayDiff(fromIso: string, to = new Date()) {
   const from = Date.parse(bangkokCalendarDay(fromIso));
   const until = Date.parse(bangkokCalendarDay(to));
