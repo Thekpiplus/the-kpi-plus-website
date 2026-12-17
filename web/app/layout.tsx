@@ -61,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <GoogleTagManager id={gtmId} />
         {children}
         <Analytics gtmConfigured={Boolean(gtmId)} />
+        <script src="/agent/webmcp.js" defer />
       </body>
     </html>
   );

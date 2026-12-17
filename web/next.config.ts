@@ -44,6 +44,17 @@ const nextConfig: NextConfig = {
     };
     return [
       { source: "/:path*", headers: security },
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value:
+              '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"',
+          },
+          { key: "Vary", value: "Accept" },
+        ],
+      },
       { source: "/media/:path*", headers: [immutableYear] },
       { source: "/brand/:path*", headers: [immutableYear] },
       { source: "/fonts/:path*", headers: [immutableYear] },
