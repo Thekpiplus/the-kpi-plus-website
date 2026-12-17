@@ -201,7 +201,13 @@ export function AuditSection({ locale, leftExtra }: { locale: Locale; leftExtra?
               <ContactLinks locale={locale} />
             </div>
           ) : (
-            <form className="kpi-audit-form" onSubmit={onSubmit} noValidate>
+            <form
+              className="kpi-audit-form"
+              onSubmit={onSubmit}
+              noValidate
+              toolname="request_hotel_audit"
+              tooldescription="Request a hotel performance audit from The KPI Plus. Collects hotel and contact details for follow-up."
+            >
               <p className="kpi-audit-group">{t.groupHotel}</p>
               <div className="kpi-audit-row">
                 <Field label={t.name} error={errors.name} htmlFor={`${formId}-name`} requiredMark>

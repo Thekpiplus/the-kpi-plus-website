@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@/components/Analytics";
 import { ConsentDefaults } from "@/components/ConsentDefaults";
 import { GoogleTagManager } from "@/components/GoogleTagManager";
+import { WEBMCP_SCRIPT } from "@/lib/agents/webmcp-script";
 import { getGtmContainerId } from "@/lib/tracking";
 import "./globals.css";
 
@@ -43,6 +44,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="th" suppressHydrationWarning>
       <head>
         <ConsentDefaults />
+        <link rel="describedby" href="/llms.txt" />
+        <link rel="alternate" type="text/markdown" href="/" />
+        <link rel="service-desc" href="/.well-known/mcp/server-card.json" />
+        <script dangerouslySetInnerHTML={{ __html: WEBMCP_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

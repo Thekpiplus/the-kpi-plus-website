@@ -323,7 +323,14 @@ export function ContactEnquiryForm({
             ) : null}
           </div>
         ) : (
-          <form className="kpi-contact-form-fields" onSubmit={onSubmit} noValidate aria-busy={status === "submitting"}>
+          <form
+            className="kpi-contact-form-fields"
+            onSubmit={onSubmit}
+            noValidate
+            aria-busy={status === "submitting"}
+            toolname="send_contact_enquiry"
+            tooldescription="Send a contact enquiry to The KPI Plus about hotel revenue, marketing, or operations."
+          >
             {showSummary && errorKeys.length ? (
               <div ref={summaryRef} className="kpi-contact-form-summary" tabIndex={-1} role="alert" aria-labelledby={`${formId}-summary-title`}>
                 <p id={`${formId}-summary-title`}>{t.errorSummary}</p>

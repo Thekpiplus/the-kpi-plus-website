@@ -1,12 +1,51 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { appendVary, HOMEPAGE_LINK_HEADER, isPrivateAgentPath, prefersMarkdown } from "@/lib/agents/http";
 
 const publicExact = new Set(["/admin", "/admin/forgot", "/dashboard/login", "/dashboard/forgot", "/crm/login", "/crm/forgot", "/partners/login", "/partners/apply"]);
+
+function withHomepageDiscovery(request: NextRequest, response: NextResponse) {
+  const { pathname } = request.nextUrl;
+  if (pathname === "/" || pathname === "") {
+    response.headers.set("Link", HOMEPAGE_LINK_HEADER);
+  }
+  if (!isPrivateAgentPath(pathname)) {
+    appendVary(response.headers, "Accept");
+  }
+  return response;
+}
+
+function markdownRewrite(request: NextRequest) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const { pathname } = request.nextUrl;
+  if (!prefersMarkdown(request.headers.get("accept"))) return null;
+  if (isPrivateAgentPath(pathname)) return null;
+  if (
+    pathname === "/llms.txt" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/mcp" ||
+    pathname.startsWith("/.well-known/") ||
+    pathname.startsWith("/insights/rss.xml")
+  ) {
+    return null;
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = pathname === "/" ? "/agent-markdown" : `/agent-markdown${pathname}`;
+  const rewritten = NextResponse.rewrite(url);
+  rewritten.headers.set("Vary", "Accept");
+  if (pathname === "/") rewritten.headers.set("Link", HOMEPAGE_LINK_HEADER);
+  return rewritten;
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-crm-path", pathname);
   requestHeaders.set("x-crm-search", request.nextUrl.search);
+
+  const markdown = markdownRewrite(request);
+  if (markdown) return markdown;
 
   if (pathname === "/crm" || pathname.startsWith("/crm/")) {
     if (pathname === "/crm/login" || pathname === "/crm/forgot") {
@@ -45,20 +84,9 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  return withHomepageDiscovery(request, NextResponse.next({ request: { headers: requestHeaders } }));
 }
 
 export const config = {
-  matcher: [
-    "/admin",
-    "/admin/:path*",
-    "/crm",
-    "/crm/:path*",
-    "/dashboard",
-    "/dashboard/:path*",
-    "/api/crm/:path*",
-    "/partners",
-    "/partners/:path*",
-    "/api/partners/:path*",
-  ],
+  matcher: ["/", "/((?!_next/static|_next/image|media/|brand/|fonts/|favicon).*)"],
 };
