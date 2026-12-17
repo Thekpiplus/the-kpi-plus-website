@@ -1,6 +1,31 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { prefersMarkdown } from "@/lib/agents/accept";
+import { agentLinkHeader } from "@/lib/agents/http";
+import { isMarkdownDocumentPath, normalizePublicPath, wantsMarkdownSuffix } from "@/lib/agents/paths";
 
 const publicExact = new Set(["/admin", "/admin/forgot", "/dashboard/login", "/dashboard/forgot", "/crm/login", "/crm/forgot", "/partners/login", "/partners/apply"]);
+
+function withAgentHeaders(response: NextResponse, pathname: string) {
+  if (!isMarkdownDocumentPath(pathname) && pathname !== "/") return response;
+  response.headers.set("Link", agentLinkHeader(normalizePublicPath(pathname)));
+  response.headers.set("Vary", "Accept");
+  return response;
+}
+
+function markdownRewrite(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  if (!isMarkdownDocumentPath(pathname) && !wantsMarkdownSuffix(pathname)) return null;
+  if (!wantsMarkdownSuffix(pathname) && !prefersMarkdown(request.headers.get("accept"))) return null;
+  const sourcePath = normalizePublicPath(pathname);
+  const url = request.nextUrl.clone();
+  url.pathname = sourcePath === "/" ? "/agent-markdown/index" : `/agent-markdown${sourcePath}`;
+  url.search = "";
+  const rewritten = NextResponse.rewrite(url);
+  rewritten.headers.set("Link", agentLinkHeader(sourcePath));
+  rewritten.headers.set("Vary", "Accept");
+  return rewritten;
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -45,20 +70,12 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  const markdown = markdownRewrite(request);
+  if (markdown) return markdown;
+
+  return withAgentHeaders(NextResponse.next({ request: { headers: requestHeaders } }), pathname);
 }
 
 export const config = {
-  matcher: [
-    "/admin",
-    "/admin/:path*",
-    "/crm",
-    "/crm/:path*",
-    "/dashboard",
-    "/dashboard/:path*",
-    "/api/crm/:path*",
-    "/partners",
-    "/partners/:path*",
-    "/api/partners/:path*",
-  ],
+  matcher: ["/((?!_next/static|_next/image|media/|brand/|fonts/|favicon\\.webp|favicon\\.svg).*)"],
 };

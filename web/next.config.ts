@@ -43,7 +43,17 @@ const nextConfig: NextConfig = {
       value: "public, max-age=31536000, immutable",
     };
     return [
-      { source: "/:path*", headers: security },
+      { source: "/:path*", headers: [...security, { key: "Vary", value: "Accept" }] },
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value:
+              '</llms.txt>; rel="describedby"; type="text/plain", </>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"',
+          },
+        ],
+      },
       { source: "/media/:path*", headers: [immutableYear] },
       { source: "/brand/:path*", headers: [immutableYear] },
       { source: "/fonts/:path*", headers: [immutableYear] },

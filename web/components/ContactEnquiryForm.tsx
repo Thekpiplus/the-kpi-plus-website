@@ -323,7 +323,14 @@ export function ContactEnquiryForm({
             ) : null}
           </div>
         ) : (
-          <form className="kpi-contact-form-fields" onSubmit={onSubmit} noValidate aria-busy={status === "submitting"}>
+          <form
+            className="kpi-contact-form-fields"
+            onSubmit={onSubmit}
+            noValidate
+            aria-busy={status === "submitting"}
+            toolname="contact_the_kpi_plus"
+            tooldescription="Send a contact enquiry to The KPI Plus. A person should review the details before submit."
+          >
             {showSummary && errorKeys.length ? (
               <div ref={summaryRef} className="kpi-contact-form-summary" tabIndex={-1} role="alert" aria-labelledby={`${formId}-summary-title`}>
                 <p id={`${formId}-summary-title`}>{t.errorSummary}</p>
@@ -343,6 +350,7 @@ export function ContactEnquiryForm({
                   <input
                     id={`${formId}-name`}
                     name="name"
+                    toolparamdescription="Contact person name"
                     autoComplete="name"
                     className="kpi-field"
                     value={state.name}
@@ -359,6 +367,7 @@ export function ContactEnquiryForm({
                   <input
                     id={`${formId}-businessName`}
                     name="organization"
+                    toolparamdescription="Hotel or business name"
                     autoComplete="organization"
                     className="kpi-field"
                     value={state.businessName}
@@ -378,6 +387,7 @@ export function ContactEnquiryForm({
                   <input
                     id={`${formId}-email`}
                     name="email"
+                    toolparamdescription="Email address"
                     type="email"
                     autoComplete="email"
                     inputMode="email"
@@ -395,6 +405,7 @@ export function ContactEnquiryForm({
                   <input
                     id={`${formId}-phone`}
                     name="phone"
+                    toolparamdescription="Phone number"
                     type="tel"
                     autoComplete="tel"
                     inputMode="tel"
@@ -414,6 +425,7 @@ export function ContactEnquiryForm({
                 <select
                   id={`${formId}-serviceInterest`}
                   name="serviceInterest"
+                  toolparamdescription="Service the hotel wants help with"
                   className="kpi-field kpi-contact-form-select"
                   value={state.serviceInterest}
                   aria-required="true"
@@ -437,6 +449,7 @@ export function ContactEnquiryForm({
                 <textarea
                   id={`${formId}-message`}
                   name="message"
+                  toolparamdescription="Message for The KPI Plus"
                   rows={4}
                   className="kpi-field kpi-contact-form-message"
                   value={state.message}
