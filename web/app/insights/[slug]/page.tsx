@@ -9,6 +9,7 @@ import {
   hotelMarketingInsightPostFromContent,
   hotelMarketingMetadata,
 } from "@/lib/cms/hotel-marketing-insight-public";
+import { cmsInsightBodyLooksBroken, markdownInsightBlocks } from "@/lib/cms/insight-body";
 import { cmsInsightBySlug, cmsMetadata, isCmsPageLive } from "@/lib/cms/public";
 import { insightDocumentBySlug } from "@/lib/cms/queries";
 import { loadHandoff } from "@/lib/handoff";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
         }
         // Corrupt CMS → fall through to markdown SEO below.
       }
-    } else {
+    } else if (!cmsInsightBodyLooksBroken(cms.body, markdownInsightBlocks(slug))) {
       return cmsMetadata(cms);
     }
   }
@@ -84,13 +85,15 @@ export default async function InsightPage({ params }: { params: Promise<Params> 
       }
       // Corrupt / empty CMS bodies (e.g. handoff JSON dumped into summaryCallout) fall through to markdown.
     }
-  } else if (stored && isCmsPageLive(stored)) {
+  } else if (stored && isCmsPageLive(stored) && !cmsInsightBodyLooksBroken(stored.body, markdownInsightBlocks(slug))) {
     return <CmsDocumentView doc={stored} />;
   }
   if (post && post.href === route && isPublishedInsight(post)) {
     return <InsightArticle post={post} blocks={loadHandoff(route)} locale="th" />;
   }
   const cms = await cmsInsightBySlug(slug);
-  if (cms && isCmsPageLive(cms)) return <CmsDocumentView doc={cms} />;
+  if (cms && isCmsPageLive(cms) && !cmsInsightBodyLooksBroken(cms.body, markdownInsightBlocks(slug))) {
+    return <CmsDocumentView doc={cms} />;
+  }
   notFound();
 }

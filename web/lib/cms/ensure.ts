@@ -135,6 +135,24 @@ async function ensureClientLogoWebsiteColumn() {
   }
 }
 
+async function ensureCmsDocumentTextColumns() {
+  const statements = [
+    "ALTER TABLE `CmsDocument` MODIFY COLUMN `body` LONGTEXT NOT NULL",
+    "ALTER TABLE `CmsDocument` MODIFY COLUMN `excerpt` TEXT NOT NULL",
+    "ALTER TABLE `CmsDocument` MODIFY COLUMN `tags` TEXT NOT NULL",
+    "ALTER TABLE `CmsDocument` MODIFY COLUMN `metaDescription` TEXT NOT NULL",
+    "ALTER TABLE `CmsDocument` MODIFY COLUMN `title` VARCHAR(500) NOT NULL",
+    "ALTER TABLE `CmsDocument` MODIFY COLUMN `seoTitle` VARCHAR(500) NOT NULL DEFAULT ''",
+  ];
+  for (const sql of statements) {
+    try {
+      await prisma().$executeRawUnsafe(sql);
+    } catch {
+      // Table missing during first boot, or column already matches.
+    }
+  }
+}
+
 /** CMS tables are defined in Prisma schema. Contact, Case Study, Client Logo, and FAQ records also self-heal if migrate has not run yet. */
 export async function ensureCmsSchema() {
   try {
@@ -158,4 +176,11 @@ export async function ensureCmsSchema() {
     // Database may be unavailable during build.
   }
   await ensureClientLogoWebsiteColumn().catch(() => undefined);
+  await ensureCmsDocumentTextColumns().catch(() => undefined);
+  try {
+    const { restoreTruncatedInsightBodies } = await import("./insight-body");
+    await restoreTruncatedInsightBodies();
+  } catch {
+    // Public pages still fall back to markdown if a rewrite cannot run yet.
+  }
 }
